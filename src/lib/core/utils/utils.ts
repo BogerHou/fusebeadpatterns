@@ -152,91 +152,97 @@ export function reduceColorPixels(
 ): Uint8ClampedArray {
     const enabledPaletteEntries = getEnabledPaletteEntries(options.palettes);
     const matchedColors = new Map<number, PaletteEntry>();
-    const drawingPosition = new ImagePosition(
-        options.drawingPosition.x,
-        options.drawingPosition.y,
-        options.drawingPosition.width,
-        options.drawingPosition.height
-    );
+    const minX = options.drawingPosition.x;
+    const maxX = minX + options.drawingPosition.width;
+    const minY = options.drawingPosition.y;
+    const maxY = minY + options.drawingPosition.height;
+    const ditherEnabled = options.dithering.enable;
+    const hardnessScale = options.dithering.hardness / 100;
+    const diffuse = ditherEnabled && hardnessScale !== 0;
+    const w7 = (hardnessScale * 7) / 16;
+    const w3 = (hardnessScale * 3) / 16;
+    const w5 = (hardnessScale * 5) / 16;
+    const w1 = (hardnessScale * 1) / 16;
+    const rowStride = width * 4;
+    const lookupColor = new Color(0, 0, 0, 0);
 
     for (let y = 0; y < height; y++) {
+        const rowOffset = y * rowStride;
+        const nextY = y + 1;
+        const nextYInBounds = nextY >= minY && nextY < maxY;
+        const yInBounds = y >= minY && y < maxY;
+        const nextRowOffset = rowOffset + rowStride;
+
         for (let x = 0; x < width; x++) {
-            const color = getPixel(data, width, x, y);
-            if (color.a !== 0) {
-                // Read after diffusion so a changed pixel never reuses its
-                // original image color's match. Alpha participates in matching.
-                const key = getPackedColorKey(color.r, color.g, color.b, color.a);
-                let closestPaletteEntry = matchedColors.get(key);
-                if (!closestPaletteEntry) {
-                    closestPaletteEntry = getClosestPaletteEntryFromEntries(
-                        enabledPaletteEntries,
-                        color,
-                        options.matching
-                    );
-                    if (matchedColors.size < MAX_COLOR_MATCH_CACHE_ENTRIES) {
-                        matchedColors.set(key, closestPaletteEntry);
-                    }
+            const idx = rowOffset + x * 4;
+            const a = data[idx + 3];
+            if (a === 0) continue;
+
+            const r = data[idx];
+            const g = data[idx + 1];
+            const b = data[idx + 2];
+
+            // Read after diffusion so a changed pixel never reuses its
+            // original image color's match. Alpha participates in matching.
+            const key =
+                (((r & 0xff) << 24) |
+                    ((g & 0xff) << 16) |
+                    ((b & 0xff) << 8) |
+                    (a & 0xff)) >>>
+                0;
+            let closestPaletteEntry = matchedColors.get(key);
+            if (!closestPaletteEntry) {
+                lookupColor.r = r;
+                lookupColor.g = g;
+                lookupColor.b = b;
+                lookupColor.a = a;
+                closestPaletteEntry = getClosestPaletteEntryFromEntries(
+                    enabledPaletteEntries,
+                    lookupColor,
+                    options.matching
+                );
+                if (matchedColors.size < MAX_COLOR_MATCH_CACHE_ENTRIES) {
+                    matchedColors.set(key, closestPaletteEntry);
                 }
-                setPixel(data, width, x, y, closestPaletteEntry.color);
+            }
 
-                if (options.dithering.enable) {
-                    const quantError = color.sub(closestPaletteEntry.color);
+            const matched = closestPaletteEntry.color;
+            data[idx] = matched.r;
+            data[idx + 1] = matched.g;
+            data[idx + 2] = matched.b;
+            data[idx + 3] = matched.a;
 
-                    if (drawingPosition.contains(x + 1, y)) {
-                        setPixel(
-                            data,
-                            width,
-                            x + 1,
-                            y,
-                            getPixel(data, width, x + 1, y).add(
-                                scaleColor(
-                                    quantError,
-                                    ((options.dithering.hardness / 100) * 7) / 16
-                                )
-                            )
-                        );
+            if (diffuse) {
+                const errR = r - matched.r;
+                const errG = g - matched.g;
+                const errB = b - matched.b;
+                const rightX = x + 1;
+
+                if (yInBounds && rightX >= minX && rightX < maxX) {
+                    const nIdx = idx + 4;
+                    data[nIdx] += errR * w7;
+                    data[nIdx + 1] += errG * w7;
+                    data[nIdx + 2] += errB * w7;
+                }
+                if (nextYInBounds) {
+                    const leftX = x - 1;
+                    if (leftX >= minX && leftX < maxX) {
+                        const nIdx = nextRowOffset + leftX * 4;
+                        data[nIdx] += errR * w3;
+                        data[nIdx + 1] += errG * w3;
+                        data[nIdx + 2] += errB * w3;
                     }
-                    if (drawingPosition.contains(x - 1, y + 1)) {
-                        setPixel(
-                            data,
-                            width,
-                            x - 1,
-                            y + 1,
-                            getPixel(data, width, x - 1, y + 1).add(
-                                scaleColor(
-                                    quantError,
-                                    ((options.dithering.hardness / 100) * 3) / 16
-                                )
-                            )
-                        );
+                    if (x >= minX && x < maxX) {
+                        const nIdx = nextRowOffset + x * 4;
+                        data[nIdx] += errR * w5;
+                        data[nIdx + 1] += errG * w5;
+                        data[nIdx + 2] += errB * w5;
                     }
-                    if (drawingPosition.contains(x, y + 1)) {
-                        setPixel(
-                            data,
-                            width,
-                            x,
-                            y + 1,
-                            getPixel(data, width, x, y + 1).add(
-                                scaleColor(
-                                    quantError,
-                                    ((options.dithering.hardness / 100) * 5) / 16
-                                )
-                            )
-                        );
-                    }
-                    if (drawingPosition.contains(x + 1, y + 1)) {
-                        setPixel(
-                            data,
-                            width,
-                            x + 1,
-                            y + 1,
-                            getPixel(data, width, x + 1, y + 1).add(
-                                scaleColor(
-                                    quantError,
-                                    ((options.dithering.hardness / 100) * 1) / 16
-                                )
-                            )
-                        );
+                    if (rightX >= minX && rightX < maxX) {
+                        const nIdx = nextRowOffset + rightX * 4;
+                        data[nIdx] += errR * w1;
+                        data[nIdx + 1] += errG * w1;
+                        data[nIdx + 2] += errB * w1;
                     }
                 }
             }
@@ -244,43 +250,6 @@ export function reduceColorPixels(
     }
 
     return data;
-}
-
-function scaleColor(color: Color, factor: number): Color {
-    // Color.mult mutates its input; each neighbor needs the original error.
-    return new Color(
-        color.r * factor,
-        color.g * factor,
-        color.b * factor,
-        color.a
-    );
-}
-
-function getPixel(
-    data: Uint8ClampedArray,
-    width: number,
-    x: number,
-    y: number
-): Color {
-    return new Color(
-        data[y * width * 4 + x * 4],
-        data[y * width * 4 + x * 4 + 1],
-        data[y * width * 4 + x * 4 + 2],
-        data[y * width * 4 + x * 4 + 3]
-    );
-}
-
-function setPixel(
-    data: Uint8ClampedArray,
-    width: number,
-    x: number,
-    y: number,
-    color: Color
-) {
-    data[y * width * 4 + x * 4] = color.r;
-    data[y * width * 4 + x * 4 + 1] = color.g;
-    data[y * width * 4 + x * 4 + 2] = color.b;
-    data[y * width * 4 + x * 4 + 3] = color.a;
 }
 
 export function getClosestPaletteEntry(
@@ -460,7 +429,7 @@ function getClosestPaletteEntryFromEntries(
     color: Color,
     matching: Matching
 ): PaletteEntry {
-    const [firstEntry, ...remainingEntries] = entries;
+    const firstEntry = entries[0];
 
     if (!firstEntry) {
         throw new Error('No enabled palette entries are available.');
@@ -469,14 +438,15 @@ function getClosestPaletteEntryFromEntries(
     let closestEntry = firstEntry;
     let closestDelta = matching.delta(firstEntry.color, color);
 
-    remainingEntries.forEach((entry) => {
+    for (let i = 1; i < entries.length; i++) {
+        const entry = entries[i];
         const delta = matching.delta(entry.color, color);
 
         if (delta < closestDelta) {
             closestEntry = entry;
             closestDelta = delta;
         }
-    });
+    }
 
     return closestEntry;
 }

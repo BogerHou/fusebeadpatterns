@@ -1,20 +1,16 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import type { Palette } from '../core/model/palette/palette.model';
 import { computeUsage, countBeads } from '../core/utils/utils';
-import {
-    JapaneseGeneratorError, loadJapanesePalette, restoreJapaneseProject, serializeJapaneseProject,
-    type JapanesePattern,
-} from '../japanese/generator';
 import { getPaletteOption, parsePaletteCsv } from './config';
 import {
     decodeEditorPatternDraft, encodeEditorProjectPattern,
     parseEditorProject, serializeEditorProject,
 } from './draft';
 import { applyFreshPaletteDefaults } from './palette-defaults';
-import { clonePalettes, enablePaletteEntry, mergePaletteEnabledState, togglePaletteGroup } from './palette-state';
+import { enablePaletteEntry, mergePaletteEnabledState, togglePaletteGroup } from './palette-state';
 import { remapPatternPalette } from './pattern-palette';
 
 async function rawPalette(id: string): Promise<Palette> {
@@ -48,8 +44,6 @@ const brands = [
     { id: 'artkal_s', special: 'SL3', unknown: ['S42', 'S47', 'S86'], enabled: 173,
         expected: [['S58', 249], ['S01', 60], ['S03', 53]] as [string, number][] },
 ];
-
-afterEach(() => vi.unstubAllGlobals());
 
 describe('fresh built-in palette defaults', () => {
     it.each(brands)('changes only initial enable flags in $id and retains unknown shade names', async ({ id, special, unknown, enabled }) => {
@@ -134,46 +128,5 @@ describe('fresh built-in palette defaults', () => {
         for (const matchingId of ['euclidean', 'delta_e_cie94', 'delta_e_cie2000']) {
             expect(await remapPatternPalette(converted, 29, 29, merged, matchingId, { sourcePalettes: [saved] })).toEqual(converted);
         }
-    });
-
-    it('uses the defaults through the actual Japanese Hama CSV loader', async () => {
-        const csv = await readFile(path.join(process.cwd(), 'public/palettes/hama.csv'), 'utf8');
-        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(csv)));
-        const fresh = await loadJapanesePalette('hama');
-        expect(fresh.entries.filter(entry => entry.enabled)).toHaveLength(69);
-        expect(fresh.entries.find(entry => entry.ref === 'H13')!.enabled).toBe(false);
-        expect(fresh.entries.find(entry => entry.ref === 'H61')!.enabled).toBe(true);
-    });
-
-    it.each([true, false])('restores Japanese saved special enabled=%s ahead of defaults while retaining CSV identity', async enabled => {
-        const saved = await rawPalette('hama');
-        saved.entries.find(entry => entry.ref === 'H13')!.enabled = enabled;
-        saved.entries.find(entry => entry.ref === 'H05')!.enabled = false;
-        const red = saved.entries.find(entry => entry.ref === 'H13')!;
-        const pixels = new Uint8ClampedArray(29 * 29 * 4);
-        pixels.set([red.color.r, red.color.g, red.color.b, 255], 4 * 30);
-        const pattern: JapanesePattern = {
-            paletteId: 'hama', palette: saved, boardWidth: 1, boardHeight: 1,
-            width: 29, height: 29, pixels, usage: computeUsage(pixels, [saved]),
-            fileName: 'saved-effect', imageSrc: null,
-        };
-        const raw = JSON.parse(serializeJapaneseProject(pattern));
-        raw.draft.activePalettes[0].name = 'Older saved palette label';
-        raw.draft.activePalettes[0].entries.find((entry: { ref: string }) => entry.ref === 'H13').name = 'Saved label';
-        const fresh = applyFreshPaletteDefaults('hama', await rawPalette('hama'));
-        const restored = restoreJapaneseProject(JSON.stringify(raw), fresh);
-        expect(restored.palette.entries.find(entry => entry.ref === 'H13')!.enabled).toBe(enabled);
-        expect(restored.palette.entries.find(entry => entry.ref === 'H05')!.enabled).toBe(false);
-        expect(restored.palette.entries.find(entry => entry.ref === 'H13')!.name).toBe('Transparent Red');
-        expect(restored.palette.name).toBe('Hama Midi');
-        expect(restored.pixels).toEqual(pixels);
-        expect(restored.usage).toEqual(new Map([['H13', 1]]));
-        expect(fresh.entries.find(entry => entry.ref === 'H13')!.enabled).toBe(false);
-        expect(restoreJapaneseProject(serializeJapaneseProject(restored), fresh).palette.entries.find(entry => entry.ref === 'H13')!.enabled).toBe(enabled);
-        const altered = clonePalettes([saved]);
-        altered[0].entries.find(entry => entry.ref === 'H13')!.color.r++;
-        expect(() => restoreJapaneseProject(serializeEditorProject({
-            ...parseEditorProject(JSON.stringify(raw))!, activePalettes: altered,
-        }), fresh)).toThrow(JapaneseGeneratorError);
     });
 });

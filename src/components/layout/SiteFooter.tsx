@@ -3,8 +3,7 @@ import { spriteLabels, spritePaths } from '@/lib/sprites/routes';
 import { brickLabels, brickPaths } from '@/lib/brick-mosaic/routes';
 import { bannerLabels, bannerPaths } from '@/lib/minecraft-banners/routes';
 import Link from 'next/link';
-import { getGuideSummaries } from '@/lib/guides/localized';
-import { guidePages } from '@/app/(english)/guides/guide-data';
+import { getFooterGuideLinks } from '@/lib/guides/footer-links';
 import { siteNavigation, type SiteLocale } from '@/lib/i18n/locales';
 import { localeRoutes } from '@/lib/i18n/routes';
 import { perlerColorChartLabels, perlerColorChartPaths } from '@/lib/color-chart/routes';
@@ -100,10 +99,10 @@ const footerGroups: Array<{
         links: [
             { id: 'guides', label: 'All Guides', href: '/guides' },
             { id: 'color-chart', label: perlerColorChartLabels.en, href: perlerColorChartPaths.en },
-            ...guidePages.map((guide) => ({
+            ...getFooterGuideLinks('en').map((guide) => ({
                 id: `guide-${guide.slug}`,
                 label: guide.title,
-                href: `/guides/${guide.slug}`,
+                href: guide.href,
             })),
         ],
     },
@@ -155,7 +154,7 @@ export default function SiteFooter({
             links: [
                 { id: 'guides', label: copy.allGuides, href: routes.guides, lang: locale },
                 { id: 'color-chart', label: perlerColorChartLabels[locale], href: perlerColorChartPaths[locale], lang: locale },
-                ...getGuideSummaries(locale).map(guide => ({ id: `guide-${guide.slug}`, label: guide.language === locale ? guide.title : englishLabel(guide.title), href: guide.href, lang: guide.language })),
+                ...getFooterGuideLinks(locale).map(guide => ({ id: `guide-${guide.slug}`, label: guide.language === locale ? guide.title : englishLabel(guide.title), href: guide.href, lang: guide.language })),
             ],
         },
         {

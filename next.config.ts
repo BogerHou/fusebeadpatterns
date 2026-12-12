@@ -97,6 +97,21 @@ const nextConfig: NextConfig = {
                 destination: 'https://fusebeadpatterns.art/:path*',
                 permanent: true,
             },
+            {
+                source: '/de/vorlagen/minecraft',
+                destination: '/de/patterns/minecraft',
+                permanent: true,
+            },
+            {
+                source: '/fr/modeles/minecraft',
+                destination: '/fr/patterns/minecraft',
+                permanent: true,
+            },
+            {
+                source: '/de/minecraft-banner-generator',
+                destination: '/de/minecraft-banner-erstellen',
+                permanent: true,
+            },
         ];
     },
     async headers() {

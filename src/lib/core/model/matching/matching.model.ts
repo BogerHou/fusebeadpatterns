@@ -1,6 +1,10 @@
 import { Color } from '../color/color.model';
 import { ColorToLab } from '../color/lab.model';
 
+const DEG_PER_RAD = 180 / Math.PI;
+const RAD_PER_DEG = Math.PI / 180;
+const POW_25_7 = 25 ** 7;
+
 export interface Matching {
     name: string;
     delta(c1: Color, c2: Color): number;
@@ -10,12 +14,11 @@ class Euclidean {
     name = 'Euclidean';
 
     delta(c1: Color, c2: Color): number {
-        return Math.sqrt(
-            Math.pow(c1.r - c2.r, 2) +
-                Math.pow(c1.g - c2.g, 2) +
-                Math.pow(c1.b - c2.b, 2) +
-                Math.pow(c1.a - c2.a, 2)
-        );
+        const dr = c1.r - c2.r;
+        const dg = c1.g - c2.g;
+        const db = c1.b - c2.b;
+        const da = c1.a - c2.a;
+        return Math.sqrt(dr * dr + dg * dg + db * db + da * da);
     }
 }
 
@@ -51,10 +54,10 @@ class DeltaECIE2000 {
     name = 'DeltaE (CIE2000)';
 
     degree(radian: number): number {
-        return (360 * radian) / (2 * Math.PI);
+        return radian * DEG_PER_RAD;
     }
     radian(degree: number): number {
-        return (2 * Math.PI * degree) / 360;
+        return degree * RAD_PER_DEG;
     }
 
     delta(ca: Color, cb: Color): number {
@@ -68,94 +71,68 @@ class DeltaECIE2000 {
          * http://www2.ece.rochester.edu/~gsharma/ciede2000/
          */
 
-        const C1 = Math.sqrt(Math.pow(l1.a, 2) + Math.pow(l1.b, 2));
-        const C2 = Math.sqrt(Math.pow(l2.a, 2) + Math.pow(l2.b, 2));
+        const C1 = Math.sqrt(l1.a * l1.a + l1.b * l1.b);
+        const C2 = Math.sqrt(l2.a * l2.a + l2.b * l2.b);
         const C_ave = (C1 + C2) / 2;
-        const G =
-            0.5 *
-            (1 -
-                Math.sqrt(
-                    Math.pow(C_ave, 7) / (Math.pow(C_ave, 7) + Math.pow(25, 7))
-                ));
+        const cAve2 = C_ave * C_ave;
+        const cAve7 = cAve2 * cAve2 * cAve2 * C_ave;
+        const G = 0.5 * (1 - Math.sqrt(cAve7 / (cAve7 + POW_25_7)));
         const L1p = l1.l;
         const a1p = (1 + G) * l1.a;
         const b1p = l1.b;
         const L2p = l2.l;
         const a2p = (1 + G) * l2.a;
         const b2p = l2.b;
-        const C1p = Math.sqrt(Math.pow(a1p, 2) + Math.pow(b1p, 2));
-        const C2p = Math.sqrt(Math.pow(a2p, 2) + Math.pow(b2p, 2));
-        const h1p =
-            a1p === 0 && b1p === 0
-                ? 0
-                : b1p >= 0
-                ? this.degree(Math.atan2(b1p, a1p))
-                : this.degree(Math.atan2(b1p, a1p)) + 360;
-        const h2p =
-            a2p === 0 && b2p === 0
-                ? 0
-                : b2p >= 0
-                ? this.degree(Math.atan2(b2p, a2p))
-                : this.degree(Math.atan2(b2p, a2p)) + 360;
-        const dhCond = h2p - h1p > 180 ? 1 : h2p - h1p < -180 ? 2 : 0;
-        const dhp =
-            dhCond === 0
-                ? h2p - h1p
-                : dhCond === 1
-                ? h2p - h1p - 360
-                : h2p + 360 - h1p;
+        const C1p = Math.sqrt(a1p * a1p + b1p * b1p);
+        const C2p = Math.sqrt(a2p * a2p + b2p * b2p);
+        const rawH1p = a1p === 0 && b1p === 0 ? 0 : Math.atan2(b1p, a1p) * DEG_PER_RAD;
+        const h1p = b1p >= 0 || (a1p === 0 && b1p === 0) ? rawH1p : rawH1p + 360;
+        const rawH2p = a2p === 0 && b2p === 0 ? 0 : Math.atan2(b2p, a2p) * DEG_PER_RAD;
+        const h2p = b2p >= 0 || (a2p === 0 && b2p === 0) ? rawH2p : rawH2p + 360;
+        const hDiff = h2p - h1p;
+        const dhp = hDiff > 180 ? hDiff - 360 : hDiff < -180 ? hDiff + 360 : hDiff;
         const dLp = L2p - L1p;
         const dCp = C2p - C1p;
-        const dHp = 2 * Math.sqrt(C1p * C2p) * Math.sin(this.radian(dhp / 2));
+        const dHp = 2 * Math.sqrt(C1p * C2p) * Math.sin((dhp / 2) * RAD_PER_DEG);
         const Lp_ave = (L1p + L2p) / 2;
         const Cp_ave = (C1p + C2p) / 2;
-        const h_aveCond =
-            C1p * C2p === 0
-                ? 3
-                : Math.abs(h2p - h1p) <= 180
-                ? 0
-                : h1p + h2p < 360
-                ? 1
-                : 2;
+        const hSum = h1p + h2p;
         const hp_ave =
-            h_aveCond === 3
-                ? h1p + h2p
-                : h_aveCond === 0
-                ? (h1p + h2p) / 2
-                : h_aveCond === 1
-                ? 180 + (h1p + h2p) / 2
-                : -180 + (h1p + h2p) / 2;
-        const SL =
-            1 +
-            (0.015 * Math.pow(Lp_ave - 50, 2)) /
-                Math.sqrt(20 + Math.pow(Lp_ave - 50, 2));
+            C1p * C2p === 0
+                ? hSum
+                : Math.abs(hDiff) <= 180
+                ? hSum / 2
+                : hSum < 360
+                ? 180 + hSum / 2
+                : -180 + hSum / 2;
+        const lpDiff = Lp_ave - 50;
+        const lpDiffSq = lpDiff * lpDiff;
+        const SL = 1 + (0.015 * lpDiffSq) / Math.sqrt(20 + lpDiffSq);
         const SC = 1 + 0.045 * Cp_ave;
         const T =
             1 -
-            0.17 * Math.cos(this.radian(hp_ave - 30)) +
-            0.24 * Math.cos(this.radian(2 * hp_ave)) +
-            0.32 * Math.cos(this.radian(3 * hp_ave + 6)) -
-            0.2 * Math.cos(this.radian(4 * hp_ave - 63));
+            0.17 * Math.cos((hp_ave - 30) * RAD_PER_DEG) +
+            0.24 * Math.cos((2 * hp_ave) * RAD_PER_DEG) +
+            0.32 * Math.cos((3 * hp_ave + 6) * RAD_PER_DEG) -
+            0.2 * Math.cos((4 * hp_ave - 63) * RAD_PER_DEG);
         const SH = 1 + 0.015 * Cp_ave * T;
-        const dTheta = 30 * Math.exp(-1 * Math.pow((hp_ave - 275) / 25, 2));
-        const RC =
-            2 *
-            Math.sqrt(
-                Math.pow(Cp_ave, 7) / (Math.pow(Cp_ave, 7) + Math.pow(25, 7))
-            );
-        const RT = -1 * Math.sin(this.radian(2 * dTheta)) * RC;
+        const thetaRatio = (hp_ave - 275) / 25;
+        const dTheta = 30 * Math.exp(-(thetaRatio * thetaRatio));
+        const cpAve2 = Cp_ave * Cp_ave;
+        const cpAve7 = cpAve2 * cpAve2 * cpAve2 * Cp_ave;
+        const RC = 2 * Math.sqrt(cpAve7 / (cpAve7 + POW_25_7));
+        const RT = -Math.sin((2 * dTheta) * RAD_PER_DEG) * RC;
 
-        const KL = 1;
-        const KC = 1;
-        const KH = 1;
+        const dLpSl = dLp / SL;
+        const dCpSc = dCp / SC;
+        const dHpSh = dHp / SH;
 
-        const deltaE2000 = Math.sqrt(
-            Math.pow(dLp / (SL * KL), 2) +
-                Math.pow(dCp / (SC * KC), 2) +
-                Math.pow(dHp / (SH * KH), 2) +
-                RT * (dCp / (SC * KC)) * (dHp / (SH * KH))
+        return Math.sqrt(
+            dLpSl * dLpSl +
+                dCpSc * dCpSc +
+                dHpSh * dHpSh +
+                RT * dCpSc * dHpSh
         );
-        return deltaE2000;
     }
 }
 
