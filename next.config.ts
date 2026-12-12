@@ -83,7 +83,7 @@ const nextConfig: NextConfig = {
     // Do not turn arbitrary public image URLs into metered transformations.
     images: { unoptimized: true },
     // Unmatched routes need one 404 document across the English and Japanese roots.
-    experimental: { globalNotFound: true },
+    experimental: { globalNotFound: true, agentUpgrade: 'security' },
     async redirects() {
         return [
             {
