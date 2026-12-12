@@ -58,11 +58,13 @@ export default function ToolMenu({ locale }: { locale: SiteLocale }) {
         };
     }, []);
 
+    const isToolActive = tools.some(tool => tool.href !== routes.home && pathname === tool.href);
+
     return (
         <details ref={detailsRef} className={`${styles.switcher} ${styles.tools}`} onBlur={event => {
             if (!event.currentTarget.contains(event.relatedTarget as Node | null)) event.currentTarget.open = false;
         }}>
-            <summary ref={summaryRef} className={`${styles.summary} ${styles.toolSummary}`} aria-label={copy.tools}>
+            <summary ref={summaryRef} className={`${styles.summary} ${styles.toolSummary}`} data-active={isToolActive ? 'true' : undefined} aria-label={copy.tools}>
                 {copy.tools}
                 <svg width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="m1 1 4 4 4-4" stroke="currentColor" strokeWidth="1.5" /></svg>
             </summary>

@@ -9,12 +9,17 @@
 .actions button { min-height: 44px; border: 1px solid #657d68; padding: 0.55rem 0.8rem; border-radius: 0.35rem; cursor: pointer; font: inherit; }
 .actions button:hover { background: #e7eee5; }
 .actions button:focus-visible, .trigger:focus-visible { outline: 2px solid #2f653c; outline-offset: 3px; }
-.prompt { position: fixed; z-index: 60; inset: auto auto max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); width: min(28rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; padding: 1.1rem; border: 1px solid #bcc9be; border-radius: .75rem; background: #f8faf6; color: #203c2d; box-shadow: 0 8px 30px rgb(20 35 26 / 14%); text-align: start; font-size: .875rem; line-height: 1.55; }
-@media (max-width: 1279px) { .compactPrompt { inset: auto auto max(4.25rem, calc(env(safe-area-inset-bottom) + 3.5rem)) max(1rem, env(safe-area-inset-left)); } }
-.prompt h2 { margin: 0 0 .5rem; font-family: inherit; font-size: 1rem; font-weight: 650; letter-spacing: normal; }
-.prompt p { margin: .5rem 0 0; max-width: none; font-size: .875rem; line-height: 1.55; color: #42594e; }
+.prompt { position: fixed; z-index: 40; inset: auto auto max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left)); width: min(44rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 2rem); overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5rem 1rem; padding: 0.7rem 0.95rem; border: 1px solid #bcc9be; border-radius: .75rem; background: #f8faf6; color: #203c2d; box-shadow: 0 8px 24px rgb(20 35 26 / 14%); text-align: start; font-size: .8125rem; line-height: 1.45; }
+@media (max-width: 1279px) { .compactPrompt { inset: auto auto max(4.5rem, calc(env(safe-area-inset-bottom) + 4rem)) max(0.75rem, env(safe-area-inset-left)); } }
+.prompt h2 { margin: 0; font-family: inherit; font-size: .875rem; font-weight: 650; letter-spacing: normal; }
+.prompt p { margin: .25rem 0 0; max-width: none; font-size: .75rem; line-height: 1.45; color: #42594e; }
 .details { display: inline; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
-.promptActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin-top: .9rem; }
-.promptActions button { min-height: 44px; padding: .6rem; border: 1px solid #657d68; border-radius: .35rem; background: transparent; color: #203c2d; font: inherit; line-height: 1.4; cursor: pointer; overflow-wrap: anywhere; }
+.promptActions { display: flex; align-items: center; gap: .5rem; flex-shrink: 0; }
+.promptActions button { min-height: 38px; padding: .45rem .75rem; border: 1px solid #657d68; border-radius: .35rem; background: transparent; color: #203c2d; font: inherit; font-size: .75rem; font-weight: 600; line-height: 1.2; white-space: nowrap; cursor: pointer; }
 .promptActions button:hover { background: #e7eee5; }
+@media (max-width: 760px) {
+  .prompt { grid-template-columns: minmax(0, 1fr); gap: .5rem; padding: .65rem .8rem; }
+  .promptActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .promptActions button { min-height: 40px; white-space: normal; overflow-wrap: anywhere; }
+}
 .details:focus-visible, .promptActions button:focus-visible { outline: 2px solid #2f653c; outline-offset: 3px; }

@@ -69,7 +69,8 @@ describe('first-visit analytics choice', () => {
         expect(runtime.dialog.showModal).not.toHaveBeenCalled();
         expect(runtime.save).not.toHaveBeenCalled();
         expect(runtime.start).not.toHaveBeenCalled();
-        const actions = (ui.prompt!.props.children as ReactElement<{ children: ReactElement[] }>[]).find(child => child && child.type === 'div')!;
+        const promptDivs = (ui.prompt!.props.children as ReactElement<{ children: ReactElement[] }>[]).filter(child => child && child.type === 'div');
+        const actions = promptDivs[promptDivs.length - 1]!;
         const buttons = actions.props.children as ReactElement<{ onClick: () => void }>[];
         buttons[0].props.onClick();
         expect(runtime.save).toHaveBeenCalledExactlyOnceWith('denied');
@@ -80,11 +81,13 @@ describe('first-visit analytics choice', () => {
 
     it('keeps a failed first-visit choice visible, even if analytics fails closed', () => {
         runtime.save.mockReturnValue(false);
-        const actions = (controls().prompt!.props.children as ReactElement<{ children: ReactElement[] }>[]).find(child => child && child.type === 'div')!;
+        const promptChildren = controls().prompt!.props.children as ReactElement<{ children: ReactElement[] }>[];
+        const actions = promptChildren.filter(child => child && child.type === 'div').at(-1)!;
         (actions.props.children as ReactElement<{ onClick: () => void }>[])[1].props.onClick();
         runtime.consent = 'denied'; // The consent store fails closed on a write error.
         expect(controls().prompt).toBeDefined();
-        const alert = (controls().prompt!.props.children as ReactElement<{ role?: string; children: string }>[]).find(child => child && child.props.role === 'alert');
+        const promptTextDiv = (controls().prompt!.props.children as ReactElement<{ children: ReactElement[] }>[]).find(child => child && child.type === 'div')!;
+        const alert = (promptTextDiv.props.children as ReactElement<{ role?: string; children: string }>[]).find(child => child && child.props.role === 'alert');
         expect(alert?.props.children).toContain('could not save');
         expect(runtime.start).not.toHaveBeenCalled();
     });

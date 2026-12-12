@@ -135,26 +135,17 @@ describe('complete global 404 document', () => {
         }
     });
 
-    it.each(['en', 'de', 'fr', 'ja'] as const)('hoists one exact async AdSense script into the head of a normal %s page', locale => {
+    it.each(['en', 'de', 'fr', 'ja'] as const)('omits AdSense scripts on normal %s pages until regional consent is enabled', locale => {
         const { load } = renderer();
         const Footer = load(path.join(root, 'components/layout/SiteFooter.tsx')).default as React.ComponentType<{ locale: typeof locale }>;
         const AdSenseScript = load(path.join(root, 'components/analytics/AdSenseScript.tsx')).default as React.ComponentType;
-        // Render the actual footer and a second declaration to exercise React's
-        // installed SSR hoisting/deduplication rather than a source-text check.
         const html = renderToStaticMarkup(React.createElement('html', null,
             React.createElement('head'),
             React.createElement('body', null, React.createElement(Footer, { locale }), React.createElement(AdSenseScript)),
         ));
-        const head = html.match(/<head>[\s\S]*?<\/head>/)![0];
-        const body = html.match(/<body>[\s\S]*?<\/body>/)![0];
-        const scripts = [...head.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>/g)];
-        expect(scripts).toHaveLength(1);
-        expect(scripts[0][0]).toContain('src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2170330097533662"');
-        expect(scripts[0][0]).toContain('async=""');
-        expect(scripts[0][0]).toContain('crossorigin="anonymous"');
-        expect(body).not.toContain('adsbygoogle');
-        expect(body).toContain('<footer');
-        expect(body).toContain(`href="${localeRoutes[locale].privacy}"`);
-        expect(html).not.toContain('adsbygoogle.push');
+        expect(html).not.toContain('pagead2.googlesyndication.com');
+        expect(html).not.toContain('adsbygoogle');
+        expect(html).toContain('<footer');
+        expect(html).toContain(`href="${localeRoutes[locale].privacy}"`);
     });
 });

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Color } from '../../model/color/color.model';
@@ -6,7 +7,16 @@ import type { Project } from '../../model/project/project.model';
 import { downloadBlob } from '../download';
 import { PdfPrinter } from './pdf.printer';
 
+const { symbolFontLoader } = vi.hoisted(() => ({
+    symbolFontLoader: vi.fn<() => Promise<string>>(),
+}));
+
 vi.mock('../download', () => ({ downloadBlob: vi.fn() }));
+vi.mock('./symbol-font', async (importOriginal) => {
+    const actual = await importOriginal<typeof import('./symbol-font')>();
+    return { ...actual, loadSymbolExportFont: symbolFontLoader };
+});
+const symbolFont = readFileSync('public/fonts/fuse-bead-symbols/FuseBeadSymbols-Regular.ttf').toString('base64');
 
 // Inspect each generated page's drawing stream, excluding embedded font data.
 function pageStreams(contents: string): string[] {
@@ -38,6 +48,8 @@ function filledRectangleCount(stream: string): number {
 describe('PDF generation integration', () => {
     beforeEach(() => {
         vi.mocked(downloadBlob).mockClear();
+        symbolFontLoader.mockReset();
+        symbolFontLoader.mockResolvedValue(symbolFont);
     });
 
     it.each([
@@ -84,7 +96,9 @@ describe('PDF generation integration', () => {
         const contents = await blob.text();
         expect(contents).toMatch(/^%PDF-/);
         expect(contents).toContain(`/Count ${pages}`);
-        expect(contents).toContain('/FontFile2');
+        expect(contents).toContain('/BaseFont /Courier');
+        expect(contents).not.toContain('/FontFile2');
+        expect(symbolFontLoader).not.toHaveBeenCalled();
         expect(contents).toMatch(/%%EOF$/);
 
         const streams = pageStreams(contents);
@@ -142,5 +156,30 @@ describe('PDF generation integration', () => {
         expect(filledRectangleCount(streams[1])).toBe(3);
         expect(rectangleCount(streams[2])).toBe(29 * 29 + 31);
         expect(filledRectangleCount(streams[2])).toBe(31);
+    });
+
+    it('embeds the SIL OFL symbol font on demand when exporting extended palette symbols', async () => {
+        const entry = new PaletteEntry('Pearlescent Green', new Color(147, 202, 135, 255));
+        entry.ref = 'SP1';
+        entry.symbol = 'Α';
+        entry.prefix = 'AS';
+        const project = {
+            boardConfiguration: {
+                board: { nbBeadPerRow: 29 },
+                nbBoardWidth: 1,
+                nbBoardHeight: 1,
+            },
+            paletteConfiguration: { palettes: [new Palette('Artkal S (5 mm)', [entry])] },
+            exportConfiguration: { useSymbols: true },
+        } as Project;
+        const pixels = new Uint8ClampedArray(29 * 29 * 4);
+        pixels.set([147, 202, 135, 255], 0);
+
+        await new PdfPrinter().print(pixels, new Map([['SP1', 1]]), project, 'artkal');
+        expect(symbolFontLoader).toHaveBeenCalledOnce();
+        const [blob] = vi.mocked(downloadBlob).mock.calls[0];
+        const contents = await blob.text();
+        expect(contents).toContain('/FontFile2');
+        expect(contents).toMatch(/<[^>]+><0391>/i);
     });
 });

@@ -23,13 +23,13 @@ const minecraftRelatedCopy: Record<SiteLocale, {
         label: 'Weitere Minecraft-Werkzeuge & Vorlagen:',
         circleLabel: 'Minecraft-Kreis-Generator',
         patternsLabel: 'Minecraft-Bügelperlen-Vorlagen',
-        patternsHref: '/de/vorlagen/minecraft',
+        patternsHref: '/de/patterns/minecraft',
     },
     fr: {
         label: 'Autres outils et modèles Minecraft :',
         circleLabel: 'Générateur de cercle Minecraft',
         patternsLabel: 'Modèles Minecraft en perles à repasser',
-        patternsHref: '/fr/modeles/minecraft',
+        patternsHref: '/fr/patterns/minecraft',
     },
     ja: {
         label: '関連するマイクラツール・図案：',

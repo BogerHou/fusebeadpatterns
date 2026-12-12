@@ -537,4 +537,31 @@ describe('source background project persistence', () => {
         expect(Buffer.from(decodeEditorPatternDraft(restored.editedPattern)!).equals(Buffer.from(decodeEditorPatternDraft(original.editedPattern)!))).toBe(true);
         expect(JSON.stringify(original)).toBe(before);
     });
+
+    it('rejects external URLs, SVG data URLs, and out-of-range palette channels in project files', () => {
+        for (const badSrc of [
+            'https://attacker.example/track.png',
+            'http://127.0.0.1/probe.png',
+            'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=',
+            'javascript:alert(1)',
+        ]) {
+            const payload = JSON.stringify({
+                type: EDITOR_PROJECT_FILE_TYPE,
+                version: 1,
+                savedAt: '2026-12-12T00:00:00.000Z',
+                draft: { ...createTestDraft(), sourceMode: 'image', imageSrc: badSrc },
+            });
+            expect(parseEditorProject(payload)).toBeNull();
+        }
+        const badPalette = JSON.stringify({
+            type: EDITOR_PROJECT_FILE_TYPE,
+            version: 1,
+            savedAt: '2026-12-12T00:00:00.000Z',
+            draft: {
+                ...createTestDraft(),
+                activePalettes: [{ name: 'Bad', entries: [{ name: 'X', ref: '1', symbol: '!', prefix: 'P', enabled: true, color: { r: 300, g: 0, b: 0, a: 255 } }] }],
+            },
+        });
+        expect(parseEditorProject(badPalette)).toBeNull();
+    });
 });

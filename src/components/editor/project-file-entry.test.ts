@@ -333,13 +333,13 @@ describe('actual Editor complete-project file entry', () => {
         unchanged(h); expect(h.prepare).toHaveBeenCalledOnce(); expect(h.confirm).not.toHaveBeenCalled(); expect(h.write).not.toHaveBeenCalled();
     });
     it('an image-only decoder failure occurs before confirming or replacing any part of the old document', async () => {
-        const input: EditorDraft = { ...draft('broken-source'), sourceMode: 'image' as const, imageSrc: 'not-a-readable-image', editedPattern: null }, text = serializeEditorProject(input), h = harness();
+        const input: EditorDraft = { ...draft('broken-source'), sourceMode: 'image' as const, imageSrc: 'data:image/png;base64,bm90UmVhZGFibGU=', editedPattern: null }, text = serializeEditorProject(input), h = harness();
         expect(parseEditorProject(text)).not.toBeNull(); h.prepareImage.mockRejectedValueOnce(new Error('image decode failed'));
         await h.open(fileEvent(Promise.resolve(text)).event); unchanged(h);
         expect(h.prepareImage).toHaveBeenCalledOnce(); expect(h.confirm).not.toHaveBeenCalled(); expect(h.write).not.toHaveBeenCalled(); expect(h.error).toHaveBeenCalledWith(getProjectOpenCopy('en').readError);
     });
     it('a saved grid still requires its source to decode before a file can replace current work', async () => {
-        const input = { ...draft('broken-saved-source'), sourceMode: 'image' as const, imageSrc: 'unreadable-source' }, h = harness();
+        const input = { ...draft('broken-saved-source'), sourceMode: 'image' as const, imageSrc: 'data:image/png;base64,dW5yZWFkYWJsZQ==' }, h = harness();
         h.prepareImage.mockRejectedValueOnce(new Error('image decode failed')); await h.open(fileEvent(Promise.resolve(serializeEditorProject(input))).event);
         unchanged(h); expect(h.prepareImage).toHaveBeenCalledOnce(); expect(h.confirm).not.toHaveBeenCalled();
     });
@@ -356,7 +356,7 @@ describe('actual Editor complete-project file entry', () => {
         if (failure === 'canvas-write') expect(h.write).toHaveBeenCalledTimes(2); else expect(h.write).not.toHaveBeenCalled();
     });
     it('commits the real prepared raster before finishing the old stroke and records the accepted source key once', async () => {
-        const h = harness(), input = { ...draft('saved-image'), sourceMode: 'image' as const, imageSrc: 'data:image/png;base64,own-image' };
+        const h = harness(), input = { ...draft('saved-image'), sourceMode: 'image' as const, imageSrc: 'data:image/png;base64,b3duSW1hZ2U=' };
         const text = serializeEditorProject(input); await h.open(fileEvent(Promise.resolve(text)).event);
         expect(h.prepare).toHaveBeenCalledOnce(); expect(h.prepareImage).toHaveBeenCalledOnce(); expect(h.write).toHaveBeenCalledOnce();
         expect(h.write.mock.invocationCallOrder[0]).toBeLessThan(h.finish.mock.invocationCallOrder[0]);
@@ -366,7 +366,7 @@ describe('actual Editor complete-project file entry', () => {
         expect(h.sync).toHaveBeenCalledOnce(); expect(h.persist).toHaveBeenCalledWith(accepted); expect(h.raster()).toEqual(installed.pixels);
     });
     it('keeps the legacy image-only format and persists the now-complete prepared cells directly', async () => {
-        const h = harness(), input: EditorDraft = { ...draft('old-image-only'), sourceMode: 'image' as const, imageSrc: 'data:image/png;base64,old-image', editedPattern: null };
+        const h = harness(), input: EditorDraft = { ...draft('old-image-only'), sourceMode: 'image' as const, imageSrc: 'data:image/png;base64,b2xkSW1hZ2U=', editedPattern: null };
         await h.open(fileEvent(Promise.resolve(serializeEditorProject(input))).event);
         expect(h.restore).toHaveBeenCalledOnce(); const [accepted, installed] = h.restore.mock.calls[0];
         expect(accepted.editedPattern).not.toBeNull(); expect(decodeEditorPatternDraft(accepted.editedPattern)).toEqual(installed.pixels);

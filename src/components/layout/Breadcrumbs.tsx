@@ -33,7 +33,7 @@ export default function Breadcrumbs({ items, label = 'Breadcrumb' }: Breadcrumbs
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{
-                    __html: JSON.stringify(structuredData),
+                    __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
                 }}
             />
             <nav

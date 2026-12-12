@@ -16,9 +16,7 @@ const eslintConfig = defineConfig([
     "artifacts/**",
     "docs/网站运营数据分析/**",
     "next-env.d.ts",
-    "fix_monofont.js",
     "scripts/**/*.js",
-    "test-convert.js",
   ]),
 ]);
 

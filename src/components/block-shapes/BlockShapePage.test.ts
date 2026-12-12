@@ -121,6 +121,9 @@ describe('block shape server pages and equivalent language routes', () => {
             },
         ]);
         expect(html).toContain('href="' + item.home + '"');
+        expect(html).toContain('href="' + siteRoutes.localeRoutes[item.locale].bannerMaker + '"');
+        expect(html).toContain('href="' + siteRoutes.localeRoutes[item.locale].bannerLetters + '"');
+        expect(html).toContain('href="' + (item.locale === 'en' ? '/patterns/minecraft' : `/${item.locale}/patterns/minecraft`) + '"');
         expect(html).toContain('data-prefetch="false"');
         const meta = routeModules[item.locale].metadata as Metadata;
         expect(meta).toMatchObject({

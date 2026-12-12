@@ -82,9 +82,11 @@ export default function PrivacyPreferencesButton({ locale = 'en', compact = fals
             </button>
             {isClient && (consent === 'unknown' || failed) && (
                 <section className={compact ? `${styles.prompt} ${styles.compactPrompt}` : styles.prompt} aria-labelledby={`${headingId}-prompt`} onKeyDownCapture={event => event.stopPropagation()}>
-                    <h2 id={`${headingId}-prompt`}>{copy.prompt}</h2>
-                    <p>{copy.promptDescription} <button type="button" className={styles.details} onClick={openDetails}>{copy.details}</button></p>
-                    {failed && <p role="alert">{copy.error}</p>}
+                    <div className={styles.promptText}>
+                        <h2 id={`${headingId}-prompt`}>{copy.prompt}</h2>
+                        <p>{copy.promptDescription} <button type="button" className={styles.details} onClick={openDetails}>{copy.details}</button></p>
+                        {failed && <p role="alert">{copy.error}</p>}
+                    </div>
                     <div className={styles.promptActions}>
                         <button type="button" onClick={() => choose('denied')}>{copy.reject}</button>
                         <button type="button" onClick={() => choose('granted')}>{copy.allow}</button>

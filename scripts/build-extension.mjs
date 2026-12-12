@@ -46,10 +46,26 @@ const extensionPlugins = [{
             contents: (await postcss([tailwindcss({ base: root, optimize: true })]).process(await readFile(file, 'utf8'), { from: file })).css,
             loader: 'css', resolveDir: path.dirname(file),
         }));
-        builder.onLoad({ filter: /\/pattern-quantization\.ts$/ }, async ({ path: file }) => ({
-            contents: (await readFile(file, 'utf8')).replace("new URL('./pattern-quantization.worker.ts', import.meta.url)", "new URL('/quantize-worker.js', import.meta.url)"),
-            loader: 'ts', resolveDir: path.dirname(file),
-        }));
+        builder.onResolve({ filter: /^(?:html2canvas|canvg|dompurify)$/ }, ({ path: name }) => ({ path: name, namespace: 'empty-optional-dep' }));
+        builder.onLoad({ filter: /.*/, namespace: 'empty-optional-dep' }, () => ({ contents: 'export default {};', loader: 'js' }));
+        builder.onLoad({ filter: /\/pattern-quantization\.ts$/ }, async ({ path: file }) => {
+            const sourceCode = await readFile(file, 'utf8');
+            const target = "new URL('./pattern-quantization.worker.ts', import.meta.url)";
+            if (!sourceCode.includes(target)) throw new Error(`Missing quantize worker URL in ${file}`);
+            return {
+                contents: sourceCode.replace(target, "new URL('/quantize-worker.js', import.meta.url)"),
+                loader: 'ts', resolveDir: path.dirname(file),
+            };
+        });
+        builder.onLoad({ filter: /\/source-background-processing\.ts$/ }, async ({ path: file }) => {
+            const sourceCode = await readFile(file, 'utf8');
+            const target = "new URL('./source-background.worker.ts', import.meta.url)";
+            if (!sourceCode.includes(target)) throw new Error(`Missing source-background worker URL in ${file}`);
+            return {
+                contents: sourceCode.replace(target, "new URL('/source-background-worker.js', import.meta.url)"),
+                loader: 'ts', resolveDir: path.dirname(file),
+            };
+        });
     },
 }];
 await build({
@@ -81,23 +97,34 @@ await build({
     }
     await writeFile(path.join(output, 'THIRD-PARTY-NOTICES.txt'), notices.join('\n\n'));
 });
-// Content scripts are classic scripts, so they must not import split chunks.
+// Extension scripts & workers share no split chunks.
 await build({
     absWorkingDir: root,
     entryPoints: {
         background: 'extensions/bead-capture/src/background.ts',
         handoff: 'extensions/bead-capture/src/handoff.ts',
-        'website-bridge': 'extensions/bead-capture/src/website-bridge.ts',
         'quantize-worker': 'src/lib/editor/pattern-quantization.worker.ts',
+        'source-background-worker': 'src/lib/editor/source-background.worker.ts',
     },
     outdir: output, bundle: true, splitting: false, format: 'esm', platform: 'browser', target: 'chrome123',
+    minify: true, sourcemap: false, legalComments: 'external', tsconfig: path.join(root, 'tsconfig.json'),
+});
+// Classic content script uses IIFE so top-level exports can never break MV3 injection.
+await build({
+    absWorkingDir: root,
+    entryPoints: {
+        'website-bridge': 'extensions/bead-capture/src/website-bridge.ts',
+    },
+    outdir: output, bundle: true, splitting: false, format: 'iife', platform: 'browser', target: 'chrome123',
     minify: true, sourcemap: false, legalComments: 'external', tsconfig: path.join(root, 'tsconfig.json'),
 });
 for (const file of ['manifest.json', 'studio.html', 'handoff.html', 'loading.css', 'README.md']) await copyFile(path.join(source, file), path.join(output, file));
 await cp(path.join(root, 'public/palettes'), path.join(output, 'palettes'), { recursive: true });
 await cp(path.join(root, 'public/fonts/fuse-bead-japanese'), path.join(output, 'fonts/fuse-bead-japanese'), { recursive: true });
+await cp(path.join(root, 'public/fonts/fuse-bead-symbols'), path.join(output, 'fonts/fuse-bead-symbols'), { recursive: true });
 await mkdir(path.join(output, 'licenses'), { recursive: true });
 for (const file of ['Inter-OFL.txt', 'Manrope-OFL.txt']) await copyFile(path.join(source, 'fonts', file), path.join(output, 'licenses', file));
+for (const file of ['beadcolors-MIT.txt', 'beadifier-MIT.txt']) await copyFile(path.join(root, 'public/licenses', file), path.join(output, 'licenses', file));
 await mkdir(path.join(output, 'icons'));
 
 // Website and extension icons share one master; PNGs are generated locally.

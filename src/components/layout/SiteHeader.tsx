@@ -46,6 +46,12 @@ export default function SiteHeader({ active, locale = 'en' }: SiteHeaderProps) {
                     <Image src={brandAssets.headerLogo} alt="" width={36} height={36} unoptimized />
                     <span className="site-brand-name">Fuse Bead Patterns</span>
                 </Link>
+                <input type="checkbox" id="site-nav-toggle" className={styles.navToggle} aria-label={copy.main} />
+                <label htmlFor="site-nav-toggle" className={styles.navToggleLabel} aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                        <path d="M3 5h14M3 10h14M3 15h14" />
+                    </svg>
+                </label>
                 <nav className={`site-nav ${styles.navigation}`} aria-label={copy.main}>
                     {navItems.map((item) => (
                         <Fragment key={item.id}>

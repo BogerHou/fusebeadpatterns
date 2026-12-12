@@ -9,14 +9,20 @@ import { XlsxPrinter } from './xlsx/xlsx.printer';
 import { EXPORT_MESSAGES } from './messages';
 import { MAX_RASTER_CANVAS_PIXELS } from './raster';
 
-const { writeBuffer, outputPdf } = vi.hoisted(() => ({
+const { writeBuffer, outputPdf, addFileToVFS, addFont, setFont, loadSymbolExportFont } = vi.hoisted(() => ({
     writeBuffer: vi.fn<() => Promise<Uint8Array>>(),
     outputPdf: vi.fn<() => Blob | undefined>(),
+    addFileToVFS: vi.fn(),
+    addFont: vi.fn(),
+    setFont: vi.fn(),
+    loadSymbolExportFont: vi.fn<() => Promise<string>>(async () => 'U0FNUExF'),
 }));
 
 vi.mock('canvas2svg', () => ({}));
-vi.mock('./svg/MonoFont', () => ({ defsStyle: '' }));
-vi.mock('./pdf/MonoFont', () => ({}));
+vi.mock('./pdf/symbol-font', async (importOriginal) => {
+    const actual = await importOriginal<typeof import('./pdf/symbol-font')>();
+    return { ...actual, loadSymbolExportFont };
+});
 vi.mock('exceljs/dist/exceljs', () => ({
     Workbook: class {
         xlsx = { writeBuffer };
@@ -24,7 +30,9 @@ vi.mock('exceljs/dist/exceljs', () => ({
 }));
 vi.mock('jspdf', () => ({
     jsPDF: class {
-        setFont = vi.fn();
+        addFileToVFS = addFileToVFS;
+        addFont = addFont;
+        setFont = setFont;
         deletePage = vi.fn();
         output = outputPdf;
     },
@@ -96,6 +104,10 @@ beforeEach(() => {
     vi.spyOn(SvgPrinter.prototype, 'drawSVG').mockReturnValue(svg);
     writeBuffer.mockReset();
     outputPdf.mockReset();
+    addFileToVFS.mockReset();
+    addFont.mockReset();
+    setFont.mockReset();
+    loadSymbolExportFont.mockClear();
 });
 
 afterEach(() => {
@@ -291,6 +303,27 @@ describe('PDF printer', () => {
         await expect(new PdfPrinter().print(pixels, usage, project, 'pattern')).rejects.toThrow('could not be generated');
         expect(anchor.click).not.toHaveBeenCalled();
     });
+
+    it('uses built-in courier without loading symbol font for ASCII palettes, and loads OFL symbol font when needed', async () => {
+        outputPdf.mockReturnValue(new Blob(['pdf'], { type: 'application/pdf' }));
+        const asciiProject = {
+            boardConfiguration: { nbBoardWidth: 1, nbBoardHeight: 1, board: { nbBeadPerRow: 29 } },
+            paletteConfiguration: { palettes: [{ name: 'Perler Midi', entries: [{ ref: 'P-001', symbol: '!', prefix: 'P', enabled: true, color: { r: 1, g: 2, b: 3, a: 255 } }] }] },
+            exportConfiguration: { useSymbols: true },
+        } as unknown as Project;
+        await new PdfPrinter().print(pixels, usage, asciiProject, 'pattern');
+        expect(loadSymbolExportFont).not.toHaveBeenCalled();
+        expect(addFont).not.toHaveBeenCalled();
+
+        const symbolProject = {
+            boardConfiguration: { nbBoardWidth: 1, nbBoardHeight: 1, board: { nbBeadPerRow: 29 } },
+            paletteConfiguration: { palettes: [{ name: 'Artkal S (5 mm)', entries: [{ ref: 'SP1', symbol: 'Α', prefix: 'AS', enabled: true, color: { r: 1, g: 2, b: 3, a: 255 } }] }] },
+            exportConfiguration: { useSymbols: true },
+        } as unknown as Project;
+        await new PdfPrinter().print(pixels, new Map([['SP1', 1]]), symbolProject, 'pattern');
+        expect(loadSymbolExportFont).toHaveBeenCalledOnce();
+        expect(addFont).toHaveBeenCalledWith('FuseBeadSymbols-Regular.ttf', 'FuseBeadSymbols', 'normal');
+    });
 });
 
 describe('SVG printer', () => {
@@ -301,6 +334,37 @@ describe('SVG printer', () => {
         expect(anchor.download).toBe('pattern.svg');
         await vi.advanceTimersByTimeAsync(1_000);
         expect(revokeObjectURL).toHaveBeenCalledOnce();
+    });
+
+    it('handles empty usage and empty palette refs without crashing', () => {
+        const appendChild = vi.fn();
+        const insertBefore = vi.fn();
+        const setAttribute = vi.fn();
+        const fakeSvg = { firstChild: null, insertBefore, setAttribute } as unknown as SVGElement;
+        vi.stubGlobal('C2S', class {
+            fillStyle = '';
+            textBaseline = '';
+            textAlign = '';
+            font = '';
+            strokeStyle = '';
+            fillRect = vi.fn();
+            fillText = vi.fn();
+            beginPath = vi.fn();
+            moveTo = vi.fn();
+            lineTo = vi.fn();
+            stroke = vi.fn();
+            getSvg = () => fakeSvg;
+        });
+        vi.stubGlobal('document', {
+            createElement: vi.fn((tag: string) => tag === 'canvas' ? { width: 0, height: 0, getContext: () => ({ drawImage }) } : anchor),
+            createElementNS: vi.fn(() => ({ textContent: '', appendChild })),
+        });
+        const emptyProject = {
+            boardConfiguration: { nbBoardWidth: 1, nbBoardHeight: 1, board: { nbBeadPerRow: 1 } },
+            paletteConfiguration: { palettes: [{ name: 'Test', entries: [{ ref: '', symbol: '', prefix: '', color: { r: 0, g: 0, b: 0, a: 255 } }] }] },
+            exportConfiguration: { useSymbols: false },
+        } as unknown as Project;
+        expect(() => new SvgPrinter().drawSVG(new Uint8ClampedArray([0, 0, 0, 255]), new Map(), emptyProject, 'en')).not.toThrow();
     });
 
     it('rejects download failures and still removes the anchor and URL', async () => {

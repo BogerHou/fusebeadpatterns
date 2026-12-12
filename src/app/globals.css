@@ -2,9 +2,9 @@
 
 @theme {
   --color-brand-cyan: #e2eee7;
-  --color-brand-yellow: #eee6b5;
+  --color-brand-yellow: #dcebe1;
   --color-brand-magenta: #b5444a;
-  --color-brand-purple: #dcd8eb;
+  --color-brand-purple: #e5ece7;
   --color-brand-green: #dcebdd;
   --color-brutal-bg: #f7f6f2;
   --color-brutal-black: #243e36;
@@ -30,6 +30,11 @@
   button:disabled { cursor: not-allowed; }
   h1, h2, h3 { text-wrap: balance; }
   p { text-wrap: pretty; }
+  :lang(ja) {
+    --font-sans: var(--font-inter), "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", ui-sans-serif, system-ui, sans-serif;
+    --font-heading: var(--font-display), "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", var(--font-inter), sans-serif;
+  }
+  :lang(ja) h1, :lang(ja) h2, :lang(ja) h3 { text-wrap: pretty; word-break: auto-phrase; }
 }
 
 @layer components {
@@ -118,7 +123,7 @@
   .pattern-card-title { gap: 6px; padding-top: 10px; }
   .pattern-card-title h2, .pattern-card-title h3 { font-size: .8125rem; }
   .pattern-filters input, .pattern-filters select { font-size: 1rem; }
-  .pattern-theme { width: 150px; }
+  .pattern-theme { width: 100%; }
   .pattern-count { width: 100%; padding: 0; text-align: left; }
   .pattern-index .page-heading { font-size: 1.875rem; }
   .pattern-index > p { font-size: .9375rem; line-height: 1.65; margin-top: 12px; }

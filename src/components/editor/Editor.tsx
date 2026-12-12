@@ -14,9 +14,13 @@ import {
     Palette as PaletteIcon,
     Pencil,
     Pipette,
+    Redo2,
     Save,
     Settings2,
     SlidersHorizontal,
+    Undo2,
+    ZoomIn,
+    ZoomOut,
     type LucideIcon,
 } from 'lucide-react';
 
@@ -115,6 +119,7 @@ import {
 } from '@/lib/editor/pattern-history';
 import { drawGridExportPattern } from '@/lib/editor/grid-export';
 import { exportEditorPattern } from '@/lib/editor/pattern-export';
+import { MAX_RASTER_CANVAS_PIXELS } from '@/lib/core/printer/raster';
 import { remapPatternPalette } from '@/lib/editor/pattern-palette';
 import { applyFreshPaletteDefaults } from '@/lib/editor/palette-defaults';
 import {
@@ -710,6 +715,8 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
     const projectFileInputRef = useRef<HTMLInputElement>(null);
     const projectFileTransactionsRef = useRef(new SourceImageTransactions());
     const projectFileMountedRef = useRef(true);
+    const draftSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const pendingAutoDraftFlushRef = useRef<(() => void) | null>(null);
     const projectDocumentAcceptedRef = useRef(false);
     const libraryPatternLoadingRef = useRef(false);
     const currentProjectRef = useRef<Project | null>(null);
@@ -1269,6 +1276,11 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
     ]);
 
     const persistEditorDraft = useCallback((draft: EditorDraft) => {
+        if (draftSaveTimerRef.current !== null) {
+            clearTimeout(draftSaveTimerRef.current);
+            draftSaveTimerRef.current = null;
+        }
+        pendingAutoDraftFlushRef.current = null;
         // Packaged hosts keep the source in this tab and use explicit transfers.
         if (hasHomeHost) return true;
         if (reducedColorRef.current && !draft.editedPattern) {
@@ -2262,6 +2274,21 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
         return () => window.removeEventListener('beforeunload', guard);
     }, [pixelReturnHref]);
 
+    useEffect(() => {
+        const flushPendingDraft = () => {
+            pendingAutoDraftFlushRef.current?.();
+        };
+        window.addEventListener('pagehide', flushPendingDraft);
+        return () => {
+            window.removeEventListener('pagehide', flushPendingDraft);
+            if (draftSaveTimerRef.current !== null) {
+                clearTimeout(draftSaveTimerRef.current);
+                draftSaveTimerRef.current = null;
+            }
+            pendingAutoDraftFlushRef.current = null;
+        };
+    }, []);
+
     // Run after image/blank generation effects so a new request cannot save
     // its settings alongside pixels from the previous completed pattern.
     useEffect(() => {
@@ -2270,6 +2297,11 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
             settingsUpdateRef.current ||
             pendingEditedPatternRef.current || activeStrokeRef.current ||
             (sourceMode === 'image' && !currentProjectRef.current)) {
+            if (draftSaveTimerRef.current !== null) {
+                clearTimeout(draftSaveTimerRef.current);
+                draftSaveTimerRef.current = null;
+            }
+            pendingAutoDraftFlushRef.current = null;
             return;
         }
 
@@ -2278,10 +2310,30 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
         // equal areas alone are insufficient when a rectangle changes orientation.
         const canvas = canvasRef.current;
         if (!isEditorPatternSnapshotReady(reducedColorRef.current, canvas, previewSize)) {
+            if (draftSaveTimerRef.current !== null) {
+                clearTimeout(draftSaveTimerRef.current);
+                draftSaveTimerRef.current = null;
+            }
+            pendingAutoDraftFlushRef.current = null;
             return;
         }
 
-        persistEditorDraft(createCurrentEditorDraft());
+        const flush = () => {
+            pendingAutoDraftFlushRef.current = null;
+            draftSaveTimerRef.current = null;
+            persistEditorDraft(createCurrentEditorDraft());
+        };
+        pendingAutoDraftFlushRef.current = flush;
+        if (draftSaveTimerRef.current !== null) {
+            clearTimeout(draftSaveTimerRef.current);
+        }
+        draftSaveTimerRef.current = setTimeout(flush, 350);
+        return () => {
+            if (draftSaveTimerRef.current !== null) {
+                clearTimeout(draftSaveTimerRef.current);
+                draftSaveTimerRef.current = null;
+            }
+        };
     }, [
         createCurrentEditorDraft,
         historyRevision,
@@ -3673,6 +3725,10 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
             if (projectFileMountedRef.current) setErrorMessage(copy.busy);
             return;
         }
+        if (file.size > 32 * 1024 * 1024) {
+            setErrorMessage(copy.invalid);
+            return;
+        }
         const controller = jobs.begin();
         const fromHref = window.location.href;
         const isCurrent = () => projectFileMountedRef.current &&
@@ -3742,7 +3798,17 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
         beadsPerBoard: number,
         exportFileName: string
     ) => {
-        const cellSize = 20;
+        const totalCells = width * height;
+        if (totalCells <= 0) {
+            throw new Error('The grid is empty.');
+        }
+        let cellSize = 20;
+        if (totalCells * cellSize * cellSize > MAX_RASTER_CANVAS_PIXELS) {
+            cellSize = Math.floor(Math.sqrt(MAX_RASTER_CANVAS_PIXELS / totalCells));
+        }
+        if (cellSize < 1 || width * cellSize > 16_384 || height * cellSize > 16_384) {
+            throw new Error('The grid is too large to export as a PNG.');
+        }
         const exportCanvas = document.createElement('canvas');
         exportCanvas.width = width * cellSize;
         exportCanvas.height = height * cellSize;
@@ -4719,33 +4785,6 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
 
                             {editorMobilePanel === 'edit' ? (
                                 <div className="space-y-3">
-                                    <div className="grid grid-cols-5 gap-1.5">
-                                        {EDITOR_TOOLS.map((tool) => (
-                                            <button
-                                                key={tool.id}
-                                                type="button"
-                                                aria-label={t(tool.label)}
-                                                aria-pressed={
-                                                    activeEditorTool === tool.id
-                                                }
-                                                onClick={() => {
-                                                    setActiveEditorTool(tool.id);
-                                                    setEditorMobilePanel(null);
-                                                }}
-                                                className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg border text-[10px] font-semibold ${
-                                                    activeEditorTool === tool.id
-                                                        ? 'border-[#d9ded5] bg-brand-yellow shadow-sm'
-                                                        : 'border-brutal-black/25 bg-white text-brutal-black/70 hover:border-[#d9ded5] hover:bg-brand-cyan'
-                                                }`}
-                                            >
-                                                <tool.icon
-                                                    className="h-5 w-5"
-                                                    strokeWidth={2.1}
-                                                />
-                                                {t(tool.label)}
-                                            </button>
-                                        ))}
-                                    </div>
                                     <div className="grid grid-cols-4 gap-2">
                                         <button
                                             type="button"
@@ -5061,7 +5100,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
                                         setActiveEditorTool(tool.id);
                                         setEditorMobilePanel(null);
                                     }}
-                                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border transition-colors ${
+                                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border transition-colors ${
                                         activeEditorTool === tool.id
                                             ? 'border-[#d9ded5] bg-brand-yellow text-brutal-black shadow-sm'
                                             : 'border-brutal-black/25 bg-white text-gray-600 hover:border-[#d9ded5] hover:bg-brand-cyan hover:text-brutal-black'
@@ -5080,7 +5119,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
                                 disabled={enabledColorCount === 0}
                                 aria-label={t("Select bead color")}
                                 title={t("Select bead color")}
-                                className="flex h-10 min-w-[82px] shrink-0 items-center justify-center gap-2 rounded-lg border border-[#d9ded5] bg-white px-2 text-[11px] font-semibold hover:bg-brand-yellow disabled:cursor-not-allowed disabled:border-brutal-black/20 disabled:text-gray-400"
+                                className="flex h-11 min-w-[82px] shrink-0 items-center justify-center gap-2 rounded-lg border border-[#d9ded5] bg-white px-2 text-[11px] font-semibold hover:bg-brand-yellow disabled:cursor-not-allowed disabled:border-brutal-black/20 disabled:text-gray-400"
                             >
                                 <span
                                     className="h-4 w-4 shrink-0 rounded-full border border-[#d9ded5]"
@@ -5091,6 +5130,48 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
                                     }}
                                 />
                                 {t("Color")}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleUndoPatternEdit}
+                                disabled={!canUndoPattern}
+                                aria-label={t("Undo")}
+                                title={t("Undo")}
+                                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#d9ded5] bg-white text-brutal-black hover:bg-brand-yellow disabled:cursor-not-allowed disabled:border-brutal-black/20 disabled:text-gray-300 sm:hidden"
+                            >
+                                <Undo2 className="h-[18px] w-[18px]" strokeWidth={2.1} aria-hidden="true" />
+                                <span className="sr-only">{t("Undo")}</span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleRedoPatternEdit}
+                                disabled={!canRedoPattern}
+                                aria-label={t("Redo")}
+                                title={t("Redo")}
+                                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#d9ded5] bg-white text-brutal-black hover:bg-brand-yellow disabled:cursor-not-allowed disabled:border-brutal-black/20 disabled:text-gray-300 sm:hidden"
+                            >
+                                <Redo2 className="h-[18px] w-[18px]" strokeWidth={2.1} aria-hidden="true" />
+                                <span className="sr-only">{t("Redo")}</span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => adjustPreviewZoom(-PREVIEW_ZOOM_STEP)}
+                                disabled={!hasEditablePattern || previewZoom <= PREVIEW_MIN_ZOOM}
+                                aria-label={t("Zoom out")}
+                                title={t("Zoom out")}
+                                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#d9ded5] bg-white text-brutal-black hover:bg-brand-yellow disabled:cursor-not-allowed disabled:border-brutal-black/20 disabled:text-gray-300 md:hidden"
+                            >
+                                <ZoomOut className="h-[18px] w-[18px]" strokeWidth={2.1} aria-hidden="true" />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => adjustPreviewZoom(PREVIEW_ZOOM_STEP)}
+                                disabled={!hasEditablePattern || previewZoom >= PREVIEW_MAX_ZOOM}
+                                aria-label={t("Zoom in")}
+                                title={t("Zoom in")}
+                                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#d9ded5] bg-white text-brutal-black hover:bg-brand-yellow disabled:cursor-not-allowed disabled:border-brutal-black/20 disabled:text-gray-300 md:hidden"
+                            >
+                                <ZoomIn className="h-[18px] w-[18px]" strokeWidth={2.1} aria-hidden="true" />
                             </button>
                         </div>
                     </div>
@@ -7247,27 +7328,32 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
                                     : t('Export {format}', { format: t(selectedExportLabel) })}
                             </button>
 
-                            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                                {EXPORT_OPTIONS.map((option) => (
-                                    <button
-                                        key={option.id}
-                                        type="button"
-                                        className={`min-h-11 rounded-lg border border-[#d9ded5] px-2 py-1 font-sans text-sm font-semibold leading-none disabled:cursor-not-allowed disabled:border-brutal-black/20 disabled:bg-gray-100 disabled:text-gray-400 sm:text-base ${
-                                            option.id === exportFormatId
-                                                ? 'bg-brand-yellow'
-                                                : 'bg-white hover:bg-brand-cyan'
-                                        }`}
-                                        onClick={() => {
-                                            setExportFormatId(option.id);
-                                            void handleExport(option.id);
-                                        }}
-                                        disabled={!canExportPattern || (option.id === 'pdf' && !isPdfScaleSupported)}
-                                    >
-                                        {exportingId === option.id
-                                            ? t("Exporting...")
-                                            : t(option.label)}
-                                    </button>
-                                ))}
+                            <div className="border-t border-[#d9ded5] pt-3">
+                                <div className="mb-2 text-xs font-semibold text-brutal-black/65">
+                                    {t("Export")}
+                                </div>
+                                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                                    {EXPORT_OPTIONS.map((option) => (
+                                        <button
+                                            key={option.id}
+                                            type="button"
+                                            className={`min-h-11 rounded-lg border border-[#d9ded5] px-2 py-1 font-sans text-sm font-semibold leading-none disabled:cursor-not-allowed disabled:border-brutal-black/20 disabled:bg-gray-100 disabled:text-gray-400 sm:text-base ${
+                                                option.id === exportFormatId
+                                                    ? 'bg-brand-yellow'
+                                                    : 'bg-white hover:bg-brand-cyan'
+                                            }`}
+                                            onClick={() => {
+                                                setExportFormatId(option.id);
+                                                void handleExport(option.id);
+                                            }}
+                                            disabled={!canExportPattern || (option.id === 'pdf' && !isPdfScaleSupported)}
+                                        >
+                                            {exportingId === option.id
+                                                ? t("Exporting...")
+                                                : t(option.label)}
+                                        </button>
+                                    ))}
+                                </div>
                             </div>
                         </div>
                     </div>

@@ -1,6 +1,7 @@
 import type { jsPDF as JsPdf } from 'jspdf';
 import { exportMessages } from '../core/printer/messages';
 import { JAPANESE_EXPORT_FONT_NAME, loadJapaneseExportFont, registerJapaneseExportFont } from '../core/printer/pdf/japanese-font';
+import { loadSymbolExportFont, registerSymbolExportFont, SYMBOL_EXPORT_FONT_NAME } from '../core/printer/pdf/symbol-font';
 import type { SiteLocale } from '../i18n/locales';
 import { assertPixelGridPdfJapaneseFont } from '../pixel-grid/pdf';
 import { pixelGridPdfAxisLabels, pixelGridPdfLayout, PIXEL_GRID_PDF_TILE, type PixelGridPdfTile } from '../pixel-grid/pdf-layout';
@@ -60,25 +61,27 @@ export async function createLetterPdf(result: LetterProjectResult, state: Letter
     const copy = labels[locale], common = exportMessages(locale), pixel = pixelGridPdfMessages(locale);
     const specialSymbols = usage.map(entry => entry.color.symbol).filter(symbol => [...symbol].some(character => character.codePointAt(0)! > 255)).join('');
     let japaneseFont: string | undefined;
+    let symbolFont: string | undefined;
     if (locale === 'ja') {
         japaneseFont = await loadJapaneseExportFont();
         signal?.throwIfAborted();
         assertPixelGridPdfJapaneseFont(japaneseFont);
     }
-    const { jsPDF } = await import('jspdf');
-    signal?.throwIfAborted();
-    // Ordinary ASCII/Latin-1 charts avoid the existing large MonoFont module.
-    // Only registries' selected extended symbols (e.g. Artkal Α) need it.
     if (specialSymbols) {
-        await import('../core/printer/pdf/MonoFont');
+        symbolFont = await loadSymbolExportFont();
         signal?.throwIfAborted();
     }
+    const { jsPDF } = await import('jspdf');
+    signal?.throwIfAborted();
     const doc = new jsPDF({ unit: 'mm', format: paper, orientation: 'portrait', compress: false, precision: 6, putOnlyUsedFonts: true });
     if (japaneseFont) {
         registerJapaneseExportFont(doc, japaneseFont);
         checkFontCharacters(doc, JAPANESE_EXPORT_FONT_NAME, letterPdfJapaneseCharacters());
     }
-    if (specialSymbols) checkFontCharacters(doc, 'MonoFont', specialSymbols);
+    if (symbolFont) {
+        registerSymbolExportFont(doc, symbolFont);
+        checkFontCharacters(doc, SYMBOL_EXPORT_FONT_NAME, specialSymbols);
+    }
     doc.setProperties({ title: copy.title, subject: `${grid.width} x ${grid.height} / ${snapshot.palette.label}`, author: 'Fuse Bead Patterns', creator: 'Fuse Bead Patterns' });
     doc.setLanguage(({ en: 'en', de: 'de-DE', fr: 'fr-FR', ja: 'ja' } as const)[locale]);
     doc.viewerPreferences({ PrintScaling: 'None' });
@@ -95,7 +98,7 @@ export async function createLetterPdf(result: LetterProjectResult, state: Letter
     const totalBeads = usage.reduce((total, entry) => total + entry.count, 0);
     const drawSymbol = (color: LetterColor, x: number, y: number, size: number) => {
         const extended = [...color.symbol].some(character => character.codePointAt(0)! > 255);
-        doc.setFont(extended ? 'MonoFont' : 'helvetica', 'normal'); doc.setFontSize(size); doc.setTextColor(...ink(color));
+        doc.setFont(extended ? SYMBOL_EXPORT_FONT_NAME : 'helvetica', 'normal'); doc.setFontSize(size); doc.setTextColor(...ink(color));
         doc.text(color.symbol, x, y, { align: 'center' });
     };
     const footer = (page: number, tiled: boolean) => {

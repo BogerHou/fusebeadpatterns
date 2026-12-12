@@ -1,8 +1,4 @@
 import { jsPDF } from 'jspdf';
-import _ from 'lodash';
-
-// Huge hack to get the font working in jsPDF, I give up doing it properly TBH
-import './MonoFont';
 
 import { Printer } from './../printer';
 import { downloadBlob } from '../download';
@@ -13,6 +9,12 @@ import { getBoardMaterials, type BoardMaterials } from '../../../editor/board-ma
 import { isPdfPaperSize, PDF_PAPER_DIMENSIONS, type PdfPaperSize } from '../../../editor/pdf-paper';
 import { boardPosition, exportMessages, pdfPrintingInstruction, type PrinterOptions } from '../messages';
 import { JAPANESE_EXPORT_FONT_NAME, loadJapaneseExportFont, registerJapaneseExportFont } from './japanese-font';
+import {
+    loadSymbolExportFont,
+    needsSymbolExportFont,
+    registerSymbolExportFont,
+    SYMBOL_EXPORT_FONT_NAME,
+} from './symbol-font';
 import {
     createPaletteEntryColorMap,
     createPaletteEntryRefMap,
@@ -27,6 +29,38 @@ export function isMidiActualSizeProject(project: Project): boolean {
     const palettes = project.paletteConfiguration.palettes;
     return project.boardConfiguration.board.nbBeadPerRow === 29 &&
         palettes.length > 0 && palettes.every((palette) => confirmedMidiNames.has(palette.name));
+}
+
+function setCellFont(doc: jsPDF, text: string, hasSymbolFont: boolean): void {
+    doc.setFont(hasSymbolFont && needsSymbolExportFont(text) ? SYMBOL_EXPORT_FONT_NAME : 'courier', 'normal');
+}
+
+function maxNumber(values: Iterable<number>): number {
+    let max = 0;
+    let found = false;
+    for (const value of values) {
+        if (!found || value > max) {
+            max = value;
+            found = true;
+        }
+    }
+    return found ? max : 0;
+}
+
+function longestString(values: Iterable<string>): string {
+    let best = '';
+    for (const value of values) {
+        if (value.length > best.length) best = value;
+    }
+    return best;
+}
+
+function chunkArray<T>(items: T[], size: number): T[][] {
+    const result: T[][] = [];
+    for (let i = 0; i < items.length; i += size) {
+        result.push(items.slice(i, i + size));
+    }
+    return result;
 }
 
 function labelFont(doc: jsPDF, locale: SiteLocale, size: number): void {
@@ -94,10 +128,30 @@ export class PdfPrinter implements Printer {
         const { width, height } = PDF_PAPER_DIMENSIONS[pdfPaperSize];
         const margin = 5;
 
+        const activeUsage = selectedBoard?.usage ?? usage;
+        const palettes = project.paletteConfiguration?.palettes ?? [];
+        const useSymbols = Boolean(project.exportConfiguration?.useSymbols);
+        const paletteEntriesByRef = useSymbols && palettes.length > 0
+            ? createPaletteEntryRefMap(palettes)
+            : null;
+        const requiresSymbolFont = Array.from(activeUsage.keys()).some((key) => {
+            if (needsSymbolExportFont('' + key)) return true;
+            if (!paletteEntriesByRef) return false;
+            const entry = getPaletteEntryFromRefMap(paletteEntriesByRef, '' + key);
+            return needsSymbolExportFont(entry.symbol) || needsSymbolExportFont(entry.prefix);
+        });
+        const [japaneseFont, symbolFont] = await Promise.all([
+            locale === 'ja' ? loadJapaneseExportFont() : Promise.resolve<string | undefined>(undefined),
+            requiresSymbolFont ? loadSymbolExportFont() : Promise.resolve<string | undefined>(undefined),
+        ]);
+
         // Keep the established A4 constructor and coordinates for old callers.
         const doc: jsPDF = pdfPaperSize === 'letter' ? new jsPDF({ format: 'letter' }) : new jsPDF();
-        if (locale === 'ja') {
-            registerJapaneseExportFont(doc, await loadJapaneseExportFont());
+        if (japaneseFont) {
+            registerJapaneseExportFont(doc, japaneseFont);
+        }
+        if (symbolFont) {
+            registerSymbolExportFont(doc, symbolFont);
         }
         if (locale !== 'en' || pdfScaleMode === 'midi-5mm' || pdfPaperSize === 'letter' || selectedBoard) {
             const copy = exportMessages(locale);
@@ -105,11 +159,11 @@ export class PdfPrinter implements Printer {
             doc.setLanguage(({ en: 'en', de: 'de-DE', fr: 'fr-FR', ja: 'ja' } as const)[locale]);
             doc.setProperties({ title: copy.title, subject: copy.inventory, author: 'Fuse Bead Patterns' });
         }
-        doc.setFont('MonoFont');
+        doc.setFont('courier', 'normal');
 
         if (!selectedBoard) this.boardMapping(doc, project, margin, width, height, locale, pdfScaleMode, pdfPaperSize);
-        this.usage(doc, selectedBoard?.usage ?? usage, width, height, margin, project, locale, pdfScaleMode, pdfPaperSize, selectedBoard);
-        this.beadMapping(doc, project, reducedColor, width, height, margin, locale, pdfScaleMode, pdfPaperSize, selectedBoard);
+        this.usage(doc, activeUsage, width, height, margin, project, locale, pdfScaleMode, pdfPaperSize, selectedBoard, Boolean(symbolFont));
+        this.beadMapping(doc, project, reducedColor, width, height, margin, locale, pdfScaleMode, pdfPaperSize, selectedBoard, Boolean(symbolFont));
         if (
             selectedBoard || (project.boardConfiguration.nbBoardWidth === 1 &&
             project.boardConfiguration.nbBoardHeight === 1)
@@ -149,7 +203,7 @@ export class PdfPrinter implements Printer {
             const copy = exportMessages(locale);
             labelFont(doc, locale, 14);
             doc.text(`${copy.boards} / ${copy.row} - ${copy.column}`, width / 2, 15, { align: 'center' });
-            doc.setFont('MonoFont');
+            doc.setFont('courier', 'normal');
         }
         doc.setFontSize(fontSize);
         for (let y = 0; y < project.boardConfiguration.nbBoardHeight; y++) {
@@ -194,12 +248,13 @@ export class PdfPrinter implements Printer {
         locale: SiteLocale = 'en',
         pdfScaleMode: PdfScaleMode = 'fit-page',
         pdfPaperSize: PdfPaperSize = 'a4',
-        selectedBoard?: BoardMaterials
+        selectedBoard?: BoardMaterials,
+        hasSymbolFont = false
     ) {
         const usagePerPage = 30;
 
-        const maxUsage = '' + _.max(Array.from(usage.values()));
-        const longestRef = _.maxBy(Array.from(usage.keys()), (s) => s.length) ?? '';
+        const maxUsage = '' + maxNumber(usage.values());
+        const longestRef = longestString(usage.keys());
         const paletteEntriesByRef = createPaletteEntryRefMap(
             project.paletteConfiguration.palettes
         );
@@ -216,7 +271,7 @@ export class PdfPrinter implements Printer {
         const heightWithMargins = height - 2 * margin - headerHeight;
         const rowHeight = heightWithMargins / usagePerPage;
 
-        const chunks = _.chunk(
+        const chunks = chunkArray(
             Array.from(usage.entries()).sort(([, v1], [, v2]) => v2 - v1),
             usagePerPage
         );
@@ -241,7 +296,7 @@ export class PdfPrinter implements Printer {
                 doc.text(copy.reference, usageSheetWidthOffset + refWidth / 2, labelY, { align: 'center' });
                 if (symbolWidth) doc.text(copy.symbol, usageSheetWidthOffset + refWidth + symbolWidth / 2, labelY, { align: 'center' });
                 doc.text(copy.count, usageSheetWidthOffset + refWidth + symbolWidth + usageWidth / 2, labelY, { align: 'center' });
-                doc.setFont('MonoFont');
+                doc.setFont('courier', 'normal');
             }
 
             // ref column
@@ -271,6 +326,7 @@ export class PdfPrinter implements Printer {
 
                 const txtContainer = container.scale(0.7);
                 const text = k;
+                setCellFont(doc, text, hasSymbolFont);
                 doc.setFontSize(
                     this.biggestFontSize(longestWord, txtContainer)
                 );
@@ -317,6 +373,7 @@ export class PdfPrinter implements Printer {
                         (project.paletteConfiguration.palettes.length > 1
                             ? entry.prefix
                             : '') + entry.symbol;
+                    setCellFont(doc, text, hasSymbolFont);
                     doc.setFontSize(
                         this.biggestFontSize(longestWord, txtContainer)
                     );
@@ -360,6 +417,7 @@ export class PdfPrinter implements Printer {
 
                 const txtContainer = container.scale(0.7);
                 const text = '' + v;
+                doc.setFont('courier', 'normal');
                 doc.setFontSize(
                     this.biggestFontSize(longestWord, txtContainer)
                 );
@@ -387,7 +445,8 @@ export class PdfPrinter implements Printer {
         locale: SiteLocale = 'en',
         pdfScaleMode: PdfScaleMode = 'fit-page',
         pdfPaperSize: PdfPaperSize = 'a4',
-        selectedBoard?: BoardMaterials
+        selectedBoard?: BoardMaterials,
+        hasSymbolFont = false
     ) {
         const actualMidi = pdfScaleMode === 'midi-5mm';
         const beadSize = actualMidi ? 5 :
@@ -438,7 +497,7 @@ export class PdfPrinter implements Printer {
                     doc.line(15, rulerY - 2, 15, rulerY + 2);
                     doc.line(65, rulerY - 2, 65, rulerY + 2);
                     doc.text('50 mm', 70, rulerY + 1);
-                    doc.setFont('MonoFont');
+                    doc.setFont('courier', 'normal');
                 }
 
                 for (
@@ -501,6 +560,7 @@ export class PdfPrinter implements Printer {
                                         ? paletteEntry.prefix
                                         : '') + paletteEntry.symbol;
                             }
+                            setCellFont(doc, text, hasSymbolFont);
                             doc.setFontSize(
                                 this.biggestFontSize(text, txtContainer)
                             );
@@ -537,7 +597,7 @@ export class PdfPrinter implements Printer {
     }
     biggestFontSize(text: string, r: Rect): number {
         const biggestForWidth =
-            r.width / ((text.length * 0.60009765625) / (72 / 25.6));
+            r.width / ((Math.max(1, text.length) * 0.60009765625) / (72 / 25.6));
         const expectedHeight = (biggestForWidth * 0.3527777778) / 1.15;
 
         if (expectedHeight <= r.height) {

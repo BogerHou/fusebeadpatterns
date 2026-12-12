@@ -5,12 +5,20 @@ import { buildLetterProject, defaultLetterState } from './project';
 import { createLetterPdf, letterPdfJapaneseCharacters, letterPdfLayout } from './pdf';
 import type { LetterState } from './types';
 
-const fontLoader = vi.hoisted(() => vi.fn<() => Promise<string>>());
+const { fontLoader, symbolFontLoader } = vi.hoisted(() => ({
+    fontLoader: vi.fn<() => Promise<string>>(),
+    symbolFontLoader: vi.fn<() => Promise<string>>(),
+}));
 vi.mock('../core/printer/pdf/japanese-font', async importOriginal => {
     const actual = await importOriginal<typeof import('../core/printer/pdf/japanese-font')>();
     return { ...actual, loadJapaneseExportFont: fontLoader };
 });
+vi.mock('../core/printer/pdf/symbol-font', async importOriginal => {
+    const actual = await importOriginal<typeof import('../core/printer/pdf/symbol-font')>();
+    return { ...actual, loadSymbolExportFont: symbolFontLoader };
+});
 const font = readFileSync('public/fonts/fuse-bead-japanese/FuseBeadJapanese-Regular.ttf').toString('base64');
+const symbolFont = readFileSync('public/fonts/fuse-bead-symbols/FuseBeadSymbols-Regular.ttf').toString('base64');
 const palettes = getLetterPalettes();
 function state(patch: Partial<LetterState> = {}): LetterState { return { ...defaultLetterState(palettes), ...patch }; }
 
@@ -150,11 +158,13 @@ describe('actual letter PDF bytes and preserved source', () => {
         expect(letterPdfJapaneseCharacters()).not.toContain('計');
     });
 
-    it('uses the existing MonoFont only for a selected real Artkal Greek symbol, preserving its Unicode mapping', async () => {
+    it('uses the OFL symbol font only for a selected real Artkal Greek symbol, preserving its Unicode mapping', async () => {
+        symbolFontLoader.mockResolvedValue(symbolFont); symbolFontLoader.mockClear();
         const input = state({ text: 'I', paletteId: 'artkal_s', foregroundRef: 'SP1', backgroundRef: 'S01', backgroundEnabled: false });
         const result = buildLetterProject(input, palettes);
         expect(result.usage[0].color).toMatchObject({ ref: 'SP1', name: 'Pearlescent Green', symbol: 'Α', prefix: 'AS', r: 147, g: 202, b: 135 });
         const pdf = readPdf(await createLetterPdf(result, input, 'en'));
+        expect(symbolFontLoader).toHaveBeenCalledOnce();
         expect(pdf.pages).toHaveLength(1); expect(pdf.raw).toContain('(SP1)');
         expect(pdf.raw).toContain('/FontFile2'); expect(pdf.raw).toMatch(/<[^>]+><0391>/i);
     });

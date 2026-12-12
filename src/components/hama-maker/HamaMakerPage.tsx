@@ -37,7 +37,7 @@ export default function HamaMakerPage({ locale }: { locale: SiteLocale }) {
     return <>
         <SiteHeader locale={locale} />
         <main id="main-content" tabIndex={-1} className="page-shell flex-1">
-            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replaceAll('<', '\u003c') }} />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replaceAll('<', '\\u003c') }} />
             <Breadcrumbs label={{ en: 'Breadcrumb', de: 'Brotkrümelnavigation', fr: 'Fil d’Ariane', ja: 'パンくずリスト' }[locale]} items={[
                 { label: { en: 'Home', de: 'Startseite', fr: 'Accueil', ja: 'ホーム' }[locale], href: localeRoutes[locale].home },
                 { label: copy.heading, href: hamaMakerPaths[locale] },

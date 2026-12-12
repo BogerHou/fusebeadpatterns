@@ -1,4 +1,4 @@
-/** Declared only by valid pages. React hoists and deduplicates this async resource. */
-export default function AdSenseScript() {
-    return <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2170330097533662" crossOrigin="anonymous" />;
+/** Disabled until ads are enabled with appropriate regional consent controls. */
+export default function AdSenseScript(): null {
+    return null;
 }

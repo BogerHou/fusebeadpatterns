@@ -213,12 +213,16 @@ function CaptureApp() {
                     </p>
                     {origin && !consumed.current ? <p className="text-muted text-xs">{origin.replace(/\/\*$/, '')}</p> : null}
                     {origin && sourceToken && !consumed.current ? <>
-                        <button type="button" className="button-primary" disabled={loading} onClick={() => void readImage(sourceToken, origin, permissionGranted.current, pendingPermission ? 'all-websites' : 'selected-host')}>
-                            {loading ? text.loadingImage : pendingPermission ? text.allowAll : text.retryImage}
-                        </button>
-                        {pendingPermission ? <button type="button" className="button-secondary" disabled={loading} onClick={() => void readImage(sourceToken, origin, false, 'selected-host')}>
-                            {text.allowHost}
-                        </button> : null}
+                        {pendingPermission ? <>
+                            <button type="button" className="button-primary" disabled={loading} onClick={() => void readImage(sourceToken, origin, false, 'selected-host')}>
+                                {loading ? text.loadingImage : text.allowHost}
+                            </button>
+                            <button type="button" className="button-secondary" disabled={loading} onClick={() => void readImage(sourceToken, origin, permissionGranted.current, 'all-websites')}>
+                                {text.allowAll}
+                            </button>
+                        </> : <button type="button" className="button-primary" disabled={loading} onClick={() => void readImage(sourceToken, origin, permissionGranted.current, 'selected-host')}>
+                            {loading ? text.loadingImage : text.retryImage}
+                        </button>}
                         <button type="button" className="button-secondary" onClick={cancelSource}>{text.useLocal}</button>
                     </> : null}
                 </section> : null}

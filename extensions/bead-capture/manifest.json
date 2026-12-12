@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Perler Bead Pattern Maker — Bead Capture",
+  "name": "Bead Capture — Fuse Bead Pattern Maker",
   "description": "Turn an image into a bead pattern locally. Crop, choose Perler, Hama or Artkal S colors, and export or keep editing.",
   "version": "0.2.8",
   "minimum_chrome_version": "123",
@@ -21,6 +21,6 @@
     "all_frames": false
   }],
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'"
+    "extension_pages": "default-src 'self'; script-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'"
   }
 }

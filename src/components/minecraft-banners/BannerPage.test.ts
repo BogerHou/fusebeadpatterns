@@ -249,5 +249,7 @@ describe('server-rendered banner task pages', () => {
         expect(html.match(/<h1/g)).toHaveLength(1); expect(html).toContain(page.heading.replaceAll('&', '&amp;'));
         for (const step of page.steps) expect(html).toContain(step.replaceAll('&', '&amp;'));
         expect(html).toContain(`data-banner-mode="${mode}"`); expect(html).not.toContain('<img');
+        expect(html).toContain(`href="${locale === 'en' ? '/patterns/minecraft' : `/${locale}/patterns/minecraft`}"`);
+        expect(html).toContain(`href="${siteRoutes.localeRoutes[locale].blockShapes}"`);
     });
 });

@@ -1,5 +1,4 @@
 import 'canvas2svg';
-import * as _ from 'lodash';
 
 import { Printer } from '../printer';
 import { downloadBlob } from '../download';
@@ -13,9 +12,30 @@ import {
     getPaletteEntryFromRefMap,
 } from '../../utils/utils';
 
-import { defsStyle } from './MonoFont';
 import type { SiteLocale } from '../../../i18n/locales';
 import { exportMessages, type PrinterOptions } from '../messages';
+
+const SVG_MONO_FONT_STACK = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace';
+
+function maxNumber(values: Iterable<number>): number {
+    let max = 0;
+    let found = false;
+    for (const value of values) {
+        if (!found || value > max) {
+            max = value;
+            found = true;
+        }
+    }
+    return found ? max : 0;
+}
+
+function longestString(values: Iterable<string>): string {
+    let best = '';
+    for (const value of values) {
+        if (value.length > best.length) best = value;
+    }
+    return best;
+}
 
 class Rect {
     x: number;
@@ -122,8 +142,8 @@ export class SvgPrinter implements Printer {
             Math.max(patternHeight, inventoryHeight)
         );
 
-        const maxUsage = '' + _.max(Array.from(usage.values()));
-        const longestRef = _.maxBy(Array.from(usage.keys()), (s) => s.length);
+        const maxUsage = '' + maxNumber(usage.values());
+        const longestRef = longestString(usage.keys());
 
         const longestWord =
             maxUsage.length > longestRef.length ? maxUsage : longestRef;
@@ -190,7 +210,7 @@ export class SvgPrinter implements Printer {
                 ctx.font = `${this.biggestFontSize(
                     longestWord,
                     txtContainerName
-                )}pt MonoFont`;
+                )}pt ${SVG_MONO_FONT_STACK}`;
                 ctx.fillText(
                     k,
                     txtContainerName.centerX(),
@@ -215,7 +235,7 @@ export class SvgPrinter implements Printer {
                     ctx.font = `${this.biggestFontSize(
                         longestWord,
                         txtContainerName
-                    )}pt MonoFont`;
+                    )}pt ${SVG_MONO_FONT_STACK}`;
                     ctx.fillText(
                         text,
                         txtContainerName.centerX(),
@@ -238,7 +258,7 @@ export class SvgPrinter implements Printer {
                 ctx.font = `${this.biggestFontSize(
                     longestWord,
                     txtContainerCount
-                )}pt MonoFont`;
+                )}pt ${SVG_MONO_FONT_STACK}`;
                 ctx.fillText(
                     '' + v,
                     txtContainerCount.centerX(),
@@ -358,7 +378,7 @@ export class SvgPrinter implements Printer {
                         ctx.font = `${this.biggestFontSize(
                             text,
                             txtContainer
-                        )}pt MonoFont`;
+                        )}pt ${SVG_MONO_FONT_STACK}`;
                         ctx.fillText(
                             text,
                             txtContainer.centerX(),
@@ -397,13 +417,7 @@ export class SvgPrinter implements Printer {
             }
         }
 
-        // add custom <defs> in order to embded font reference
-        // not the best way to do, but at least the font is embed
-        // and computation regarding font size with monospace font still work outside this app
-        const defs = document.createElement('defs');
-        defs.innerHTML = defsStyle;
         const svg = ctx.getSvg();
-        svg.insertBefore(defs, svg.firstChild);
         if (locale !== 'en') {
             // Visible labels are palette references/symbols/counts, not translated prose.
             // Localize accessible document text without changing pixels or dimensions.
@@ -438,7 +452,7 @@ export class SvgPrinter implements Printer {
 
     // Welcome to realm of magic values, works only for current font
     biggestFontSize(text: string, r: Rect): number {
-        const biggestForWidth = r.width / text.length / 0.959136962890625;
+        const biggestForWidth = r.width / Math.max(1, text.length) / 0.959136962890625;
         const expectedHeight = biggestForWidth * 0.959136962890625;
         if (expectedHeight <= r.height) {
             return biggestForWidth;

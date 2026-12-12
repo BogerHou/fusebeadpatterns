@@ -9,6 +9,7 @@ import { isValidSourceBackground, normalizeSourceBackground, type SourceBackgrou
 
 export const EDITOR_DRAFT_STORAGE_KEY = 'bead-pattern-editor-draft-v1';
 export const EDITOR_DRAFT_PATTERN_MAX_BYTES = 1_500_000;
+export const EDITOR_IMAGE_SRC_MAX_CHARS = 48 * 1024 * 1024;
 export const EDITOR_PROJECT_FILE_TYPE = 'bead-pattern-project-v1';
 export const EDITOR_PROJECT_FILE_EXTENSION = '.bead-pattern.json';
 
@@ -158,6 +159,22 @@ function isValidBoardCount(value: unknown): value is number {
     return isPositiveInteger(value) && value <= EDITOR_DRAFT_BOARD_COUNT_MAX;
 }
 
+function isUint8(value: unknown): value is number {
+    return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 255;
+}
+
+export function isValidEditorImageSrc(value: unknown): value is string | null {
+    if (value === null || value === '') {
+        return true;
+    }
+
+    return (
+        typeof value === 'string' &&
+        value.length <= EDITOR_IMAGE_SRC_MAX_CHARS &&
+        /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value)
+    );
+}
+
 function isBoolean(value: unknown): value is boolean {
     return typeof value === 'boolean';
 }
@@ -172,10 +189,10 @@ function isPaletteColor(value: unknown): value is Palette['entries'][number]['co
     }
 
     return (
-        isNumber(value.r) &&
-        isNumber(value.g) &&
-        isNumber(value.b) &&
-        isNumber(value.a)
+        isUint8(value.r) &&
+        isUint8(value.g) &&
+        isUint8(value.b) &&
+        isUint8(value.a)
     );
 }
 
@@ -186,9 +203,13 @@ function isPaletteEntry(value: unknown): value is Palette['entries'][number] {
 
     return (
         typeof value.name === 'string' &&
+        value.name.length <= 128 &&
         typeof value.ref === 'string' &&
+        value.ref.length <= 64 &&
         typeof value.symbol === 'string' &&
+        value.symbol.length <= 16 &&
         typeof value.prefix === 'string' &&
+        value.prefix.length <= 32 &&
         isBoolean(value.enabled) &&
         isPaletteColor(value.color)
     );
@@ -201,7 +222,9 @@ function isPalette(value: unknown): value is Palette {
 
     return (
         typeof value.name === 'string' &&
+        value.name.length <= 128 &&
         Array.isArray(value.entries) &&
+        value.entries.length <= 1024 &&
         value.entries.every(isPaletteEntry)
     );
 }
@@ -258,7 +281,7 @@ function isEditorDraft(value: unknown): value is EditorDraft {
         (sourceMode === undefined ||
             sourceMode === 'image' ||
             sourceMode === 'blank') &&
-        (typeof value.imageSrc === 'string' || value.imageSrc === null) &&
+        isValidEditorImageSrc(value.imageSrc) &&
         (value.maxBeadColors === undefined || value.maxBeadColors === null ||
             (typeof value.maxBeadColors === 'number' && Number.isInteger(value.maxBeadColors) &&
                 value.maxBeadColors >= 1 && value.maxBeadColors <= 512)) &&
@@ -267,9 +290,12 @@ function isEditorDraft(value: unknown): value is EditorDraft {
         (value.sourceBackground === undefined || value.sourceBackground === null ||
             (sourceMode !== 'blank' && typeof value.imageSrc === 'string' && value.imageSrc.length > 0 && isValidSourceBackground(value.sourceBackground))) &&
         typeof value.fileName === 'string' &&
+        value.fileName.length <= 256 &&
         isStringArray(value.selectedPaletteIds) &&
         value.selectedPaletteIds.length > 0 &&
+        value.selectedPaletteIds.length <= 32 &&
         Array.isArray(value.activePalettes) &&
+        value.activePalettes.length <= 32 &&
         value.activePalettes.every(isPalette) &&
         isBoardOptionId(value.boardId) &&
         isValidBoardCount(value.boardWidth) &&

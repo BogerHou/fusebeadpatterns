@@ -28,15 +28,15 @@ const minecraftClusterLinks: Record<SiteLocale, {
     },
     de: {
         label: 'Weitere Minecraft-Werkzeuge & Vorlagen:',
-        bannerMaker: { label: 'Minecraft-Banner-Generator', href: '/de/minecraft-banner-generator' },
+        bannerMaker: { label: 'Minecraft-Banner-Generator', href: '/de/minecraft-banner-erstellen' },
         bannerLetters: { label: 'Minecraft-Banner-Buchstaben', href: '/de/minecraft-banner-buchstaben' },
-        patterns: { label: 'Minecraft-Bügelperlen-Vorlagen', href: '/de/vorlagen/minecraft' },
+        patterns: { label: 'Minecraft-Bügelperlen-Vorlagen', href: '/de/patterns/minecraft' },
     },
     fr: {
         label: 'Autres outils et modèles Minecraft :',
         bannerMaker: { label: 'Créateur de bannière Minecraft', href: '/fr/createur-banniere-minecraft' },
         bannerLetters: { label: 'Lettres de bannière Minecraft', href: '/fr/lettres-banniere-minecraft' },
-        patterns: { label: 'Modèles Minecraft en perles à repasser', href: '/fr/modeles/minecraft' },
+        patterns: { label: 'Modèles Minecraft en perles à repasser', href: '/fr/patterns/minecraft' },
     },
     ja: {
         label: '関連するマイクラツール・図案：',
