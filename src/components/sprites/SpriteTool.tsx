@@ -5,7 +5,7 @@ import { createToolGenerationTracker, trackToolEvent } from '../../lib/analytics
 import { useCallback, useEffect, useId, useRef, useState, type ChangeEvent, type KeyboardEvent, type PointerEvent } from 'react';
 import { addFrame, animationsEqual, cloneAnimation, createAnimation, moveFrame, parseAnimation, removeFrame, replaceFrame, resizeAnimation, serializeAnimation, setActiveFrame, setAnimationFps, SpriteHistory, type SpriteAnimation } from '../../lib/sprites/core';
 import { floodFill, readPixel, setPixel, type PixelGrid } from '../../lib/pixel-grid/core';
-import { spriteCopy } from '../../lib/sprites/copy';
+import type { SpriteCopy } from '../../lib/sprites/copy';
 import { spritePaths } from '../../lib/sprites/routes';
 import type { SiteLocale } from '../../lib/i18n/locales';
 import { LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from '../../lib/i18n/routes';
@@ -95,8 +95,8 @@ export function spriteSheetMetrics(animation: SpriteAnimation, layout: Layout, c
     return { width, height, canExport: width <= 8192 && height <= 8192 };
 }
 
-export default function SpriteTool({ locale = 'en' }: { locale?: SiteLocale }) {
-    const copy = spriteCopy[locale], id = useId();
+export default function SpriteTool({ locale = 'en', copy }: { locale?: SiteLocale; copy: SpriteCopy }) {
+    const id = useId();
     const [animation, setAnimation] = useState(() => createAnimation());
     const [saved, setSaved] = useState(true), [ready, setReady] = useState(false), [recoveryFailed, setRecoveryFailed] = useState(false);
     const [notice, setNotice] = useState(''), [busy, setBusy] = useState(false), [playing, setPlaying] = useState(false), [playFrame, setPlayFrame] = useState(0);

@@ -118,9 +118,9 @@ function harness(faults = { access: false, read: false, remove: false }) {
         AbortController, Blob, URL, Error, TextEncoder, Uint8Array, Uint8ClampedArray, setTimeout, clearTimeout,
         createImageBitmap: async () => ({ width: 1, height: 1, close() { io.closedBitmaps++; } }),
     });
-    const Component = exports.default as (props: { locale: string }) => unknown;
+    const Component = exports.default as (props: { locale: string; copy: typeof labels }) => unknown;
     function render() {
-        index = 0; effects = []; tree = Component({ locale: 'en' });
+        index = 0; effects = []; tree = Component({ locale: 'en', copy: labels });
         for (const node of nodes(tree)) {
             const ref = node.props.ref as { current: unknown } | undefined;
             if (ref && node.type === 'canvas') ref.current = fakeCanvas;

@@ -136,10 +136,10 @@ function harness(raw?: string, locale: SiteLocale = 'ja') {
         exports, require: (id: string) => modules[id] ?? require(id),
         window: browser, queueMicrotask: (fn: () => void) => { microtasks.push(fn); }, AbortController, Blob, Error, TextEncoder,
     });
-    const Component = exports.default as (props: { locale: SiteLocale; palettes: QrPalette[] }) => unknown;
+    const Component = exports.default as (props: { locale: SiteLocale; palettes: QrPalette[]; copy: (typeof qrBeadCopy)[SiteLocale] }) => unknown;
     function render() {
         index = 0; effects = [];
-        tree = Component({ locale, palettes });
+        tree = Component({ locale, palettes, copy: qrBeadCopy[locale] });
         for (const node of nodes(tree)) {
             const ref = node.props.ref as { current: unknown } | undefined;
             if (ref && node.type === 'canvas') ref.current = { getContext: (): null => null };

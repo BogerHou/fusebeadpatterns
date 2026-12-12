@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ChangeEvent } from 'react';
-import { qrBeadCopy } from '@/lib/qr-beads/copy';
+import type { QrBeadCopy } from '@/lib/qr-beads/copy';
 import { QrPatternError, QR_MAX_UTF8_BYTES } from '@/lib/qr-beads/core';
 import { selectQrBrandColors } from '@/lib/qr-beads/brand-colors';
 import { buildQrProject, defaultQrState, parseQrProject, serializeQrProject } from '@/lib/qr-beads/project';
@@ -16,8 +16,8 @@ import styles from './QrWorkspace.module.css';
 const format = (text: string, values: Record<string, number | string>) => text.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
 const colorCss = (color: QrColor) => `rgb(${color.r},${color.g},${color.b})`;
 
-export default function QrWorkspace({ locale, palettes }: { locale: SiteLocale; palettes: QrPalette[] }) {
-    const copy = qrBeadCopy[locale], id = useId();
+export default function QrWorkspace({ locale, palettes, copy }: { locale: SiteLocale; palettes: QrPalette[]; copy: QrBeadCopy }) {
+    const id = useId();
     const [state, setState] = useState<QrState>(() => defaultQrState(palettes));
     const [saved, setSaved] = useState(true);
     const [recovery, setRecovery] = useState<'pending' | 'failed' | 'ready'>('pending');

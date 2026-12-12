@@ -85,8 +85,8 @@ function harness(mode: routes.BannerMode = 'designer', locale: SiteLocale = 'en'
         './BannerWorkspace.module.css': { __esModule: true, default: {} },
     };
     new Script(`(function(require,module,exports,window,document,queueMicrotask){${compiled}\n})`).runInThisContext()((id: string) => imports[id] ?? require(id), vmModule, vmModule.exports, browser, document, (fn: () => void) => microtasks.push(fn));
-    const Component = vmModule.exports.default as (props: { locale: SiteLocale; mode: routes.BannerMode }) => unknown;
-    function render() { index = 0; effects = []; tree = Component({ locale, mode }); for (const effect of effects) effect(); return tree; }
+    const Component = vmModule.exports.default as (props: { locale: SiteLocale; mode: routes.BannerMode; copy: (typeof bannerCopy)[SiteLocale] }) => unknown;
+    function render() { index = 0; effects = []; tree = Component({ locale, mode, copy: bannerCopy[locale] }); for (const effect of effects) effect(); return tree; }
     function flush() { render(); while (microtasks.length) microtasks.shift()!(); render(); }
     function button(label: string) { const result = nodes(tree).find(node => node.type === 'button' && text(node.props.children) === label); if (!result) throw new Error(`Missing button ${label}`); return result; }
     function field(label: string) { const node = nodes(tree).find(item => item.type === 'label' && text(item.props.children).startsWith(label)); const result = nodes(node?.props.children).find(item => item.type === 'select' || item.type === 'input'); if (!result) throw new Error(`Missing field ${label}`); return result; }

@@ -37,7 +37,7 @@ export default function SpritePage({ locale }: { locale: SiteLocale }) {
             ]} />
             <h1 className="page-heading">{copy.heading}</h1>
             <p className="mt-4 max-w-[70ch] text-base leading-7 text-muted">{copy.intro}</p>
-            <SpriteTool locale={locale} />
+            <SpriteTool locale={locale} copy={copy} />
             <section aria-labelledby="sprite-how" className="mt-10 max-w-[75ch] border-t border-line pt-8">
                 <h2 id="sprite-how" className="section-heading">{copy.howTitle}</h2>
                 <ol className="mt-4 list-decimal space-y-3 pl-5 leading-7 text-muted">

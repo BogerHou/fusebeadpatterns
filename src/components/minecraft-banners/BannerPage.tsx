@@ -61,7 +61,7 @@ export default function BannerPage({ locale, mode }: { locale: SiteLocale; mode:
             <Breadcrumbs label={copy.breadcrumb} items={[{ label: copy.home, href: localeRoutes[locale].home }, { label: page.heading, href: bannerPaths[mode][locale] }]} />
             <h1 className="page-heading">{page.heading}</h1>
             <p className="mt-4 max-w-[70ch] text-base leading-7 text-muted">{page.intro}</p>
-            <BannerWorkspace locale={locale} mode={mode} />
+            <BannerWorkspace locale={locale} mode={mode} copy={copy} />
             <section aria-labelledby="banner-how" className="mt-10 max-w-[75ch] border-t border-line pt-8">
                 <h2 id="banner-how" className="section-heading">{copy.howTitle}</h2>
                 <ol className="mt-4 list-decimal space-y-3 pl-5 leading-7 text-muted">{page.steps.map(step => <li key={step}>{step}</li>)}</ol>

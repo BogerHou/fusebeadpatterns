@@ -3,20 +3,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import type { SiteLocale } from '@/lib/i18n/locales';
 import { LOCALE_NAVIGATION_EVENT, localeRoutes, type LocaleNavigationDetail } from '@/lib/i18n/routes';
-import { blockShapeCopy } from '@/lib/block-shapes/copy';
+import type { BlockShapeCopy } from '@/lib/block-shapes/copy';
 import { generateShape, layerRows, stackBreakdown, type ShapeKind } from '@/lib/block-shapes/core';
 import { BLOCK_SHAPE_PROJECT_MAX_BYTES, defaultShapeState, draftMatchesSpec, parseShapeProject, shapeDraft, specFromDraft, validateShapeState, type BlockShapeState, type ShapeDraft } from '@/lib/block-shapes/project';
 import { acknowledgeShapeLocaleSnapshot, discardShapeLocaleSnapshot, isShapeLocaleNavigation, readShapeLocaleSnapshot, saveShapeLocaleSnapshot } from '@/lib/block-shapes/locale-navigation';
 import type { ShapeExportKind } from '@/lib/block-shapes/export';
-import { planShapePdf } from '@/lib/block-shapes/pdf';
+import { planShapePdf } from '@/lib/block-shapes/pdf-plan';
 import { createToolGenerationTracker, trackToolEvent } from '@/lib/analytics';
 import styles from './BlockShapeWorkspace.module.css';
 
 const format = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
 const kinds: ShapeKind[] = ['ellipse', 'sphere', 'dome', 'cylinder', 'cone'];
 
-export default function BlockShapeWorkspace({ locale }: { locale: SiteLocale }) {
-    const copy = blockShapeCopy[locale];
+export default function BlockShapeWorkspace({ locale, copy }: { locale: SiteLocale; copy: BlockShapeCopy }) {
     const [state, setState] = useState<BlockShapeState>(defaultShapeState);
     const [draft, setDraft] = useState<ShapeDraft>(() => shapeDraft(defaultShapeState().spec));
     const [saved, setSaved] = useState(true), [busy, setBusy] = useState(false);

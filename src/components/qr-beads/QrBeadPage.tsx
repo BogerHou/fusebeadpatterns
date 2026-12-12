@@ -45,7 +45,7 @@ export default function QrBeadPage({ locale }: { locale: SiteLocale }) {
             ]} />
             <h1 className="page-heading">{copy.heading}</h1>
             <p className="mt-4 max-w-[70ch] text-base leading-7 text-muted">{copy.intro}</p>
-            <QrWorkspace locale={locale} palettes={getLetterPalettes()} />
+            <QrWorkspace locale={locale} palettes={getLetterPalettes()} copy={copy} />
             <section aria-labelledby="qr-beads-how" className="mt-10 max-w-[75ch] border-t border-line pt-8">
                 <h2 id="qr-beads-how" className="section-heading">{copy.howTitle}</h2>
                 <ol className="mt-4 list-decimal space-y-3 pl-5 leading-7 text-muted">

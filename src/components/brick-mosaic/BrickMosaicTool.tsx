@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type ChangeEv
 import type { SiteLocale } from '../../lib/i18n/locales';
 import { LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from '../../lib/i18n/routes';
 import { brickCatalog } from '../../lib/brick-mosaic/catalog';
-import { brickCopy } from '../../lib/brick-mosaic/copy';
+import type { BrickCopy } from '../../lib/brick-mosaic/copy';
 import { cloneMosaic, collectMosaicMaterials, createMosaic, fillMosaic, MosaicHistory, paintMosaicLine, replaceMosaicColor, sampleToMosaic, type BrickColor, type Mosaic } from '../../lib/brick-mosaic/core';
 import { brickMaterialsCsv, brickMosaicPng } from '../../lib/brick-mosaic/export';
 import { MOSAIC_PROJECT_MAX_BYTES, parseMosaicProject, serializeMosaicProject } from '../../lib/brick-mosaic/project';
@@ -54,8 +54,8 @@ function draw(canvas: HTMLCanvasElement, mosaic: Mosaic, grid: boolean, cursor?:
     if (cursor) { context.strokeStyle = '#fff'; context.lineWidth = 3; context.strokeRect(cursor[0] * unit + 1.5, cursor[1] * unit + 1.5, unit - 3, unit - 3); context.strokeStyle = '#122a20'; context.lineWidth = 1; context.strokeRect(cursor[0] * unit + 1.5, cursor[1] * unit + 1.5, unit - 3, unit - 3); }
 }
 
-export default function BrickMosaicTool({ locale }: { locale: SiteLocale }) {
-    const copy = brickCopy[locale], id = useId();
+export default function BrickMosaicTool({ locale, copy }: { locale: SiteLocale; copy: BrickCopy }) {
+    const id = useId();
     const [mosaic, setMosaic] = useState(blank), [saved, setSaved] = useState(true), [ready, setReady] = useState(false);
     const [recoveryFailed, setRecoveryFailed] = useState(false), [notice, setNotice] = useState(''), [busy, setBusy] = useState(false);
     const [pending, setPending] = useState<{ model: Mosaic; message: string; saved: boolean } | null>(null);

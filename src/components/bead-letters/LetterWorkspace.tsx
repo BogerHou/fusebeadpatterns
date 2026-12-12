@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ChangeEvent } from 'react';
-import { beadLetterCopy } from '@/lib/bead-letters/copy';
+import type { BeadLetterCopy } from '@/lib/bead-letters/copy';
 import { LetterPatternError } from '@/lib/bead-letters/core';
 import { selectLetterBrandColors } from '@/lib/bead-letters/brand-colors';
 import { buildLetterProject, defaultLetterState, parseLetterProject, serializeLetterProject, type LetterProjectResult } from '@/lib/bead-letters/project';
@@ -16,8 +16,7 @@ import styles from './LetterWorkspace.module.css';
 const format = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
 function colorCss(color: LetterColor) { return `rgb(${color.r},${color.g},${color.b})`; }
 
-export default function LetterWorkspace({ locale, palettes }: { locale: SiteLocale; palettes: LetterPalette[] }) {
-    const copy = beadLetterCopy[locale];
+export default function LetterWorkspace({ locale, palettes, copy }: { locale: SiteLocale; palettes: LetterPalette[]; copy: BeadLetterCopy }) {
     const id = useId();
     const [state, setState] = useState<LetterState>(() => defaultLetterState(palettes));
     const [saved, setSaved] = useState(true);

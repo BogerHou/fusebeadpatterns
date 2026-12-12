@@ -15,7 +15,7 @@ class MemoryStorage {
 
 describe('sprite workspace user contract', () => {
     it.each(['en', 'de', 'fr', 'ja'] as const)('%s starts on a blank keyboard-accessible 16-pixel grid and exposes complete local export choices', locale => {
-        const html = renderToStaticMarkup(createElement(SpriteTool, { locale }));
+        const html = renderToStaticMarkup(createElement(SpriteTool, { locale, copy: spriteCopy[locale] }));
         expect(html.match(/role="gridcell"/g)).toHaveLength(256);
         expect(html).toContain('aria-rowcount="16"');
         expect(html).toContain('aria-colcount="16"');

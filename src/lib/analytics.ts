@@ -1,5 +1,5 @@
 import { canMeasureAnalyticsEvent as canMeasureAnalytics } from './analytics-consent';
-import { getLibraryProject } from './patterns/project-links';
+import { isKnownLibraryProjectId } from './patterns/known-project-ids';
 
 const PRODUCTION_HOSTS = new Set(['fusebeadpatterns.art', 'www.fusebeadpatterns.art']);
 const PALETTES = new Set([
@@ -64,7 +64,7 @@ export function isProductionAnalyticsHost(hostname: string): boolean {
 // DOM text, image data, project contents, or arbitrary caller-supplied fields.
 export function buildPatternEvent(input: PatternEventInput): PatternEvent | null {
     if (!PALETTES.has(input.paletteId) || !ENTRY_POINTS.has(input.entryPoint)) return null;
-    if (input.patternId && !getLibraryProject(input.patternId)) return null;
+    if (input.patternId && !isKnownLibraryProjectId(input.patternId)) return null;
     if (input.name !== 'pattern_download' && input.name !== 'pattern_editor_open' && input.name !== 'pattern_export') return null;
     if (input.name !== 'pattern_export' && !input.patternId) return null;
     if (input.name === 'pattern_download' && !DOWNLOAD_FORMATS.has(input.format ?? '')) return null;

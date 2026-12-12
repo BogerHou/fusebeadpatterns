@@ -20,7 +20,7 @@ import type { SiteLocale } from '../../lib/i18n/locales';
 import type { Metadata } from 'next';
 import * as analytics from '../../lib/analytics';
 
-type WorkspaceProps = { locale: SiteLocale; palettes: LetterPalette[] };
+type WorkspaceProps = { locale: SiteLocale; palettes: LetterPalette[]; copy?: copyModule.BeadLetterCopy };
 const workspaceCalls: WorkspaceProps[] = [];
 const require = createRequire(import.meta.url);
 
@@ -218,7 +218,7 @@ describe('bead letter editor handoff wording in actual workspace server output',
     // language switching or user interaction are executed by this test.
     it.each(cases)('$locale explains saving a project before opening the editor', item => {
         const copy = copyModule.beadLetterCopy[item.locale];
-        const html = renderToStaticMarkup(createElement(ActualWorkspace, { locale: item.locale, palettes: dataModule.getLetterPalettes() }));
+        const html = renderToStaticMarkup(createElement(ActualWorkspace, { locale: item.locale, palettes: dataModule.getLetterPalettes(), copy }));
         expect(html).toContain(escape(copy.editorHelp));
         for (const phrase of item.handoff) expect(copy.editorHelp).toContain(phrase);
         expect(html).toContain('href="' + siteRoutes.localeRoutes[item.locale].editor + '"');

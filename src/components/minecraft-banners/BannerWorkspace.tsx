@@ -10,7 +10,7 @@ import { buildLetterBanners, renderLetterStrip } from '../../lib/minecraft-banne
 import { BannerHistory, BANNER_PROJECT_MAX_BYTES, defaultBannerWorkspace, parseBannerProject, serializeBannerProject, validateWorkspace, type BannerWorkspace as Workspace } from '../../lib/minecraft-banners/project';
 import { encodeBannerPng, encodeLetterStripPng, loomPlanJSON } from '../../lib/minecraft-banners/export';
 import { acknowledgeBannerTransfer, discardBannerTransfer, isBannerNavigation, readBannerTransfer, saveBannerTransfer } from '../../lib/minecraft-banners/locale';
-import { bannerCopy, type BannerCopy } from '../../lib/minecraft-banners/copy';
+import type { BannerCopy } from '../../lib/minecraft-banners/copy';
 import { bannerLabels, bannerPaths, type BannerMode } from '../../lib/minecraft-banners/routes';
 import { downloadBlob } from '../../lib/core/printer/download';
 import { createToolGenerationTracker, trackToolEvent } from '../../lib/analytics';
@@ -47,8 +47,8 @@ function BannerCanvas({ image, label }: { image: RgbaImage; label: string }) {
     return <canvas ref={canvas} width={image.width} height={image.height} role="img" aria-label={label} />;
 }
 
-export default function BannerWorkspace({ locale, mode }: { locale: SiteLocale; mode: BannerMode }) {
-    const copy = bannerCopy[locale], id = useId(), otherMode = mode === 'designer' ? 'letters' : 'designer';
+export default function BannerWorkspace({ locale, mode, copy }: { locale: SiteLocale; mode: BannerMode; copy: BannerCopy }) {
+    const id = useId(), otherMode = mode === 'designer' ? 'letters' : 'designer';
     const [workspace, setWorkspace] = useState(defaultBannerWorkspace);
     const [saved, setSaved] = useState(true), [ready, setReady] = useState(false), [recoveryFailed, setRecoveryFailed] = useState(false);
     const [notice, setNotice] = useState(''), [busy, setBusy] = useState(false);
