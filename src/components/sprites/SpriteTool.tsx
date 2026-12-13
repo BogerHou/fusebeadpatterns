@@ -95,7 +95,7 @@ export function spriteSheetMetrics(animation: SpriteAnimation, layout: Layout, c
     return { width, height, canExport: width <= 8192 && height <= 8192 };
 }
 
-export default function SpriteTool({ locale = 'en', copy }: { locale?: SiteLocale; copy: SpriteCopy }) {
+export default function SpriteTool({ copy }: { locale?: SiteLocale; copy: SpriteCopy }) {
     const id = useId();
     const [animation, setAnimation] = useState(() => createAnimation());
     const [saved, setSaved] = useState(true), [ready, setReady] = useState(false), [recoveryFailed, setRecoveryFailed] = useState(false);

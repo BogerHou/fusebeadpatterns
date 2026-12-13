@@ -2,6 +2,7 @@
 
 import NextImage from 'next/image';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -27,11 +28,18 @@ import {
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { EditorDialog } from './EditorDialog';
-import { SourceCropDialog } from './SourceCropDialog';
-import { SourceBackgroundDialog } from './SourceBackgroundDialog';
 import { PixelBeadEntry } from './PixelBeadEntry';
 import { ExtensionPatternEntry } from './ExtensionPatternEntry';
 import EditorLoadingFrame, { EditorLoadingStatus } from './EditorLoadingFrame';
+
+const SourceCropDialog = dynamic(
+    () => import('./SourceCropDialog').then((mod) => mod.SourceCropDialog),
+    { ssr: false }
+);
+const SourceBackgroundDialog = dynamic(
+    () => import('./SourceBackgroundDialog').then((mod) => mod.SourceBackgroundDialog),
+    { ssr: false }
+);
 import { preparePixelBeadEditorDraft } from '@/lib/editor/pixel-bead-entry';
 import { getPixelBeadReturnHref } from '@/lib/pixel-grid/bead-transfer';
 import { getPixelBeadCopy } from '@/lib/pixel-grid/bead-copy';
@@ -59,7 +67,7 @@ import { normalizeSourceBackground, SourceBackgroundError, type SourceBackground
 import { getSourceBackgroundCopy } from '@/lib/editor/source-background-copy';
 import { getBeadColorLimitCopy } from '@/lib/editor/bead-color-limit-copy';
 import type { CraftPattern } from '@/lib/editor/craft-progress';
-import { getCraftProgressCopy } from '@/lib/editor/craft-progress-copy';
+import { getCraftProgressEntryCopy } from '@/lib/editor/craft-progress-entry-copy';
 import { limitPatternBeadColors } from '@/lib/editor/pattern-quantization';
 import { normalizeMaxBeadColors } from '@/lib/editor/brand-color-limit';
 import { SourceImageTransactions, readSourceImageFile, prepareSourceImagePattern, commitSourceImageCanvas, type PreparedSourceImage } from '@/lib/editor/source-image-transaction';
@@ -2796,7 +2804,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
             setCraftProgressDialog(() => dialogModule.default);
             setCraftPattern(snapshot);
         } catch {
-            setErrorMessage(getCraftProgressCopy(locale).openError);
+            setErrorMessage(getCraftProgressEntryCopy(locale).openError);
         } finally {
             craftEntryBusyRef.current = false;
             setCraftEntryBusy(false);
@@ -2804,9 +2812,9 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
     };
     const craftProgressButton = (
         <button type="button" onClick={() => void openCraftProgress()} disabled={!canOpenCraftProgress}
-            title={isEditorPage && hasPendingPatternSettings ? getCraftProgressCopy(locale).applySettingsHint : undefined}
+            title={isEditorPage && hasPendingPatternSettings ? getCraftProgressEntryCopy(locale).applySettingsHint : undefined}
             className="min-h-11 w-full rounded-lg border border-[#768b7c] bg-white px-3 py-2 text-xs font-semibold text-brutal-black hover:bg-brand-cyan disabled:opacity-50">
-            {getCraftProgressCopy(locale).open}
+            {getCraftProgressEntryCopy(locale).open}
         </button>
     );
 
@@ -4292,9 +4300,9 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
                                 {t("Save")}
                             </button>
                             <button type="button" onClick={() => void openCraftProgress()} disabled={!canOpenCraftProgress}
-                                title={isEditorPage && hasPendingPatternSettings ? getCraftProgressCopy(locale).applySettingsHint : undefined}
+                                title={isEditorPage && hasPendingPatternSettings ? getCraftProgressEntryCopy(locale).applySettingsHint : undefined}
                                 className="hidden h-full border-l border-brutal-black/20 bg-white px-3 text-xs font-semibold hover:bg-brand-cyan disabled:opacity-50 sm:block">
-                                {getCraftProgressCopy(locale).open}
+                                {getCraftProgressEntryCopy(locale).open}
                             </button>
                             <button
                                 type="button"
@@ -7392,7 +7400,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
                 }}
             />
             </div>
-            {craftEntryBusy ? <div role="status" className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg border border-line bg-white p-3 shadow-sm">{getCraftProgressCopy(locale).loading}</div> : null}
+            {craftEntryBusy ? <div role="status" className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg border border-line bg-white p-3 shadow-sm">{getCraftProgressEntryCopy(locale).loading}</div> : null}
             {craftPattern && CraftProgressDialog ? (
                 <CraftProgressDialog pattern={craftPattern} locale={locale} onClose={() => setCraftPattern(null)} />
             ) : null}

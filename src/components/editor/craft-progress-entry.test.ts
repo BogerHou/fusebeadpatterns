@@ -9,6 +9,7 @@ import { isEditorPatternSnapshotReady } from '../../lib/editor/draft-readiness';
 import { PatternHistory, PatternStroke } from '../../lib/editor/pattern-history';
 import { snapshotCraftPattern, type CraftPattern } from '../../lib/editor/craft-progress';
 import { getCraftProgressCopy } from '../../lib/editor/craft-progress-copy';
+import { getCraftProgressEntryCopy } from '../../lib/editor/craft-progress-entry-copy';
 import type { Project } from '../../lib/core/model/project/project.model';
 
 // Run the production callback. Only the optional chunk loader and React state
@@ -59,7 +60,7 @@ function harness(resolvedIds: string[] = ['perler'], selectedIds: string[] = ['p
         setCraftEntryBusy: busyState, setEditorMobilePanel: vi.fn(), setHomeMobilePanel: vi.fn(),
         setCraftProgressDialog: vi.fn((factory: () => typeof Dialog) => { state.dialog = factory(); }),
         setCraftPattern: vi.fn((pattern: CraftPattern) => { state.pattern = pattern; }),
-        setErrorMessage: vi.fn((message: string) => { state.error = message; }), getCraftProgressCopy, locale: 'en',
+        setErrorMessage: vi.fn((message: string) => { state.error = message; }), getCraftProgressEntryCopy, locale: 'en',
     });
     return { open: (loaded.exports as { open(): Promise<void> }).open, refs, state, canvas, Dialog, core, dialog, loadChunk, busyState, finish,
         pixels, project, history, before, paletteBefore, historyBefore,

@@ -1,4 +1,5 @@
 import type { SiteLocale } from '../i18n/locales';
+import { CRAFT_PROGRESS_ENTRY_COPY } from './craft-progress-entry-copy';
 
 type CraftProgressLabels = {
     open: string;
@@ -64,11 +65,9 @@ export type CraftProgressCopy = CraftProgressLabels & {
 
 const COPY: Record<SiteLocale, CraftProgressLabels> = {
     en: {
-        open: 'Track bead progress',
+        ...CRAFT_PROGRESS_ENTRY_COPY.en,
         title: 'Bead placement progress',
         summary: 'Mark the beads you have placed without changing your pattern.',
-        openError: 'Progress is not ready. Try again after the pattern finishes updating.',
-        applySettingsHint: 'Apply the pending pattern settings first.',
         boardLabel: 'Board',
         boardPosition: (row, column) => `Row ${row + 1}, column ${column + 1}`,
         globalRows: (from, to) => `Whole pattern rows ${from}–${to}`,
@@ -89,7 +88,6 @@ const COPY: Record<SiteLocale, CraftProgressLabels> = {
         clear: 'Clear all placed marks',
         clearConfirm: 'Clear all placed marks for this pattern? You can undo this change.',
         close: 'Close progress',
-        loading: 'Loading saved progress…',
         loadError: 'Saved progress could not be loaded. Try again, or explicitly start a new record.',
         retry: 'Try again',
         startNew: 'Start new progress record',
@@ -118,11 +116,9 @@ const COPY: Record<SiteLocale, CraftProgressLabels> = {
         error: 'Progress could not be updated. Your current marks are unchanged. Try again.',
     },
     de: {
-        open: 'Perlenfortschritt verfolgen',
+        ...CRAFT_PROGRESS_ENTRY_COPY.de,
         title: 'Fortschritt beim Legen der Perlen',
         summary: 'Markiere bereits gelegte Perlen, ohne deine Vorlage zu ändern.',
-        openError: 'Der Fortschritt ist noch nicht bereit. Versuche es erneut, sobald die Vorlage fertig aktualisiert ist.',
-        applySettingsHint: 'Wende zuerst die ausstehenden Vorlageneinstellungen an.',
         boardLabel: 'Platte',
         boardPosition: (row, column) => `Reihe ${row + 1}, Spalte ${column + 1}`,
         globalRows: (from, to) => `Reihen ${from}–${to} in der gesamten Vorlage`,
@@ -143,7 +139,6 @@ const COPY: Record<SiteLocale, CraftProgressLabels> = {
         clear: 'Alle Gelegt-Markierungen entfernen',
         clearConfirm: 'Alle Gelegt-Markierungen dieser Vorlage entfernen? Du kannst die Änderung rückgängig machen.',
         close: 'Fortschritt schließen',
-        loading: 'Gespeicherter Fortschritt wird geladen…',
         loadError: 'Der gespeicherte Fortschritt konnte nicht geladen werden. Versuche es erneut oder starte ausdrücklich einen neuen Eintrag.',
         retry: 'Erneut versuchen',
         startNew: 'Neuen Fortschrittseintrag starten',
@@ -172,11 +167,9 @@ const COPY: Record<SiteLocale, CraftProgressLabels> = {
         error: 'Der Fortschritt konnte nicht aktualisiert werden. Deine aktuellen Markierungen bleiben unverändert. Versuche es erneut.',
     },
     fr: {
-        open: 'Suivre la pose des perles',
+        ...CRAFT_PROGRESS_ENTRY_COPY.fr,
         title: 'Progression de la pose des perles',
         summary: 'Marquez les perles déjà posées sans modifier votre modèle.',
-        openError: 'La progression n’est pas encore disponible. Réessayez après la mise à jour du modèle.',
-        applySettingsHint: 'Appliquez d’abord les réglages du modèle en attente.',
         boardLabel: 'Plaque',
         boardPosition: (row, column) => `Ligne ${row + 1}, colonne ${column + 1}`,
         globalRows: (from, to) => `Lignes ${from}–${to} du modèle complet`,
@@ -197,7 +190,6 @@ const COPY: Record<SiteLocale, CraftProgressLabels> = {
         clear: 'Effacer toutes les marques de pose',
         clearConfirm: 'Effacer toutes les marques de pose de ce modèle ? Vous pourrez annuler cette modification.',
         close: 'Fermer la progression',
-        loading: 'Chargement de la progression enregistrée…',
         loadError: 'Impossible de charger la progression enregistrée. Réessayez ou choisissez explicitement de créer un nouvel enregistrement.',
         retry: 'Réessayer',
         startNew: 'Créer un nouvel enregistrement de progression',
@@ -226,11 +218,9 @@ const COPY: Record<SiteLocale, CraftProgressLabels> = {
         error: 'Impossible de mettre à jour la progression. Vos marques actuelles sont inchangées. Réessayez.',
     },
     ja: {
-        open: 'ビーズの配置進捗を記録',
+        ...CRAFT_PROGRESS_ENTRY_COPY.ja,
         title: 'ビーズの配置進捗',
         summary: '図案を変更せずに、置き終わったビーズを記録できます。',
-        openError: '進捗をまだ表示できません。図案の更新が終わってから、もう一度お試しください。',
-        applySettingsHint: '先に変更予定の図案設定を適用してください。',
         boardLabel: 'プレート',
         boardPosition: (row, column) => `行${row + 1}・列${column + 1}`,
         globalRows: (from, to) => `図案全体の${from}～${to}行`,
@@ -251,7 +241,6 @@ const COPY: Record<SiteLocale, CraftProgressLabels> = {
         clear: '配置済みの記録をすべて消す',
         clearConfirm: 'この図案の配置済みの記録をすべて消しますか？この変更は元に戻せます。',
         close: '進捗を閉じる',
-        loading: '保存した進捗を読み込み中…',
         loadError: '保存した進捗を読み込めませんでした。再試行するか、新しい記録を始めることを選んでください。',
         retry: '再試行',
         startNew: '新しい進捗記録を始める',

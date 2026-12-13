@@ -1,5 +1,5 @@
 import { PixelGridError } from '../pixel-grid/errors';
-import { pixelGridErrorMessage } from '../pixel-grid/messages';
+import { formatPixelGridCoreError } from '../pixel-grid/error-messages';
 import { createChart, type LoomChart } from './core';
 export type LoomLocale = 'en' | 'de' | 'fr' | 'ja';
 const en = {
@@ -258,7 +258,7 @@ const labels: Record<string, [string, string, string]> = {
 /** Translate stable model/UI errors; arbitrary decoder details stay out of localized UI. */
 export function loomErrorMessage(error: unknown, locale: LoomLocale, action = false): string {
     const text = LOOM_MESSAGES[locale];
-    if (error instanceof PixelGridError) return pixelGridErrorMessage(error, locale);
+    if (error instanceof PixelGridError) return formatPixelGridCoreError(error, locale);
     if (locale === 'en' && error instanceof Error) return error.message;
     if (error instanceof Error) {
         const index = locale === 'de' ? 0 : locale === 'fr' ? 1 : 2;
