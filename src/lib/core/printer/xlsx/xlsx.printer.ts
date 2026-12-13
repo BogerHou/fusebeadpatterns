@@ -1,5 +1,3 @@
-import * as Excel from 'exceljs/dist/exceljs';
-
 import { Printer } from '../printer';
 import { downloadBlob } from '../download';
 import { Project } from '../../model/project/project.model';
@@ -13,6 +11,7 @@ import {
     getPaletteEntryColorKey,
     getPaletteEntryFromRefMap,
 } from '../../utils/utils';
+import { XlsxWorkbook, type XlsxBorder } from './ooxml';
 
 const cellBorderStyle = { style: 'thin', color: { argb: 'FFFFFFFF' } } as const;
 const emptyCellBorderStyle = {
@@ -21,15 +20,15 @@ const emptyCellBorderStyle = {
 } as const;
 const boardBorderStyle = {
     style: 'thick',
-    color: { argb: '00000000' },
+    color: { argb: 'FF000000' },
 } as const;
-const border = {
+const border: XlsxBorder = {
     top: cellBorderStyle,
     left: cellBorderStyle,
     bottom: cellBorderStyle,
     right: cellBorderStyle,
-} as const;
-const emptyBorder = {
+};
+const emptyBorder: XlsxBorder = {
     diagonal: {
         up: true,
         down: true,
@@ -40,9 +39,9 @@ const emptyBorder = {
     left: emptyCellBorderStyle,
     bottom: emptyCellBorderStyle,
     right: emptyCellBorderStyle,
-} as const;
+};
 const alignment = {
-    vertical: 'middle',
+    vertical: 'center',
     horizontal: 'center',
 } as const;
 
@@ -51,7 +50,12 @@ export class XlsxPrinter implements Printer {
         return 'XLSX (Beta)';
     }
 
-    pattern(workbook: Excel.Workbook, reducedColor: Uint8ClampedArray, project: Project, locale: SiteLocale = 'en') {
+    pattern(
+        workbook: XlsxWorkbook,
+        reducedColor: Uint8ClampedArray,
+        project: Project,
+        locale: SiteLocale = 'en'
+    ) {
         const worksheet = workbook.addWorksheet(exportMessages(locale).pattern);
 
         // define all cells
@@ -80,6 +84,7 @@ export class XlsxPrinter implements Printer {
                         'rgb'
                     )
                 );
+                let cellBorder: XlsxBorder;
                 if (paletteEntry) {
                     const fg = `FF${ColorToHex(
                         foreground(paletteEntry.color)
@@ -108,43 +113,31 @@ export class XlsxPrinter implements Printer {
                             argb: bg,
                         },
                     };
-                    cell.border = border;
+                    cellBorder = border;
                 } else {
-                    cell.border = emptyBorder;
+                    cellBorder = emptyBorder;
                 }
                 cell.alignment = alignment;
 
-                if (y === 0) {
-                    cell.border = {
-                        ...cell.border,
-                        top: boardBorderStyle,
-                    };
-                }
-
-                if (x === 0) {
-                    cell.border = {
-                        ...cell.border,
-                        left: boardBorderStyle,
-                    };
-                }
-                if (
+                const onTopEdge = y === 0;
+                const onLeftEdge = x === 0;
+                const onBottomEdge =
                     (y + 1) % project.boardConfiguration.board.nbBeadPerRow ===
-                    0
-                ) {
-                    cell.border = {
-                        ...cell.border,
-                        bottom: boardBorderStyle,
-                    };
-                }
-                if (
+                    0;
+                const onRightEdge =
                     (x + 1) % project.boardConfiguration.board.nbBeadPerRow ===
-                    0
-                ) {
-                    cell.border = {
-                        ...cell.border,
-                        right: boardBorderStyle,
+                    0;
+
+                if (onTopEdge || onLeftEdge || onBottomEdge || onRightEdge) {
+                    cellBorder = {
+                        ...cellBorder,
+                        ...(onTopEdge ? { top: boardBorderStyle } : {}),
+                        ...(onLeftEdge ? { left: boardBorderStyle } : {}),
+                        ...(onBottomEdge ? { bottom: boardBorderStyle } : {}),
+                        ...(onRightEdge ? { right: boardBorderStyle } : {}),
                     };
                 }
+                cell.border = cellBorder;
             }
         }
 
@@ -152,7 +145,12 @@ export class XlsxPrinter implements Printer {
         worksheet.properties.defaultColWidth = 40 / 7.025;
     }
 
-    usage(workbook: Excel.Workbook, usage: Map<string, number>, project: Project, locale: SiteLocale = 'en') {
+    usage(
+        workbook: XlsxWorkbook,
+        usage: Map<string, number>,
+        project: Project,
+        locale: SiteLocale = 'en'
+    ) {
         const copy = exportMessages(locale);
         const worksheet = workbook.addWorksheet(copy.inventory);
         const paletteEntriesByRef = createPaletteEntryRefMap(
@@ -170,7 +168,7 @@ export class XlsxPrinter implements Printer {
             header.getCell(countIdx).value = copy.count;
             header.font = { bold: true };
             header.alignment = alignment;
-            worksheet.views = [{ state: 'frozen', ySplit: 1 }];
+            worksheet.freezeTopRow = true;
         }
 
         Array.from(usage.entries())
@@ -191,12 +189,12 @@ export class XlsxPrinter implements Printer {
                     },
                 };
                 const fill = {
-                    type: 'pattern',
-                    pattern: 'solid',
+                    type: 'pattern' as const,
+                    pattern: 'solid' as const,
                     fgColor: {
                         argb: bg,
                     },
-                } as const;
+                };
 
                 row.getCell(refIdx).value = entry.ref;
                 row.getCell(refIdx).font = font;
@@ -236,12 +234,12 @@ export class XlsxPrinter implements Printer {
         filename: string,
         { locale = 'en' }: PrinterOptions = {}
     ): Promise<void> {
-        const workbook = new Excel.Workbook();
+        const workbook = new XlsxWorkbook();
 
         this.pattern(workbook, reducedColor, project, locale);
         this.usage(workbook, usage, project, locale);
 
-        const buffer = await workbook.xlsx.writeBuffer();
+        const buffer = await workbook.writeBuffer();
         downloadBlob(
             new Blob([buffer], {
                 type:

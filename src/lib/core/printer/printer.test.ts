@@ -6,11 +6,11 @@ import { PdfPrinter } from './pdf/pdf.printer';
 import { PngPrinter } from './png/png.printer';
 import { SvgPrinter } from './svg/svg.printer';
 import { XlsxPrinter } from './xlsx/xlsx.printer';
+import { XlsxWorkbook } from './xlsx/ooxml';
 import { EXPORT_MESSAGES } from './messages';
 import { MAX_RASTER_CANVAS_PIXELS } from './raster';
 
-const { writeBuffer, outputPdf, addFileToVFS, addFont, setFont, loadSymbolExportFont } = vi.hoisted(() => ({
-    writeBuffer: vi.fn<() => Promise<Uint8Array>>(),
+const { outputPdf, addFileToVFS, addFont, setFont, loadSymbolExportFont } = vi.hoisted(() => ({
     outputPdf: vi.fn<() => Blob | undefined>(),
     addFileToVFS: vi.fn(),
     addFont: vi.fn(),
@@ -23,11 +23,6 @@ vi.mock('./pdf/symbol-font', async (importOriginal) => {
     const actual = await importOriginal<typeof import('./pdf/symbol-font')>();
     return { ...actual, loadSymbolExportFont };
 });
-vi.mock('exceljs/dist/exceljs', () => ({
-    Workbook: class {
-        xlsx = { writeBuffer };
-    },
-}));
 vi.mock('jspdf', () => ({
     jsPDF: class {
         addFileToVFS = addFileToVFS;
@@ -102,7 +97,6 @@ beforeEach(() => {
     createObjectURL.mockImplementation(() => `blob:export-${createObjectURL.mock.calls.length}`);
     revokeObjectURL = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
     vi.spyOn(SvgPrinter.prototype, 'drawSVG').mockReturnValue(svg);
-    writeBuffer.mockReset();
     outputPdf.mockReset();
     addFileToVFS.mockReset();
     addFont.mockReset();
@@ -236,14 +230,17 @@ describe.each([
 });
 
 describe('XLSX printer', () => {
+    let writeBuffer: ReturnType<typeof vi.spyOn>;
+
     beforeEach(() => {
         vi.spyOn(XlsxPrinter.prototype, 'pattern').mockImplementation(() => undefined);
         vi.spyOn(XlsxPrinter.prototype, 'usage').mockImplementation(() => undefined);
+        writeBuffer = vi.spyOn(XlsxWorkbook.prototype, 'writeBuffer');
     });
 
     it('waits for writeBuffer before downloading the workbook', async () => {
-        let finish!: (data: Uint8Array) => void;
-        writeBuffer.mockReturnValue(new Promise((resolve) => {
+        let finish!: (data: Uint8Array<ArrayBuffer>) => void;
+        writeBuffer.mockReturnValue(new Promise<Uint8Array<ArrayBuffer>>((resolve) => {
             finish = resolve;
         }));
         const completed = vi.fn();

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import * as Excel from 'exceljs/dist/exceljs';
+import { inflateRawSync } from 'node:zlib';
 import { jsPDF } from 'jspdf';
 import type { SiteLocale } from '../../i18n/locales';
 import { Color } from '../model/color/color.model';
@@ -40,6 +40,148 @@ function fixture(boardSize = 29, boardsWide = 1, symbols = true, colors = 3, bra
     return { project, pixels, usage };
 }
 
+function decodeXmlEntities(value: string): string {
+    return value
+        .replace(/&apos;/g, "'")
+        .replace(/&quot;/g, '"')
+        .replace(/&gt;/g, '>')
+        .replace(/&lt;/g, '<')
+        .replace(/&amp;/g, '&');
+}
+
+function unzipTextEntries(archiveBytes: Uint8Array): Map<string, string> {
+    const view = new DataView(archiveBytes.buffer, archiveBytes.byteOffset, archiveBytes.byteLength);
+    const decoder = new TextDecoder();
+    const files = new Map<string, string>();
+    let offset = 0;
+
+    while (offset < archiveBytes.byteLength) {
+        const sig = view.getUint32(offset, true);
+        if (sig === 0x02014b50 || sig === 0x06054b50) break;
+        const method = view.getUint16(offset + 8, true);
+        const compressedSize = view.getUint32(offset + 18, true);
+        const nameLen = view.getUint16(offset + 26, true);
+        const extraLen = view.getUint16(offset + 28, true);
+        const nameStart = offset + 30;
+        const name = decoder.decode(archiveBytes.subarray(nameStart, nameStart + nameLen));
+        const dataStart = nameStart + nameLen + extraLen;
+        const payload = archiveBytes.subarray(dataStart, dataStart + compressedSize);
+        const raw = method === 8 ? inflateRawSync(payload) : payload;
+        files.set(name, decoder.decode(raw));
+        offset = dataStart + compressedSize;
+    }
+    return files;
+}
+
+function colLettersToNumber(letters: string): number {
+    let n = 0;
+    for (let i = 0; i < letters.length; i++) {
+        n = n * 26 + (letters.charCodeAt(i) - 64);
+    }
+    return n;
+}
+
+function numberToColLetters(col: number): string {
+    let cur = col;
+    let out = '';
+    while (cur > 0) {
+        const rem = (cur - 1) % 26;
+        out = String.fromCharCode(65 + rem) + out;
+        cur = Math.floor((cur - 1) / 26);
+    }
+    return out;
+}
+
+interface ParsedXlsxCell {
+    value: string | null;
+    fillArgb?: string;
+    rightBorderStyle?: string;
+    hasDiagonal?: boolean;
+}
+
+async function parseXlsxBlob(blob: Blob) {
+    const files = unzipTextEntries(new Uint8Array(await blob.arrayBuffer()));
+    const workbookXml = files.get('xl/workbook.xml') ?? '';
+    const sheetNames = Array.from(workbookXml.matchAll(/<sheet\b[^>]*name="([^"]+)"/g), ([, n]) =>
+        decodeXmlEntities(n)
+    );
+
+    const sstXml = files.get('xl/sharedStrings.xml') ?? '';
+    const sharedStrings = Array.from(sstXml.matchAll(/<si><t(?:\s+xml:space="preserve")?>([\s\S]*?)<\/t><\/si>/g), ([, text]) =>
+        decodeXmlEntities(text)
+    );
+
+    const stylesXml = files.get('xl/styles.xml') ?? '';
+    const fillsSection = stylesXml.match(/<fills\b[^>]*>([\s\S]*?)<\/fills>/)?.[1] ?? '';
+    const fillRgbByIndex = Array.from(fillsSection.matchAll(/<fill>([\s\S]*?)<\/fill>/g), ([, body]) =>
+        body.match(/<fgColor\s+rgb="([^"]+)"/)?.[1]
+    );
+
+    const bordersSection = stylesXml.match(/<borders\b[^>]*>([\s\S]*?)<\/borders>/)?.[1] ?? '';
+    const bordersByIndex = Array.from(
+        bordersSection.matchAll(/<border([^>]*)>([\s\S]*?)<\/border>/g),
+        ([, attrs, body]) => ({
+            rightStyle: body.match(/<right\b[^>]*style="([^"]+)"/)?.[1],
+            hasDiagonal: /diagonalUp="1"/.test(attrs) && /diagonalDown="1"/.test(attrs),
+        })
+    );
+
+    const xfsSection = stylesXml.match(/<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/)?.[1] ?? '';
+    const cellStyles = Array.from(xfsSection.matchAll(/<xf\b([^>]*)\/?>/g), ([, attrs]) => ({
+        fillId: Number(attrs.match(/fillId="(\d+)"/)?.[1] ?? '0'),
+        borderId: Number(attrs.match(/borderId="(\d+)"/)?.[1] ?? '0'),
+    }));
+
+    const worksheets = sheetNames.map((name, idx) => {
+        const xml = files.get(`xl/worksheets/sheet${idx + 1}.xml`) ?? '';
+        const cells = new Map<string, ParsedXlsxCell>();
+        let rowCount = 0;
+        let columnCount = 0;
+
+        for (const [, attrs, valueIndexStr] of xml.matchAll(/<c\b([^>]*?)(?:\/>|><v>(\d+)<\/v><\/c>)/g)) {
+            const ref = attrs.match(/\br="([A-Z]+)(\d+)"/)!;
+            const colNum = colLettersToNumber(ref[1]);
+            const rowNum = Number(ref[2]);
+            if (rowNum > rowCount) rowCount = rowNum;
+            if (colNum > columnCount) columnCount = colNum;
+
+            const styleIdx = Number(attrs.match(/\bs="(\d+)"/)?.[1] ?? '0');
+            const xf = cellStyles[styleIdx];
+            const isShared = /\bt="s"/.test(attrs);
+            const value = isShared && valueIndexStr !== undefined ? sharedStrings[Number(valueIndexStr)] : null;
+            const fillArgb = xf ? fillRgbByIndex[xf.fillId] : undefined;
+            const border = xf ? bordersByIndex[xf.borderId] : undefined;
+
+            cells.set(`${ref[1]}${rowNum}`, {
+                value,
+                fillArgb,
+                rightBorderStyle: border?.rightStyle,
+                hasDiagonal: border?.hasDiagonal,
+            });
+        }
+
+        return {
+            name,
+            xml,
+            rowCount,
+            columnCount,
+            getCell(rowOrRef: number | string, col?: number): ParsedXlsxCell {
+                const key = typeof rowOrRef === 'string' ? rowOrRef : `${numberToColLetters(col!)}${rowOrRef}`;
+                return cells.get(key) ?? { value: null };
+            },
+            getRowValues(rowNumber: number): Array<string | undefined> {
+                const values: Array<string | undefined> = [];
+                for (let c = 1; c <= columnCount; c++) {
+                    values[c] = cells.get(`${numberToColLetters(c)}${rowNumber}`)?.value ?? undefined;
+                }
+                return values;
+            },
+        };
+    });
+
+    return { worksheets };
+}
+
 function pageStreams(contents: string): string[] {
     const objects = new Map(Array.from(contents.matchAll(/(?:^|\n)(\d+) 0 obj\n([\s\S]*?)\nendobj/g), ([, id, value]) => [id, value]));
     return Array.from(objects.values()).filter((value) => /\/Type \/Page\s/.test(value)).map((page) => {
@@ -71,29 +213,31 @@ describe('localized export files', () => {
         await new XlsxPrinter().print(pixels, usage, project, 'test', { locale });
         const [blob, name] = vi.mocked(downloadBlob).mock.calls[0];
         expect(name).toBe('test.xlsx');
-        const workbook = new Excel.Workbook();
-        await workbook.xlsx.load(await blob.arrayBuffer());
-        expect(workbook.worksheets.map((sheet: Excel.Worksheet) => sheet.name)).toEqual([EXPORT_MESSAGES[locale].pattern, EXPORT_MESSAGES[locale].inventory]);
+        const workbook = await parseXlsxBlob(blob);
+        expect(workbook.worksheets.map((sheet) => sheet.name)).toEqual([EXPORT_MESSAGES[locale].pattern, EXPORT_MESSAGES[locale].inventory]);
         const [pattern, inventory] = workbook.worksheets;
         expect(pattern.rowCount).toBe(50);
         expect(pattern.columnCount).toBe(100);
         expect(pattern.getCell('A1').value).toBe('A');
-        expect(pattern.getCell('A1').fill).toMatchObject({ fgColor: { argb: 'FF142878' } });
+        expect(pattern.getCell('A1').fillArgb).toBe('FF142878');
         expect(pattern.getCell('D1').value).toBeNull();
-        expect(pattern.getCell('AX1').border.right.style).toBe('thick');
+        expect(pattern.getCell('D1').hasDiagonal).toBe(true);
+        expect(pattern.getCell('AX1').rightBorderStyle).toBe('thick');
         const firstRow = locale === 'en' ? 1 : 2;
         expect(inventory.getCell(firstRow, 1).value).toBe('H01');
         expect(inventory.getCell(firstRow, 2).value).toBe('A');
         expect(inventory.getCell(firstRow, 3).value).toBe('1');
-        if (locale !== 'en') expect(inventory.getRow(1).values).toEqual([undefined, EXPORT_MESSAGES[locale].reference, EXPORT_MESSAGES[locale].symbol, EXPORT_MESSAGES[locale].count]);
+        if (locale !== 'en') {
+            expect(inventory.getRowValues(1)).toEqual([undefined, EXPORT_MESSAGES[locale].reference, EXPORT_MESSAGES[locale].symbol, EXPORT_MESSAGES[locale].count]);
+            expect(inventory.xml).toContain('state="frozen"');
+        }
     });
 
     it.each(locales)('%s supports 57-cell boards and no-symbol material sheets', async (locale) => {
         const { project, pixels, usage } = fixture(57, 1, false, 2, 'Perler Mini');
         await new XlsxPrinter().print(pixels, usage, project, 'mini', { locale });
         const [blob] = vi.mocked(downloadBlob).mock.calls[0];
-        const workbook = new Excel.Workbook();
-        await workbook.xlsx.load(await blob.arrayBuffer());
+        const workbook = await parseXlsxBlob(blob);
         expect(workbook.worksheets[0].getCell('A1').value).toBe('H01');
         expect(workbook.worksheets[1].columnCount).toBe(2);
         const firstRow = locale === 'en' ? 1 : 2;
