@@ -133,7 +133,7 @@ def load_patterns():
     assert set(GALLERY_PATHS) == set(MAKER_PATHS) == set(LOCALES)
     assert all(path.startswith('/') and not path.startswith('//') for path in [*GALLERY_PATHS.values(), *MAKER_PATHS.values()])
     patterns = data['patterns']
-    assert [p['id'] for p in patterns] == ['heart-band', 'chevron-band', 'diamond-band']
+    assert [p['id'] for p in patterns] == ['heart-band', 'chevron-band', 'diamond-band', 'flower-band', 'star-band', 'wave-band']
     for p in patterns:
         assert (p['columns'], p['rows'], p['cellAspect'], p['startCorner'], p['serpentine']) == (11, 61, 1, 'bottom-left', True)
         assert set(p['titles']) == set(p['descriptions']) == set(LOCALES)
@@ -147,7 +147,7 @@ def load_patterns():
         p['_counts'] = Counter(''.join(p['symbolRows']))
         p['_colors'] = colors
         assert sum(p['_counts'].values()) == 671
-    assert len({''.join(p['symbolRows']) for p in patterns}) == 3
+    assert len({''.join(p['symbolRows']) for p in patterns}) == len(patterns)
     return patterns
 
 
@@ -552,7 +552,7 @@ def main():
                         'projectSha256':{locale:sha256((DEST/p['id']/locale/'pattern.bead-loom.json').read_bytes()).hexdigest() for locale in LOCALES},
                         'pdfs':[check_pdf(p,locale,paper) for locale in LOCALES for paper in PAPERS]})
     report = {'status':'data-checks-passed','sourceSha256':sha256(SOURCE.read_bytes()).hexdigest(),
-              'pdfs':24,'pages':48,'projects':12,'pngs':3,'previews':3,'patterns':reports,
+              'pdfs':len(patterns) * 8,'pages':len(patterns) * 16,'projects':len(patterns) * 4,'pngs':len(patterns),'previews':len(patterns),'patterns':reports,
               'font':{'family':info['derivativeFamily'],'characters':info['characterCount'],'sha256':info['subsetSha256']},
               'checks':['complete geometry','all bead fill colors and 671 symbols','row and column numbers','locale text extraction',
                         'embedded font and all required glyphs','materials','independently reconstructed row instructions','PNG pixels','SVG cells','project equality','localized gallery links'],
@@ -560,7 +560,7 @@ def main():
     if args.qa_report:
         args.qa_report.parent.mkdir(parents=True, exist_ok=True)
         args.qa_report.write_text(json.dumps(report,ensure_ascii=False,separators=(',',':'))+'\n')
-    print(json.dumps({'status':report['status'],'pdfs':24,'pages':48,'projects':12,'pngs':3,'previews':3,'checkOnly':args.check_only}))
+    print(json.dumps({'status':report['status'],'pdfs':len(patterns) * 8,'pages':len(patterns) * 16,'projects':len(patterns) * 4,'pngs':len(patterns),'previews':len(patterns),'checkOnly':args.check_only}))
 
 
 if __name__ == '__main__': main()

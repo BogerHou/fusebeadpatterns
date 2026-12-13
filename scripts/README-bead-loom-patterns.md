@@ -1,8 +1,8 @@
 # Original bead loom pattern assets
 
 `src/lib/bead-loom/patterns.json` is the canonical source for both the TypeScript
-library and this generator. It contains three original rectangular charts:
-`heart-band`, `chevron-band`, and `diamond-band`. Each has 11 columns, 61 rows,
+library and this generator. It contains six original rectangular charts:
+`heart-band`, `chevron-band`, `diamond-band`, `flower-band`, `star-band`, and `wave-band`. Each has 11 columns, 61 rows,
 671 occupied cells, a square cell ratio, a bottom-left start and alternating
 row directions. `symbolRows` stores screen order, top to bottom and left to
 right. A background-colored cell is still one bead.

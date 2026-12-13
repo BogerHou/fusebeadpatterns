@@ -392,6 +392,385 @@
         "AAAAABAAAAA",
         "DAAAAAAAAAA"
       ]
+    },
+    {
+      "id": "flower-band",
+      "titles": {
+        "en": "Flower band",
+        "de": "Blumenband",
+        "fr": "Bande à fleurs",
+        "ja": "花の帯"
+      },
+      "descriptions": {
+        "en": "Five blossom pink flowers with marigold centers and forest green vines.",
+        "de": "Fünf rosa Blüten mit ringelblumengelben Zentren und waldgrünen Ranken.",
+        "fr": "Cinq fleurs rose pétale à cœur souci avec des tiges vert forêt.",
+        "ja": "マリーゴールド色の花芯と深緑のつるを添えたピンクの花5輪。"
+      },
+      "columns": 11,
+      "rows": 61,
+      "cellAspect": 1,
+      "startCorner": "bottom-left",
+      "serpentine": true,
+      "backgroundSymbol": "A",
+      "palette": [
+        {
+          "id": "color-a",
+          "symbol": "A",
+          "hex": "#F5EFE3",
+          "labels": {
+            "en": "Ivory",
+            "de": "Elfenbein",
+            "fr": "Ivoire",
+            "ja": "アイボリー"
+          }
+        },
+        {
+          "id": "color-b",
+          "symbol": "B",
+          "hex": "#2E6F5E",
+          "labels": {
+            "en": "Forest green",
+            "de": "Waldgrün",
+            "fr": "Vert forêt",
+            "ja": "深緑"
+          }
+        },
+        {
+          "id": "color-c",
+          "symbol": "C",
+          "hex": "#E69F2E",
+          "labels": {
+            "en": "Marigold",
+            "de": "Ringelblume",
+            "fr": "Souci",
+            "ja": "マリーゴールド"
+          }
+        },
+        {
+          "id": "color-d",
+          "symbol": "D",
+          "hex": "#E8788A",
+          "labels": {
+            "en": "Blossom pink",
+            "de": "Blütenrosa",
+            "fr": "Rose pétale",
+            "ja": "桜ピンク"
+          }
+        }
+      ],
+      "symbolRows": [
+        "BBBBBBBBBBB",
+        "BAAAABAAAAB",
+        "BAABABABAAB",
+        "BAAADDDAAAB",
+        "BAADDDDDAAB",
+        "BADDDCDDDAB",
+        "BADDCCCDDAB",
+        "BADDDCDDDAB",
+        "BAADDDDDAAB",
+        "BAAADDDAAAB",
+        "BAABABABAAB",
+        "BAAAABAAAAB",
+        "BAAAABAAAAB",
+        "BAAAABAAAAB",
+        "BAABABABAAB",
+        "BAAADDDAAAB",
+        "BAADDDDDAAB",
+        "BADDDCDDDAB",
+        "BADDCCCDDAB",
+        "BADDDCDDDAB",
+        "BAADDDDDAAB",
+        "BAAADDDAAAB",
+        "BAABABABAAB",
+        "BAAAABAAAAB",
+        "BAAAABAAAAB",
+        "BAAAABAAAAB",
+        "BAABABABAAB",
+        "BAAADDDAAAB",
+        "BAADDDDDAAB",
+        "BADDDCDDDAB",
+        "BADDCCCDDAB",
+        "BADDDCDDDAB",
+        "BAADDDDDAAB",
+        "BAAADDDAAAB",
+        "BAABABABAAB",
+        "BAAAABAAAAB",
+        "BAAAABAAAAB",
+        "BAAAABAAAAB",
+        "BAABABABAAB",
+        "BAAADDDAAAB",
+        "BAADDDDDAAB",
+        "BADDDCDDDAB",
+        "BADDCCCDDAB",
+        "BADDDCDDDAB",
+        "BAADDDDDAAB",
+        "BAAADDDAAAB",
+        "BAABABABAAB",
+        "BAAAABAAAAB",
+        "BAAAABAAAAB",
+        "BAAAABAAAAB",
+        "BAABABABAAB",
+        "BAAADDDAAAB",
+        "BAADDDDDAAB",
+        "BADDDCDDDAB",
+        "BADDCCCDDAB",
+        "BADDDCDDDAB",
+        "BAADDDDDAAB",
+        "BAAADDDAAAB",
+        "BAABABABAAB",
+        "BAAAABAAAAB",
+        "BBBBBBBBBBB"
+      ]
+    },
+    {
+      "id": "star-band",
+      "titles": {
+        "en": "Star band",
+        "de": "Sternenband",
+        "fr": "Bande d’étoiles",
+        "ja": "星の帯"
+      },
+      "descriptions": {
+        "en": "Five eight-point gold stars framed by deep navy borders.",
+        "de": "Fünf achtzackige goldene Sterne mit tiefblauen Rändern.",
+        "fr": "Cinq étoiles dorées à huit branches encadrées de bleu marine.",
+        "ja": "深い紺の縁取りに囲まれた5つの八芒星。"
+      },
+      "columns": 11,
+      "rows": 61,
+      "cellAspect": 1,
+      "startCorner": "bottom-left",
+      "serpentine": true,
+      "backgroundSymbol": "A",
+      "palette": [
+        {
+          "id": "color-a",
+          "symbol": "A",
+          "hex": "#F5EFE3",
+          "labels": {
+            "en": "Ivory",
+            "de": "Elfenbein",
+            "fr": "Ivoire",
+            "ja": "アイボリー"
+          }
+        },
+        {
+          "id": "color-b",
+          "symbol": "B",
+          "hex": "#1E3A5F",
+          "labels": {
+            "en": "Deep navy",
+            "de": "Tiefblau",
+            "fr": "Bleu marine",
+            "ja": "深い紺"
+          }
+        },
+        {
+          "id": "color-c",
+          "symbol": "C",
+          "hex": "#D99B26",
+          "labels": {
+            "en": "Gold",
+            "de": "Gold",
+            "fr": "Or",
+            "ja": "ゴールド"
+          }
+        }
+      ],
+      "symbolRows": [
+        "BBBBBBBBBBB",
+        "BAAAAAAAAAB",
+        "BAAAACAAAAB",
+        "BACACCCACAB",
+        "BAACCCCCAAB",
+        "BAACCBCCAAB",
+        "BCCCBCBCCCB",
+        "BAACCBCCAAB",
+        "BAACCCCCAAB",
+        "BACACCCACAB",
+        "BAAAACAAAAB",
+        "BAAAAAAAAAB",
+        "BAAAABAAAAB",
+        "BAAAAAAAAAB",
+        "BAAAACAAAAB",
+        "BACACCCACAB",
+        "BAACCCCCAAB",
+        "BAACCBCCAAB",
+        "BCCCBCBCCCB",
+        "BAACCBCCAAB",
+        "BAACCCCCAAB",
+        "BACACCCACAB",
+        "BAAAACAAAAB",
+        "BAAAAAAAAAB",
+        "BAAAABAAAAB",
+        "BAAAAAAAAAB",
+        "BAAAACAAAAB",
+        "BACACCCACAB",
+        "BAACCCCCAAB",
+        "BAACCBCCAAB",
+        "BCCCBCBCCCB",
+        "BAACCBCCAAB",
+        "BAACCCCCAAB",
+        "BACACCCACAB",
+        "BAAAACAAAAB",
+        "BAAAAAAAAAB",
+        "BAAAABAAAAB",
+        "BAAAAAAAAAB",
+        "BAAAACAAAAB",
+        "BACACCCACAB",
+        "BAACCCCCAAB",
+        "BAACCBCCAAB",
+        "BCCCBCBCCCB",
+        "BAACCBCCAAB",
+        "BAACCCCCAAB",
+        "BACACCCACAB",
+        "BAAAACAAAAB",
+        "BAAAAAAAAAB",
+        "BAAAABAAAAB",
+        "BAAAAAAAAAB",
+        "BAAAACAAAAB",
+        "BACACCCACAB",
+        "BAACCCCCAAB",
+        "BAACCBCCAAB",
+        "BCCCBCBCCCB",
+        "BAACCBCCAAB",
+        "BAACCCCCAAB",
+        "BACACCCACAB",
+        "BAAAACAAAAB",
+        "BAAAAAAAAAB",
+        "BBBBBBBBBBB"
+      ]
+    },
+    {
+      "id": "wave-band",
+      "titles": {
+        "en": "Ocean wave band",
+        "de": "Wellenband",
+        "fr": "Bande de vagues",
+        "ja": "波の帯"
+      },
+      "descriptions": {
+        "en": "Flowing ocean wave ribbon in deep ocean blue, turquoise and seafoam.",
+        "de": "Fließendes Wellenband in Tiefsee, Türkis und Meerschaum.",
+        "fr": "Ruban de vagues fluide en bleu océan, turquoise et écume.",
+        "ja": "深海ブルー・ターコイズ・ミントブルーの流れる波模様。"
+      },
+      "columns": 11,
+      "rows": 61,
+      "cellAspect": 1,
+      "startCorner": "bottom-left",
+      "serpentine": true,
+      "backgroundSymbol": "A",
+      "palette": [
+        {
+          "id": "color-a",
+          "symbol": "A",
+          "hex": "#F5EFE3",
+          "labels": {
+            "en": "Ivory",
+            "de": "Elfenbein",
+            "fr": "Ivoire",
+            "ja": "アイボリー"
+          }
+        },
+        {
+          "id": "color-b",
+          "symbol": "B",
+          "hex": "#1B4965",
+          "labels": {
+            "en": "Deep ocean",
+            "de": "Tiefsee",
+            "fr": "Bleu océan",
+            "ja": "深海ブルー"
+          }
+        },
+        {
+          "id": "color-c",
+          "symbol": "C",
+          "hex": "#2B7A8C",
+          "labels": {
+            "en": "Turquoise",
+            "de": "Türkis",
+            "fr": "Turquoise",
+            "ja": "ターコイズ"
+          }
+        },
+        {
+          "id": "color-d",
+          "symbol": "D",
+          "hex": "#7CC6C4",
+          "labels": {
+            "en": "Seafoam",
+            "de": "Meerschaum",
+            "fr": "Écume",
+            "ja": "ミントブルー"
+          }
+        }
+      ],
+      "symbolRows": [
+        "AAABCDCBAAA",
+        "AAAABCDCBAA",
+        "AAAAABCDCBA",
+        "AAAAAABCDCB",
+        "AAAAABCDCBA",
+        "AAAABCDCBAA",
+        "AAABCDCBAAA",
+        "AABCDCBAAAA",
+        "ABCDCBAAAAA",
+        "BCDCBAAAAAA",
+        "ABCDCBAAAAA",
+        "AABCDCBAAAA",
+        "AAABCDCBAAA",
+        "AAAABCDCBAA",
+        "AAAAABCDCBA",
+        "AAAAAABCDCB",
+        "AAAAABCDCBA",
+        "AAAABCDCBAA",
+        "AAABCDCBAAA",
+        "AABCDCBAAAA",
+        "ABCDCBAAAAA",
+        "BCDCBAAAAAA",
+        "ABCDCBAAAAA",
+        "AABCDCBAAAA",
+        "AAABCDCBAAA",
+        "AAAABCDCBAA",
+        "AAAAABCDCBA",
+        "AAAAAABCDCB",
+        "AAAAABCDCBA",
+        "AAAABCDCBAA",
+        "AAABCDCBAAA",
+        "AABCDCBAAAA",
+        "ABCDCBAAAAA",
+        "BCDCBAAAAAA",
+        "ABCDCBAAAAA",
+        "AABCDCBAAAA",
+        "AAABCDCBAAA",
+        "AAAABCDCBAA",
+        "AAAAABCDCBA",
+        "AAAAAABCDCB",
+        "AAAAABCDCBA",
+        "AAAABCDCBAA",
+        "AAABCDCBAAA",
+        "AABCDCBAAAA",
+        "ABCDCBAAAAA",
+        "BCDCBAAAAAA",
+        "ABCDCBAAAAA",
+        "AABCDCBAAAA",
+        "AAABCDCBAAA",
+        "AAAABCDCBAA",
+        "AAAAABCDCBA",
+        "AAAAAABCDCB",
+        "AAAAABCDCBA",
+        "AAAABCDCBAA",
+        "AAABCDCBAAA",
+        "AABCDCBAAAA",
+        "ABCDCBAAAAA",
+        "BCDCBAAAAAA",
+        "ABCDCBAAAAA",
+        "AABCDCBAAAA",
+        "AAABCDCBAAA"
+      ]
     }
   ]
 }

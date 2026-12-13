@@ -6,12 +6,17 @@ import { chartsEqual, getCounts, getRowInstructions, parseProject, serializeProj
 import library from './patterns.json';
 import { loomPatternLibraryPaths as routeLibraryPaths, loomPatternMakerPaths as routeMakerPaths } from './routes';
 import { getLoomPattern, getLoomPatternChart, loomPatternAssetPath, loomPatternLibraryPaths, loomPatternMakerPaths, loomPatterns, type LoomPatternLocale } from './patterns';
+import { loomLibraryFaqs } from './faqs';
+import { loomPatternLibraryContent } from './pattern-library-content';
 
 const locales: LoomPatternLocale[] = ['en', 'de', 'fr', 'ja'];
 const counts: Record<string, Record<string, number>> = {
     'heart-band': { A: 396, B: 135, C: 140 },
     'chevron-band': { A: 395, B: 111, C: 110, D: 55 },
     'diamond-band': { A: 480, B: 100, C: 60, D: 31 },
+    'flower-band': { A: 302, B: 184, C: 25, D: 160 },
+    'star-band': { A: 322, B: 164, C: 185 },
+    'wave-band': { A: 366, B: 122, C: 122, D: 61 },
 };
 const readAsset = (path: string) => readFileSync(resolve(process.cwd(), `public${path}`));
 
@@ -27,9 +32,9 @@ describe('downloadable original bead loom patterns', () => {
         });
     }
 
-    it('keeps three distinct complete designs with usable generic colors', () => {
-        expect(loomPatterns.map(pattern => pattern.id)).toEqual(['heart-band', 'chevron-band', 'diamond-band']);
-        expect(new Set(loomPatterns.map(pattern => pattern.symbolRows.join(''))).size).toBe(3);
+    it('keeps six distinct complete designs with usable generic colors', () => {
+        expect(loomPatterns.map(pattern => pattern.id)).toEqual(['heart-band', 'chevron-band', 'diamond-band', 'flower-band', 'star-band', 'wave-band']);
+        expect(new Set(loomPatterns.map(pattern => pattern.symbolRows.join(''))).size).toBe(6);
         expect(loomPatternLibraryPaths).toEqual(library.libraryPaths);
         expect(loomPatternMakerPaths).toEqual(library.makerPaths);
         expect(routeLibraryPaths).toEqual(library.libraryPaths);
@@ -45,7 +50,7 @@ describe('downloadable original bead loom patterns', () => {
             expect(pattern.symbolRows).toHaveLength(61);
             expect(pattern.symbolRows.every(row => row.length === 11)).toBe(true);
             for (const locale of locales) {
-                expect(pattern.titles[locale].length).toBeGreaterThan(3);
+                expect(pattern.titles[locale].length).toBeGreaterThanOrEqual(3);
                 expect(pattern.descriptions[locale].length).toBeGreaterThan(10);
                 expect(pattern.palette.every(color => color.labels[locale].length > 0)).toBe(true);
             }
@@ -54,6 +59,20 @@ describe('downloadable original bead loom patterns', () => {
         expect(getLoomPattern('heart-band')!.symbolRows[6]).toBe('CABBBBBBBAC');
         expect(getLoomPattern('chevron-band')!.symbolRows[6]).toBe('BCCDAAADCCB');
         expect(getLoomPattern('diamond-band')!.symbolRows[6]).toBe('BACADDDACAB');
+        expect(getLoomPattern('flower-band')!.symbolRows[6]).toBe('BADDCCCDDAB');
+        expect(getLoomPattern('star-band')!.symbolRows[6]).toBe('BCCCBCBCCCB');
+        expect(getLoomPattern('wave-band')!.symbolRows[6]).toBe('AAABCDCBAAA');
+    });
+
+    it('provides localized FAQs and keeps library descriptions within 160 characters', () => {
+        for (const locale of locales) {
+            expect(loomLibraryFaqs[locale]).toHaveLength(3);
+            for (const faq of loomLibraryFaqs[locale]) {
+                expect(faq.question.trim().length).toBeGreaterThan(8);
+                expect(faq.answer.trim().length).toBeGreaterThan(25);
+            }
+            expect(Array.from(loomPatternLibraryContent[locale].description).length).toBeLessThanOrEqual(160);
+        }
     });
 
     for (const pattern of loomPatterns) {

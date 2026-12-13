@@ -31,9 +31,9 @@ type LoomPatternLibraryContent = {
 export const loomPatternLibraryContent: Record<SiteLocale, LoomPatternLibraryContent> = {
     en: {
         title: 'Free Bead Loom Patterns — Printable PDF Charts | Fuse Bead Patterns',
-        description: 'Download free heart, chevron and diamond bead loom patterns. Each includes an A4 or US Letter PDF with row instructions, a chart PNG and an editable project.',
+        description: 'Download 6 free bead loom patterns: heart, chevron, diamond, flower, star and wave bands with A4/US Letter PDFs, row instructions, PNGs and editable projects.',
         heading: 'Free Bead Loom Patterns',
-        introduction: 'Download a heart, chevron or diamond band pattern for your bead loom. These three original charts include color symbols, bead counts and row-by-row instructions. Choose A4 or US Letter PDF, a chart PNG or an editable project. No account needed.',
+        introduction: 'Download heart, chevron, diamond, flower, star and ocean wave band patterns for your bead loom. Each of the six original 11×61 charts includes color symbols, bead counts and row-by-row instructions. Choose A4 or US Letter PDF, a chart PNG or an editable project. No account needed.',
         home: 'Home',
         breadcrumb: 'Breadcrumb',
         collectionLabel: 'Free printable bead loom charts',
@@ -60,9 +60,9 @@ export const loomPatternLibraryContent: Record<SiteLocale, LoomPatternLibraryCon
     },
     de: {
         title: 'Kostenlose Perlenwebmuster — PDF und PNG | Fuse Bead Patterns',
-        description: 'Lade kostenlose Herz-, Chevron- und Rautenbänder für den Perlenwebrahmen herunter. Mit A4- oder US-Letter-PDF, Reihenanleitung, Raster-PNG und Projekt.',
+        description: 'Lade 6 kostenlose Perlenwebmuster herunter: Herz, Chevron, Raute, Blume, Stern und Welle. Mit A4- und US-Letter-PDF, Reihenanleitung, PNG und Projektdatei.',
         heading: 'Kostenlose Perlenwebmuster',
-        introduction: 'Lade ein Herz-, Chevron- oder Rautenmuster für deinen Perlenwebrahmen herunter. Die drei eigenen Entwürfe enthalten Farbbuchstaben, Perlenanzahlen und Reihenanleitungen. Wähle eine A4- oder US-Letter-PDF, ein Raster-PNG oder ein bearbeitbares Projekt. Ohne Konto.',
+        introduction: 'Lade kostenlose Herz-, Chevron-, Rauten-, Blumen-, Sternen- und Wellenmuster für deinen Perlenwebrahmen herunter. Alle sechs eigenen 11×61-Entwürfe enthalten Farbbuchstaben, Perlenanzahlen und Reihenanleitungen. Wähle eine A4- oder US-Letter-PDF, ein Raster-PNG oder ein bearbeitbares Projekt. Ohne Konto.',
         home: 'Startseite',
         breadcrumb: 'Brotkrümelnavigation',
         collectionLabel: 'Kostenlose druckbare Perlenwebmuster',
@@ -89,9 +89,9 @@ export const loomPatternLibraryContent: Record<SiteLocale, LoomPatternLibraryCon
     },
     fr: {
         title: 'Modèles gratuits pour métier à perles — PDF et PNG | Fuse Bead Patterns',
-        description: 'Téléchargez trois modèles gratuits pour métier à perles : cœurs, chevrons et losanges. PDF avec instructions par rang, grilles PNG et projets modifiables.',
+        description: 'Téléchargez 6 modèles gratuits pour métier à perles : cœurs, chevrons, losanges, fleurs, étoiles et vagues. PDF A4/US Letter, instructions, PNG et projets.',
         heading: 'Modèles gratuits pour métier à perles',
-        introduction: 'Téléchargez un motif de cœurs, de chevrons ou de losanges pour votre métier à perles. Ces trois créations originales comprennent des lettres pour les couleurs, les quantités de perles et les instructions rang par rang. Choisissez un PDF A4 ou US Letter, une grille PNG ou un projet modifiable. Sans compte.',
+        introduction: 'Téléchargez des motifs de cœurs, chevrons, losanges, fleurs, étoiles et vagues pour votre métier à perles. Ces six créations originales en 11×61 comprennent des lettres pour les couleurs, les quantités de perles et les instructions rang par rang. Choisissez un PDF A4 ou US Letter, une grille PNG ou un projet modifiable. Sans compte.',
         home: 'Accueil',
         breadcrumb: 'Fil d’Ariane',
         collectionLabel: 'Grilles gratuites à imprimer pour métier à perles',
@@ -118,9 +118,9 @@ export const loomPatternLibraryContent: Record<SiteLocale, LoomPatternLibraryCon
     },
     ja: {
         title: '無料のビーズ織り図案 — PDF・PNGダウンロード | Fuse Bead Patterns',
-        description: 'ハート、シェブロン、ひし形のビーズ織り図案3種類を無料ダウンロード。横11個・61段のA4・US Letter PDF、図案PNG、編集用プロジェクトを用意しています。',
+        description: 'ハート・シェブロン・ひし形・花・星・波のビーズ織り図案6種類を無料配布。横11個×61段のA4・US Letter PDF、手順表、PNG、編集用プロジェクト付き。',
         heading: '無料のビーズ織り図案',
-        introduction: 'ビーズ織り機で使う、ハート、シェブロン、ひし形の帯模様をダウンロードできます。3種類のオリジナル図案には、色を示す文字記号、ビーズの必要個数、段ごとの手順が含まれます。A4・US Letter PDF、図案PNG、編集用プロジェクトから選べます。アカウントは不要です。',
+        introduction: 'ビーズ織り機で使える、ハート、シェブロン、ひし形、花、星、波の帯模様をダウンロードできます。6種類のオリジナル図案（横11個×61段）には、色を示す文字記号、ビーズの必要個数、段ごとの手順が含まれます。A4・US Letter PDF、図案PNG、編集用プロジェクトから選べます。アカウントは不要です。',
         home: 'ホーム',
         breadcrumb: 'パンくずリスト',
         collectionLabel: '無料で印刷できるビーズ織り図案',

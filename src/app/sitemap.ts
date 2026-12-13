@@ -81,7 +81,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         })),
         ...(['en', 'de', 'fr', 'ja'] as const).map(locale => ({
             url: `https://fusebeadpatterns.art${localeRoutes[locale].beadLoomPatterns}`,
-            lastModified: new Date('2026-10-09T00:00:00.000Z'),
+            lastModified: new Date('2026-12-13T00:00:00.000Z'),
             changeFrequency: 'monthly' as const,
             priority: 0.7,
             images: loomPatterns.map(pattern => `https://fusebeadpatterns.art${loomPatternAssetPath(pattern.id, locale, 'preview')}`),

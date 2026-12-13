@@ -9,8 +9,8 @@
   "license": "SIL Open Font License 1.1",
   "derivativeFamily": "Fuse Bead Loom Patterns",
   "subsetPurpose": "Original loom pattern library: complete fixed EN/DE/FR/JA copy, titles and color labels; ASCII counts and symbols",
-  "subsetSha256": "104166e7c6598efedfe2d1766a6531a27435946615cd92330abd9b0d72d0e724",
-  "charactersSha256": "dd5ef29ac943c299718a40a2eac53acd77dc2b1225b3e62c81591e0847ed8cd7",
-  "characterCount": 267,
-  "fonttoolsVersion": "4.60.1"
+  "subsetSha256": "b4eb7dc832df930cfb5c25d7a41c06852a1749494afd9d246c29931098db66dd",
+  "charactersSha256": "b9be9bb254460d10536a646f4b099b6f8d88274011f59a81550abf5a6361ddac",
+  "characterCount": 288,
+  "fonttoolsVersion": "4.69.1"
 }
