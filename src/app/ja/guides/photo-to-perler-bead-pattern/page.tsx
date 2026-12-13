@@ -7,6 +7,7 @@ import Link from 'next/link';
 import GuideSections from '@/components/guides/GuideSections';
 import { getLocalizedGuide } from '@/lib/guides/localized';
 import { guideLanguageAlternates } from '@/lib/guides/routes';
+import { getArticlePublisher } from '@/lib/i18n/site-entity-schema';
 
 const pagePath = '/ja/guides/photo-to-perler-bead-pattern';
 const title = '画像からアイロンビーズ図案を作る方法 | Fuse Bead Patterns';
@@ -51,15 +52,18 @@ const editingTools = [
     ['元に戻す／やり直す', 'マスの編集を戻す／やり直す'],
 ];
 
+const articleUrl = `https://fusebeadpatterns.art${pagePath}`;
 const articleSchema = {
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: '画像からアイロンビーズの図案を作る方法',
     description,
-    url: `https://fusebeadpatterns.art${pagePath}`,
+    url: articleUrl,
     dateModified: '2026-04-01',
     inLanguage: 'ja',
     author: { '@type': 'Organization', name: 'Fuse Bead Patterns' },
+    publisher: getArticlePublisher(),
+    mainEntityOfPage: { '@type': 'WebPage', '@id': articleUrl },
 };
 
 export default function JapanesePhotoPatternGuide() {

@@ -10,6 +10,7 @@ import { getPegboardCalculatorCopy } from '@/lib/guides/pegboard-calculator-copy
 import type { GuideSection } from '@/app/(english)/guides/guide-data';
 import { siteNavigation } from '@/lib/i18n/site-navigation';
 import { localeRoutes } from '@/lib/i18n/routes';
+import { getArticlePublisher } from '@/lib/i18n/site-entity-schema';
 import { getGuideSummaries, getLocalizedGuide, guideUi, type GuideLocale } from '@/lib/guides/localized';
 import { guideHref, guideIndexHref, guideLanguageAlternates, isTranslatedGuideSlug } from '@/lib/guides/routes';
 
@@ -87,15 +88,18 @@ export function LocalizedGuidePage({ locale, slug }: { locale: GuideLocale; slug
     if (!guide) notFound();
     const copy = guideUi[locale];
     const path = guideHref(slug, locale);
+    const articleUrl = `https://fusebeadpatterns.art${path}`;
     const articleSchema = {
         '@context': 'https://schema.org',
         '@type': 'Article',
         headline: guide.title,
         description: guide.description,
-        url: `https://fusebeadpatterns.art${path}`,
+        url: articleUrl,
         dateModified: '2026-04-01',
         inLanguage: locale,
         author: { '@type': 'Organization', name: 'Fuse Bead Patterns' },
+        publisher: getArticlePublisher(),
+        mainEntityOfPage: { '@type': 'WebPage', '@id': articleUrl },
     };
     return <>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema).replace(/</g, '\\u003c') }} />

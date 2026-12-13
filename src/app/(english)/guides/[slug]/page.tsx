@@ -9,6 +9,7 @@ import GuideSections from '@/components/guides/GuideSections';
 import PegboardCalculator from '@/components/guides/PegboardCalculator';
 import { getPegboardCalculatorCopy } from '@/lib/guides/pegboard-calculator-copy';
 import { guideLanguageAlternates, isTranslatedGuideSlug } from '@/lib/guides/routes';
+import { getArticlePublisher } from '@/lib/i18n/site-entity-schema';
 
 type GuideRouteProps = {
     params: Promise<{
@@ -81,15 +82,18 @@ export default async function GuidePage({ params }: GuideRouteProps) {
         notFound();
     }
 
+    const articleUrl = `https://fusebeadpatterns.art/guides/${guide.slug}`;
     const articleSchema = {
         '@context': 'https://schema.org',
         '@type': 'Article',
         headline: guide.title,
         description: guide.description,
-        url: `https://fusebeadpatterns.art/guides/${guide.slug}`,
+        url: articleUrl,
         dateModified: '2026-04-01',
         inLanguage: 'en',
         author: { '@type': 'Organization', name: 'Fuse Bead Patterns' },
+        publisher: getArticlePublisher(),
+        mainEntityOfPage: { '@type': 'WebPage', '@id': articleUrl },
     };
 
     return (

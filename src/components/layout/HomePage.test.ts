@@ -13,6 +13,7 @@ import * as presentation from '../../lib/patterns/presentation';
 import * as guides from '../../lib/guides/localized';
 import * as guideData from '../../app/(english)/guides/guide-data';
 import * as routes from '../../lib/i18n/routes';
+import * as siteEntitySchema from '../../lib/i18n/site-entity-schema';
 import * as editorMessages from '../../lib/editor/messages';
 import * as entryCopyBundle from '../../lib/editor/entry-copy-bundle';
 import * as analyticsConsentCopy from '../../lib/analytics-consent-copy';
@@ -26,7 +27,7 @@ import type { HomePageProps } from './HomePage';
 const require = createRequire(import.meta.url);
 const modules: Record<string, unknown> = {
     '@/lib/i18n/home': home, '@/lib/i18n/home-patterns': patternsCopy,
-    '@/lib/i18n/routes': routes, '@/lib/i18n/metadata': metadata,
+    '@/lib/i18n/routes': routes, '@/lib/i18n/site-entity-schema': siteEntitySchema, '@/lib/i18n/metadata': metadata,
     '@/lib/editor/messages': editorMessages,
     '@/lib/editor/entry-copy-bundle': entryCopyBundle,
     '@/lib/analytics-consent-copy': analyticsConsentCopy,

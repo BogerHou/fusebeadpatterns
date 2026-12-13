@@ -1,0 +1,60 @@
+# Fuse Bead Patterns
+
+> Free browser-based fuse bead pattern generator, manual bead editor, and printable pattern library. Runs locally in the browser without uploading photos or requiring an account, and exports printable PDF (including 1:1 5mm actual-size templates for supported 29×29 Midi pegboards), SVG, PNG, JPG, grid PNG, XLSX, and editable project JSON. Supports Perler, Hama, Artkal, and additional bead palettes in English, German, French, and Japanese.
+
+## Core Browser Tools
+
+- [Photo to Perler Bead Pattern Generator](https://fusebeadpatterns.art/): Turn photos or artwork into fuse bead patterns with board-size and palette controls
+- [Bead Pattern Editor](https://fusebeadpatterns.art/editor): Manual bead editor with paint, fill, erase, eyedropper, color limit, source crop, background removal, per-board materials, and progress tracking
+- [Hama Bead Pattern Maker](https://fusebeadpatterns.art/hama-bead-pattern-maker): Convert images into Hama Midi bead charts with selectable colour sets
+- [Bead Loom Pattern Maker](https://fusebeadpatterns.art/bead-loom-pattern-maker): Create loom patterns with row-by-row word instructions and printable PDF export
+- [Pixel Art Grid Maker](https://fusebeadpatterns.art/pixel-art-grid): Draw on a pixel art grid or convert images and transfer designs to the bead editor
+- [Bead Letter Generator](https://fusebeadpatterns.art/bead-letter-generator): Generate customizable Perler and fuse bead alphabet lettering and word patterns
+- [QR Code Bead Pattern Maker](https://fusebeadpatterns.art/qr-code-bead-pattern-maker): Generate scannable QR code fuse bead patterns
+- [Minecraft Circle Generator](https://fusebeadpatterns.art/minecraft-circle-generator): Plan circles, ellipses, spheres, domes, cylinders, and cones on a block grid
+- [Minecraft Banner Maker](https://fusebeadpatterns.art/minecraft-banner-maker): Design Minecraft banner patterns
+- [Minecraft Banner Letters](https://fusebeadpatterns.art/minecraft-banner-letters): Generate letter banners for Minecraft
+- [Brick Mosaic Maker](https://fusebeadpatterns.art/brick-mosaic-maker): Turn images into stud-grid brick mosaic plans
+- [Sprite Animation Maker](https://fusebeadpatterns.art/sprite-maker): Create pixel sprite frames and animations in the browser
+- [Chrome Extension — Bead Capture](https://fusebeadpatterns.art/chrome-extension): Send web images directly into the local browser converter without server uploads
+
+## Free Printable Pattern Libraries
+
+- [Printable Perler Bead Patterns](https://fusebeadpatterns.art/patterns): Full searchable library with bead counts, color legends, PNG grids, printable PDFs, and editable projects
+- [Free Bead Loom Patterns](https://fusebeadpatterns.art/free-bead-loom-patterns): Free printable bead loom patterns with row instructions and editable loom files
+- [Hama Midi Patterns](https://fusebeadpatterns.art/patterns/hama): Ready-made downloadable Hama Midi bead charts
+- [Stardew Valley Bead Patterns](https://fusebeadpatterns.art/patterns/stardew-valley): Chickens and Junimo fuse bead charts
+- [Pokémon Bead Patterns](https://fusebeadpatterns.art/patterns/pokemon): Printable Pokémon fuse bead templates
+- [Minecraft Bead Patterns](https://fusebeadpatterns.art/patterns/minecraft): Minecraft item and character bead patterns
+- [Super Mario Bead Patterns](https://fusebeadpatterns.art/patterns/super-mario): Classic Super Mario fuse bead charts
+- [Kirby Bead Patterns](https://fusebeadpatterns.art/patterns/kirby): Kirby and friend fuse bead patterns
+- [Easy Perler Bead Patterns](https://fusebeadpatterns.art/patterns/easy): Quick beginner-friendly bead patterns
+- [Small Perler Bead Patterns](https://fusebeadpatterns.art/patterns/small): Compact 1-board and keychain-size bead patterns
+- [Perler Bead Patterns for Adults](https://fusebeadpatterns.art/patterns/adult): Larger multi-board and display bead art projects
+- [Cute Perler Bead Patterns](https://fusebeadpatterns.art/patterns/cute): Cute character and seasonal mini designs
+- [Christmas Perler Bead Patterns](https://fusebeadpatterns.art/patterns/christmas): Holiday ornaments and winter bead patterns
+- [Halloween Perler Bead Patterns](https://fusebeadpatterns.art/patterns/halloween): Seasonal Halloween bead charts
+
+## Reference Charts & Practical Guides
+
+- [Perler Bead Color Chart (103 Colors)](https://fusebeadpatterns.art/perler-bead-color-chart): Searchable Perler bead color table with official codes, names, hex, RGB, and printable jar labels
+- [All Fuse Bead Guides](https://fusebeadpatterns.art/guides): Beginner tutorials, sizing charts, brand comparisons, and ironing tips
+- [Perler Bead Pegboard Size Guide & Calculator](https://fusebeadpatterns.art/guides/perler-bead-pegboards): Standard pegboard dimensions and multi-board size calculator
+- [Perler vs Hama vs Artkal Comparison](https://fusebeadpatterns.art/guides/perler-vs-hama-vs-artkal): Sizes, mini vs midi compatibility, and mixing advice
+- [Mini Perler Beads Guide](https://fusebeadpatterns.art/guides/mini-perler-beads): Planning 2.6mm mini fuse bead designs vs 5mm midi beads
+- [How to Iron Perler Beads](https://fusebeadpatterns.art/guides/how-to-iron-perler-beads): Standard fusing method and heat troubleshooting
+- [How to Turn a Photo Into a Perler Bead Pattern](https://fusebeadpatterns.art/guides/photo-to-perler-bead-pattern): Sizing, palette cleanup, and export workflow
+- [Convert a Perler Pattern to Hama or Artkal](https://fusebeadpatterns.art/guides/perler-to-hama-artkal): Remapping ready-made patterns while preserving bead layout
+- [Beadifier Alternative Guide](https://fusebeadpatterns.art/guides/beadifier-alternative): Browser-based photo conversion without uploads or watermarks
+- [Perler Beads for Beginners](https://fusebeadpatterns.art/guides/perler-beads-for-beginners): Essential tools, boards, and first project tips
+- [How to Make Perler Bead Keychains](https://fusebeadpatterns.art/guides/how-to-make-perler-bead-keychains): Hardware loops, melting tips, and small templates
+- [Perler Bead Kits and Storage Guide](https://fusebeadpatterns.art/guides/perler-bead-kits-and-storage): Organizing colors and starter supplies
+
+## Languages & Policies
+
+- [Deutsch (German)](https://fusebeadpatterns.art/de): Bügelperlen-Vorlagen-Generator, Editor und Anleitungen
+- [Français (French)](https://fusebeadpatterns.art/fr): Générateur de modèles de perles à repasser, éditeur et guides
+- [日本語 (Japanese)](https://fusebeadpatterns.art/ja): アイロンビーズ図案作成ツール、エディター、ガイド
+- [About](https://fusebeadpatterns.art/about): Overview of Fuse Bead Patterns
+- [Privacy Policy](https://fusebeadpatterns.art/privacy-policy): Local image processing and consent choices
+- [Terms of Service](https://fusebeadpatterns.art/terms-of-service): Site terms and brand trademark disclaimer

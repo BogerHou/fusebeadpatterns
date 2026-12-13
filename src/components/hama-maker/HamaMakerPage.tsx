@@ -18,18 +18,41 @@ const siteUrl = 'https://fusebeadpatterns.art';
 export default function HamaMakerPage({ locale }: { locale: SiteLocale }) {
     const copy = hamaMakerContent[locale];
     const url = `${siteUrl}${hamaMakerPaths[locale]}`;
-    const schema = {
-        '@context': 'https://schema.org',
-        '@type': 'WebApplication',
-        name: copy.heading,
-        description: copy.description,
-        url,
-        inLanguage: locale,
-        applicationCategory: 'DesignApplication',
-        operatingSystem: 'Web',
-        isAccessibleForFree: true,
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    };
+    const schema = [
+        {
+            '@context': 'https://schema.org',
+            '@type': 'WebApplication',
+            name: copy.heading,
+            description: copy.description,
+            url,
+            inLanguage: locale,
+            applicationCategory: 'DesignApplication',
+            operatingSystem: 'Web',
+            isAccessibleForFree: true,
+            offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        },
+        {
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            inLanguage: locale,
+            mainEntity: copy.faqs.map(faq => ({
+                '@type': 'Question',
+                name: faq.question,
+                acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+            })),
+        },
+        {
+            '@context': 'https://schema.org',
+            '@type': 'HowTo',
+            name: copy.stepsHeading,
+            description: copy.description,
+            inLanguage: locale,
+            step: copy.steps.map(step => ({
+                '@type': 'HowToStep',
+                text: step,
+            })),
+        },
+    ];
     const links = [
         { href: localeRoutes[locale].hamaPatterns, label: copy.downloads },
         { href: guideHref('photo-to-perler-bead-pattern', locale), label: copy.photoGuide },

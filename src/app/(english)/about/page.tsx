@@ -3,6 +3,7 @@ import Breadcrumbs from '@/components/layout/Breadcrumbs';
 import SiteFooter from '@/components/layout/SiteFooter';
 import SiteHeader from '@/components/layout/SiteHeader';
 import { sitePageLanguageAlternates } from '@/lib/site-pages/routes';
+import { getSiteEntityGraph } from '@/lib/i18n/site-entity-schema';
 
 const title = 'About Fuse Bead Patterns';
 const description = 'Learn about Fuse Bead Patterns, a free browser-based Perler bead pattern generator for turning photos into printable fuse bead patterns.';
@@ -34,6 +35,7 @@ export const metadata = {
 export default function AboutPage() {
     return (
         <div className="min-h-screen flex flex-col">
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(getSiteEntityGraph('en')).replace(/</g, '\\u003c') }} />
             <SiteHeader active="about" pathname="/about" />
 
             <main id="main-content" tabIndex={-1} className="page-shell reading-page flex-1 pb-16 sm:pb-24">

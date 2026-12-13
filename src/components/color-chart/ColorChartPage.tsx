@@ -7,6 +7,7 @@ import { colorChartCopy } from '@/lib/color-chart/copy';
 import { perlerColorChartPaths } from '@/lib/color-chart/routes';
 import { guideHref } from '@/lib/guides/routes';
 import { localeRoutes } from '@/lib/i18n/routes';
+import { getArticlePublisher, SITE_URL } from '@/lib/i18n/site-entity-schema';
 import type { SiteLocale } from '@/lib/i18n/locales';
 import ColorChart from './ColorChart';
 import ColorLabelDownloads from './ColorLabelDownloads';
@@ -21,7 +22,35 @@ export default function ColorChartPage({ locale }: { locale: SiteLocale }) {
         ja: { home: 'ホーム', breadcrumb: 'パンくずリスト', guide: 'Perler・Hama・Artkalを比較する', credits: 'データの出典と協力者' },
     }[locale];
 
+    const chartPath = perlerColorChartPaths[locale];
+    const chartUrl = `${SITE_URL}${chartPath}`;
+    const schema = {
+        '@context': 'https://schema.org',
+        '@graph': [
+            {
+                '@type': 'WebPage',
+                name: copy.heading,
+                description: copy.description,
+                url: chartUrl,
+                inLanguage: locale,
+            },
+            {
+                '@type': 'Dataset',
+                name: copy.heading,
+                description: copy.description,
+                url: chartUrl,
+                inLanguage: locale,
+                isAccessibleForFree: true,
+                creator: getArticlePublisher(),
+                license: `${SITE_URL}${chart.source.licensePath}`,
+                variableMeasured: ['Color Code', 'Color Name', 'Hex', 'RGB'],
+                measurementTechnique: 'Digital RGB reference table for Perler fuse beads',
+            },
+        ],
+    };
+
     return <>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replaceAll('<', '\\u003c') }} />
         <SiteHeader locale={locale} pathname={perlerColorChartPaths[locale]} />
         <main id="main-content" tabIndex={-1} className="page-shell flex-1">
             <Breadcrumbs label={labels.breadcrumb} items={[

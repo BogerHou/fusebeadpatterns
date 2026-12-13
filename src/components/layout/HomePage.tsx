@@ -8,6 +8,7 @@ import { getGuideSummaries } from '@/lib/guides/localized';
 import { localizedHomeCopy, localizedHomeSections } from '@/lib/i18n/home';
 import { homePatternCopy } from '@/lib/i18n/home-patterns';
 import { localeRoutes } from '@/lib/i18n/routes';
+import { getSiteEntityGraph } from '@/lib/i18n/site-entity-schema';
 import type { SiteLocale } from '@/lib/i18n/locales';
 import SiteFooter from './SiteFooter';
 import SiteHeader from './SiteHeader';
@@ -81,6 +82,7 @@ export default function HomePage({ locale, structuredData, faqs: englishFaqs = [
                 '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: locale,
                 mainEntity: faqs.map(faq => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })),
             }).replace(/</g, '\\u003c') }} />}
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(getSiteEntityGraph(locale)).replace(/</g, '\\u003c') }} />
             <SiteHeader active="generator" locale={locale} pathname={localeRoutes[locale].home} />
             <main id="main-content" tabIndex={-1} className="home-main">
                 <HomeHero locale={locale} illustration={<PatternStudy locale={locale} copy={homePatternCopy[locale]} />} />

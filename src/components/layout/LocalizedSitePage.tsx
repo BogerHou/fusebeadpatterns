@@ -4,6 +4,7 @@ import Breadcrumbs from './Breadcrumbs';
 import SiteHeader from './SiteHeader';
 import SiteFooter from './SiteFooter';
 import { localeRoutes } from '@/lib/i18n/routes';
+import { getSiteEntityGraph } from '@/lib/i18n/site-entity-schema';
 import { sitePageCopy, sitePageUi } from '@/lib/site-pages/content';
 import { sitePageHref, sitePageLanguageAlternates, type SitePageSlug } from '@/lib/site-pages/routes';
 import type { SiteParagraph, TranslatedSiteLocale } from '@/lib/site-pages/types';
@@ -49,6 +50,7 @@ export default function LocalizedSitePage({ locale, slug }: { locale: Translated
     const ui = sitePageUi[locale];
     const active = slug === 'about' ? 'about' : slug === 'privacy-policy' ? 'privacy' : 'terms';
     return <div className="min-h-screen flex flex-col">
+        {slug === 'about' && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(getSiteEntityGraph(locale)).replace(/</g, '\\u003c') }} />}
         <SiteHeader locale={locale} active={slug === 'about' ? 'about' : undefined} pathname={sitePageHref(slug, locale)} />
         <main id="main-content" tabIndex={-1} className="page-shell reading-page flex-1 pb-16 sm:pb-24">
             <Breadcrumbs label={ui.breadcrumb} items={[
