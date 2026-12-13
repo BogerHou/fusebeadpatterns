@@ -92,7 +92,7 @@ function workspace(overrides: Record<string, unknown> = {}, globals: Record<stri
             ...snapshot,history:{past:[...snapshot.history.past],future:[...snapshot.history.future]},cursor:[...snapshot.cursor],source:snapshot.source?{...snapshot.source}:null,
         })};
         if (id === '@/lib/i18n/routes') return routes;
-        if (id === '@/lib/analytics') return { trackBeadLoomExport: () => false };
+        if (id === '@/lib/analytics' || id === '@/lib/tool-analytics') return { trackBeadLoomExport: () => false };
         if (id.endsWith('.module.css')) return { __esModule: true, default: new Proxy({}, { get: (_target, name) => String(name) }) };
         return require(id);
     } });

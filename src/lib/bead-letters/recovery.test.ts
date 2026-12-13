@@ -110,6 +110,7 @@ function harness(raw?: string, locale: SiteLocale = 'ja') {
     const jsx = (type: unknown, props: Record<string, unknown>) => ({ type, props });
     const modules: Record<string, unknown> = {
         '@/lib/analytics': analytics,
+        '@/lib/tool-analytics': analytics,
         react: hooks, 'react/jsx-runtime': { jsx, jsxs: jsx },
         '@/lib/bead-letters/copy': { beadLetterCopy },
         '@/lib/bead-letters/core': core,

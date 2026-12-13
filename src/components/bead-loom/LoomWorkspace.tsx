@@ -9,7 +9,7 @@ import { LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from '@/lib/i18n
 import { LOOM_LOCALE_STORAGE_KEY, consumeLoomLocaleSnapshot, consumeLargeLoomLocaleSnapshot, hasLargeLoomLocaleSnapshot, isLoomLocaleNavigation, saveLoomLocaleSnapshot, saveLargeLoomLocaleSnapshot, type LoomLocaleSnapshot, type LoomZoom } from '@/lib/bead-loom/locale-navigation';
 import { loomSymbolInk } from '@/lib/bead-loom/contrast';
 import { getLoomPattern, getLoomPatternChart } from '@/lib/bead-loom/patterns';
-import { trackBeadLoomExport } from '@/lib/analytics';
+import { trackBeadLoomExport } from '@/lib/tool-analytics';
 import { LOOM_WORKSPACE_FORMAT, MAX_LOOM_WORKSPACE_BYTES, LoomWorkspaceError, parseLoomWorkspaceProject, serializeLoomWorkspaceProject } from '@/lib/bead-loom/workspace-project';
 import { getLoomWorkspaceCopy } from '@/lib/bead-loom/workspace-copy';
 import styles from './LoomWorkspace.module.css';

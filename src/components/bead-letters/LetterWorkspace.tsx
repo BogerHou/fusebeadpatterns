@@ -8,7 +8,7 @@ import { buildLetterProject, defaultLetterState, parseLetterProject, serializeLe
 import { acknowledgeLetterLocaleSnapshot, discardLetterLocaleSnapshot, isLetterLocaleNavigation, readLetterLocaleSnapshot, saveLetterLocaleSnapshot } from '@/lib/bead-letters/locale-navigation';
 import type { LetterColor, LetterPalette, LetterState } from '@/lib/bead-letters/types';
 import { downloadBlob } from '@/lib/core/printer/download';
-import { createToolGenerationTracker, trackToolEvent } from '@/lib/analytics';
+import { createToolGenerationTracker, trackToolEvent } from '@/lib/tool-analytics';
 import { LOCALE_NAVIGATION_EVENT, localeRoutes, type LocaleNavigationDetail } from '@/lib/i18n/routes';
 import type { SiteLocale } from '@/lib/i18n/locales';
 import styles from './LetterWorkspace.module.css';

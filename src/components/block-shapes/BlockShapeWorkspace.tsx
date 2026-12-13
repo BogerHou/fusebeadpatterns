@@ -9,7 +9,7 @@ import { BLOCK_SHAPE_PROJECT_MAX_BYTES, defaultShapeState, draftMatchesSpec, par
 import { acknowledgeShapeLocaleSnapshot, discardShapeLocaleSnapshot, isShapeLocaleNavigation, readShapeLocaleSnapshot, saveShapeLocaleSnapshot } from '@/lib/block-shapes/locale-navigation';
 import type { ShapeExportKind } from '@/lib/block-shapes/export';
 import { planShapePdf } from '@/lib/block-shapes/pdf-plan';
-import { createToolGenerationTracker, trackToolEvent } from '@/lib/analytics';
+import { createToolGenerationTracker, trackToolEvent } from '@/lib/tool-analytics';
 import styles from './BlockShapeWorkspace.module.css';
 
 const format = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));

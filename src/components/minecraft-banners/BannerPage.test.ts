@@ -78,6 +78,7 @@ function harness(mode: routes.BannerMode = 'designer', locale: SiteLocale = 'en'
     const vmModule = { exports: {} as Record<string, unknown> };
     const imports: Record<string, unknown> = {
         '../../lib/analytics': analytics,
+        '../../lib/tool-analytics': analytics,
         react: hooks, '../../lib/i18n/routes': siteRoutes, '../../lib/minecraft-banners/core': core, '../../lib/minecraft-banners/data': data,
         '../../lib/minecraft-banners/geometry': geometry, '../../lib/minecraft-banners/letters': letters, '../../lib/minecraft-banners/project': project,
         '../../lib/minecraft-banners/locale': navigation, '../../lib/minecraft-banners/routes': routes, '../../lib/minecraft-banners/copy': { bannerCopy },

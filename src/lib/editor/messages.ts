@@ -1,5 +1,19 @@
 import type { SiteLocale } from '@/lib/i18n/locales';
-import { getProjectOpenCopy } from './project-open-copy';
+import {
+    createEditorTranslator,
+    formatEditorErrorMessage,
+    formatEditorNumber,
+    type EditorMessagesDict,
+    type EditorTranslator,
+} from './translator';
+
+export {
+    createEditorTranslator,
+    formatEditorErrorMessage,
+    formatEditorNumber,
+    type EditorMessagesDict,
+    type EditorTranslator,
+};
 
 // English keys also preserve the original interface wording. Product, palette,
 // algorithm and official color names intentionally remain unchanged.
@@ -217,38 +231,31 @@ export const EDITOR_MESSAGE_ROWS: readonly (readonly [string, string, string, st
     ['Could not preserve your pattern for the language change. Save a project file, then try again.', 'Die Vorlage konnte für den Sprachwechsel nicht gesichert werden. Speichere eine Projektdatei und versuche es erneut.', 'Impossible de conserver le modèle pour changer de langue. Enregistrez un fichier projet, puis réessayez.', '言語切り替え用に図案を保存できませんでした。プロジェクトを保存してから、もう一度お試しください。'],
 ];
 
-const localeIndex: Record<SiteLocale, number> = { en: 0, de: 1, fr: 2, ja: 3 };
-const rows = new Map(EDITOR_MESSAGE_ROWS.map((row) => [row[0], row]));
-export type EditorTranslator = (message: string, values?: Record<string, string | number>) => string;
-const translators = Object.fromEntries(Object.entries(localeIndex).map(([locale, index]) => [
-    locale,
-    (message: string, values: Record<string, string | number> = {}) => {
-        const translated = rows.get(message)?.[index] ?? message;
-        return translated.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
-    },
-])) as Record<SiteLocale, EditorTranslator>;
+const buildLocaleDict = (index: 1 | 2 | 3): EditorMessagesDict =>
+    Object.fromEntries(EDITOR_MESSAGE_ROWS.map((row) => [row[0], row[index]]));
+
+const localeDictionaries: Readonly<Record<Exclude<SiteLocale, 'en'>, EditorMessagesDict>> = {
+    de: buildLocaleDict(1),
+    fr: buildLocaleDict(2),
+    ja: buildLocaleDict(3),
+};
+
+const translators: Record<SiteLocale, EditorTranslator> = {
+    en: createEditorTranslator(undefined),
+    de: createEditorTranslator(localeDictionaries.de),
+    fr: createEditorTranslator(localeDictionaries.fr),
+    ja: createEditorTranslator(localeDictionaries.ja),
+};
+
+/** Returns a single-locale message dictionary for non-English routes (undefined for English). */
+export function getEditorMessagesDict(locale: SiteLocale): EditorMessagesDict | undefined {
+    return locale === 'en' ? undefined : localeDictionaries[locale];
+}
 
 export function getEditorTranslator(locale: SiteLocale): EditorTranslator {
     return translators[locale];
 }
 
-export function formatEditorNumber(value: number, locale: SiteLocale): string {
-    return new Intl.NumberFormat({ en: 'en-US', de: 'de-DE', fr: 'fr-FR', ja: 'ja-JP' }[locale]).format(value);
-}
-
 export function getEditorErrorMessage(message: string, locale: SiteLocale): string {
-    if (locale === 'en') return message;
-    const projectOpen = getProjectOpenCopy(locale);
-    if (message === projectOpen.busy || message === projectOpen.invalid || message === projectOpen.readError) return message;
-    const t = getEditorTranslator(locale);
-    const advice = ' Try a smaller board count, choose another export format, or disable symbols for printable exports.';
-    if (message.endsWith(advice)) {
-        return getEditorErrorMessage(message.slice(0, -advice.length), locale) + t(advice);
-    }
-    if (rows.has(message)) return t(message);
-    if (message.startsWith('Unknown palette preset:') || message.startsWith('Failed to load palette file:')) {
-        return t('Unexpected palette loading error.');
-    }
-    // Browser/library exception text is not a translated product interface.
-    return t('Unexpected editor error.');
+    return formatEditorErrorMessage(message, locale, getEditorMessagesDict(locale));
 }

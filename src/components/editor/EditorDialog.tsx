@@ -1,7 +1,6 @@
 import React from 'react';
 import { useDialogFocus } from './useDialogFocus';
 import type { SiteLocale } from '@/lib/i18n/locales';
-import { getEditorTranslator } from '@/lib/editor/messages';
 
 type EditorDialogProps = {
     locale?: SiteLocale;
@@ -12,6 +11,13 @@ type EditorDialogProps = {
     children: React.ReactNode;
 };
 
+const closeLabels: Record<SiteLocale, string> = {
+    en: 'Close {title}',
+    de: '{title} schließen',
+    fr: 'Fermer : {title}',
+    ja: '{title}を閉じる',
+};
+
 export function EditorDialog({
     locale = 'en',
     title,
@@ -20,7 +26,7 @@ export function EditorDialog({
     restoreFocusFallback,
     children,
 }: EditorDialogProps) {
-    const t = getEditorTranslator(locale);
+    const closeLabel = closeLabels[locale].replace('{title}', title);
     const dialogRef = useDialogFocus(true, onClose, restoreFocusFallback);
 
     return (
@@ -46,7 +52,7 @@ export function EditorDialog({
                         type="button"
                         onClick={onClose}
                         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#d9ded5] bg-white text-2xl leading-none transition-colors hover:bg-brand-cyan sm:h-9 sm:w-9"
-                        aria-label={t('Close {title}', { title })}
+                        aria-label={closeLabel}
                     >
                         &times;
                     </button>

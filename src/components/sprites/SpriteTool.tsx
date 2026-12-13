@@ -1,6 +1,6 @@
 'use client';
 
-import { createToolGenerationTracker, trackToolEvent } from '../../lib/analytics';
+import { createToolGenerationTracker, trackToolEvent } from '../../lib/tool-analytics';
 
 import { useCallback, useEffect, useId, useRef, useState, type ChangeEvent, type KeyboardEvent, type PointerEvent } from 'react';
 import { addFrame, animationsEqual, cloneAnimation, createAnimation, moveFrame, parseAnimation, removeFrame, replaceFrame, resizeAnimation, serializeAnimation, setActiveFrame, setAnimationFps, SpriteHistory, type SpriteAnimation } from '../../lib/sprites/core';

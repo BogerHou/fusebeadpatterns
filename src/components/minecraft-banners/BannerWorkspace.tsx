@@ -13,7 +13,7 @@ import { acknowledgeBannerTransfer, discardBannerTransfer, isBannerNavigation, r
 import type { BannerCopy } from '../../lib/minecraft-banners/copy';
 import { bannerLabels, bannerPaths, type BannerMode } from '../../lib/minecraft-banners/routes';
 import { downloadBlob } from '../../lib/core/printer/download';
-import { createToolGenerationTracker, trackToolEvent } from '../../lib/analytics';
+import { createToolGenerationTracker, trackToolEvent } from '../../lib/tool-analytics';
 import styles from './BannerWorkspace.module.css';
 
 const format = (value: string, values: Record<string, string | number>) => value.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));

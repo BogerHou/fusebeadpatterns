@@ -28,6 +28,7 @@ const require = createRequire(import.meta.url);
 // workspace stand-ins below inspect their props; they do not exercise browser UI.
 const modules: Record<string, unknown> = {
     '@/lib/analytics': analytics,
+    '@/lib/tool-analytics': analytics,
     '@/lib/bead-letters/copy': copyModule,
     '@/lib/bead-letters/data': dataModule,
     '@/lib/bead-letters/routes': letterRoutes,

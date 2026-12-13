@@ -65,7 +65,7 @@ import LanguageSwitcher from '@/components/layout/LanguageSwitcher';
 import PrivacyPreferencesButton from '@/components/analytics/PrivacyPreferencesButton';
 import type { SiteLocale } from '@/lib/i18n/locales';
 import { localeRoutes, LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from '@/lib/i18n/routes';
-import { formatEditorNumber, getEditorErrorMessage, getEditorTranslator } from '@/lib/editor/messages';
+import { createEditorTranslator, formatEditorErrorMessage, formatEditorNumber, type EditorMessagesDict } from '@/lib/editor/translator';
 import { consumeEditorLocaleDraft, consumeLargeEditorLocaleDraft, hasLargeEditorLocaleDraft, EDITOR_LOCALE_RESTORE_KEY, getEditorLocaleRestoreHref, saveEditorLocaleDraft, saveLargeEditorLocaleDraft, type EditorLocaleRecovery } from '@/lib/editor/locale-navigation';
 import { isEditorLanguageArrival, parseEditorLocaleContext, type EditorLocaleContext } from '@/lib/editor/locale-context';
 import { getInitialPdfScaleMode, isMidiActualSizeSupported, resolvePdfScaleMode, type PdfScaleMode } from '@/lib/editor/pdf-scale';
@@ -276,6 +276,7 @@ type EditorProps = {
     locale?: SiteLocale;
     initialPaletteId?: string;
     homeHost?: EditorHomeHost;
+    messages?: EditorMessagesDict;
 };
 
 const EDITOR_TOOLS: {
@@ -397,12 +398,31 @@ function formatBeadCount(beadCount: number, locale: SiteLocale): string {
     return formatEditorNumber(beadCount, locale);
 }
 
+const largePatternTemplates: Record<SiteLocale, { warning: string; confirm: string }> = {
+    en: {
+        warning: '{count} bead positions. Large patterns can process slowly; reduce boards or turn off dithering if it feels stuck.',
+        confirm: 'This setup creates {count} bead positions and may make the browser slow or temporarily unresponsive.\n\nContinue? For faster results, reduce boards or turn off dithering.',
+    },
+    de: {
+        warning: '{count} Perlenpositionen. Große Vorlagen können langsam verarbeitet werden. Reduziere die Plattenzahl oder deaktiviere Dithering.',
+        confirm: 'Diese Einstellung erzeugt {count} Perlenpositionen. Der Browser kann dadurch langsam werden oder vorübergehend nicht reagieren.\n\nFortfahren? Weniger Platten oder kein Dithering beschleunigen die Verarbeitung.',
+    },
+    fr: {
+        warning: '{count} emplacements de perles. Les grands modèles peuvent être lents à traiter ; réduisez les plaques ou désactivez le tramage si nécessaire.',
+        confirm: 'Ce réglage crée {count} emplacements de perles et peut ralentir ou bloquer temporairement le navigateur.\n\nContinuer ? Pour accélérer le traitement, réduisez les plaques ou désactivez le tramage.',
+    },
+    ja: {
+        warning: '{count} 個分の図案です。処理が遅い場合はプレートを減らすかディザリングをオフにしてください。',
+        confirm: '{count} 個分の図案を作成します。ブラウザが遅くなったり、一時的に応答しなくなったりする場合があります。\n\n続行しますか？プレートを減らすかディザリングをオフにすると速くなります。',
+    },
+};
+
 function getLargePatternWarning(beadCount: number, locale: SiteLocale): string | null {
     if (beadCount < LARGE_PATTERN_WARNING_BEAD_COUNT) {
         return null;
     }
 
-    return getEditorTranslator(locale)('{count} bead positions. Large patterns can process slowly; reduce boards or turn off dithering if it feels stuck.', { count: formatBeadCount(beadCount, locale) });
+    return largePatternTemplates[locale].warning.replace('{count}', formatBeadCount(beadCount, locale));
 }
 
 function confirmLargePatternAction(beadCount: number, locale: SiteLocale): boolean {
@@ -411,7 +431,7 @@ function confirmLargePatternAction(beadCount: number, locale: SiteLocale): boole
     }
 
     return window.confirm(
-        getEditorTranslator(locale)('This setup creates {count} bead positions and may make the browser slow or temporarily unresponsive.\n\nContinue? For faster results, reduce boards or turn off dithering.', { count: formatBeadCount(beadCount, locale) })
+        largePatternTemplates[locale].confirm.replace('{count}', formatBeadCount(beadCount, locale))
     );
 }
 
@@ -466,9 +486,9 @@ function ExtensionPatternRequest(props: ComponentProps<typeof ExtensionPatternEn
     return query === null ? null : <ExtensionPatternEntry {...props} />;
 }
 
-export default function Editor({ mode = 'home', locale = 'en', initialPaletteId, homeHost }: EditorProps) {
+export default function Editor({ mode = 'home', locale = 'en', initialPaletteId, homeHost, messages }: EditorProps) {
     const hasHomeHost = Boolean(homeHost);
-    const t = getEditorTranslator(locale);
+    const t = useMemo(() => createEditorTranslator(messages), [messages]);
     const localHome = localeRoutes[locale].home;
     const localEditor = localeRoutes[locale].editor;
     const number = (value: number) => formatEditorNumber(value, locale);
@@ -4021,13 +4041,13 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
 
             {errorMessage && (
                 <div className="rounded-lg border border-[#d9ded5] bg-brand-magenta px-3 py-2 text-sm font-semibold text-white shadow-sm sm:border sm:px-4 sm:py-3 sm:text-base sm:shadow-brutal">
-                    {getEditorErrorMessage(errorMessage, locale)}
+                    {formatEditorErrorMessage(errorMessage, locale, messages)}
                 </div>
             )}
 
             {draftWarning && (
                 <div role="status" className="rounded-lg border border-[#d9ded5] bg-brand-yellow px-3 py-2 text-sm font-semibold text-brutal-black">
-                    {getEditorErrorMessage(draftWarning, locale)}
+                    {formatEditorErrorMessage(draftWarning, locale, messages)}
                 </div>
             )}
 
@@ -5962,7 +5982,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
                                     <div className="space-y-3">
                                         {errorMessage && (
                                             <p role="alert" className="rounded-lg border border-[#d9ded5] bg-brand-magenta p-3 text-sm font-semibold text-white">
-                                                {getEditorErrorMessage(errorMessage, locale)}
+                                                {formatEditorErrorMessage(errorMessage, locale, messages)}
                                             </p>
                                         )}
                                         <label className="block">
@@ -6007,8 +6027,8 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
                                                 )}
                                             </select>
                                         </label>
-                                        <PdfPaperField locale={locale} id="home-pdf-paper" value={pdfPaperSize} onChange={setPdfPaperSize} />
-                                        <PdfScaleField locale={locale} id="home-pdf-scale" value={pdfScaleMode} supportsActualSize={supportsMidiActualSize} onChange={setPdfScaleMode} />
+                                        <PdfPaperField locale={locale} id="home-pdf-paper" value={pdfPaperSize} onChange={setPdfPaperSize} t={t} />
+                                        <PdfScaleField locale={locale} id="home-pdf-scale" value={pdfScaleMode} supportsActualSize={supportsMidiActualSize} onChange={setPdfScaleMode} t={t} />
                                         {hasEditablePattern && <BoardMaterialsPanel
                                             locale={locale} id="home-materials-board" selection={validMaterialsBoard} onSelect={setMaterialsBoard}
                                             readSnapshot={readBoardMaterials} revision={beadsUsage} ready={!processing && !isLibraryPatternLoading}
@@ -7113,7 +7133,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
                         <div className="min-h-0 flex-1 space-y-3 overflow-auto p-3 sm:p-4">
                             {errorMessage && (
                                 <p role="alert" className="rounded-lg border border-[#d9ded5] bg-brand-magenta p-3 text-sm font-semibold text-white">
-                                    {getEditorErrorMessage(errorMessage, locale)}
+                                    {formatEditorErrorMessage(errorMessage, locale, messages)}
                                 </p>
                             )}
                             <div>
@@ -7162,8 +7182,8 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
                                 </select>
                             </div>
 
-                            <PdfPaperField locale={locale} id="export-pdf-paper" value={pdfPaperSize} onChange={setPdfPaperSize} />
-                            <PdfScaleField locale={locale} id="export-pdf-scale" value={pdfScaleMode} supportsActualSize={supportsMidiActualSize} onChange={setPdfScaleMode} />
+                            <PdfPaperField locale={locale} id="export-pdf-paper" value={pdfPaperSize} onChange={setPdfPaperSize} t={t} />
+                            <PdfScaleField locale={locale} id="export-pdf-scale" value={pdfScaleMode} supportsActualSize={supportsMidiActualSize} onChange={setPdfScaleMode} t={t} />
                             {hasEditablePattern && <BoardMaterialsPanel
                                 locale={locale} id="export-materials-board" selection={validMaterialsBoard} onSelect={setMaterialsBoard}
                                 readSnapshot={readBoardMaterials} revision={beadsUsage} ready={!processing && !isLibraryPatternLoading}

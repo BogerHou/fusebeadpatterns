@@ -114,6 +114,8 @@ function harness(raw?: string, locale: SiteLocale = 'ja') {
     const modules: Record<string, unknown> = {
         '@/lib/analytics': { ...analytics, trackToolEvent: measurements.exported,
             createToolGenerationTracker: (tool: analytics.MeasuredTool) => { const tracker = analytics.createToolGenerationTracker(tool), record = tracker.record; tracker.record = () => { measurements.generated++; return record(); }; return tracker; } },
+        '@/lib/tool-analytics': { ...analytics, trackToolEvent: measurements.exported,
+            createToolGenerationTracker: (tool: analytics.MeasuredTool) => { const tracker = analytics.createToolGenerationTracker(tool), record = tracker.record; tracker.record = () => { measurements.generated++; return record(); }; return tracker; } },
         react: hooks, 'react/jsx-runtime': { jsx, jsxs: jsx },
         '@/lib/qr-beads/copy': { qrBeadCopy },
         '@/lib/qr-beads/core': core,

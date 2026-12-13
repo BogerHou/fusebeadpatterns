@@ -173,6 +173,7 @@ function workspace(overrides: Record<string, unknown> = {}, globals: Record<stri
     const require = createRequire(import.meta.url);
     new Script(compiled).runInNewContext({ ...globals, exports, require: (id: string) => {
         if (Object.hasOwn(overrides, id)) return overrides[id];
+        if (id === '@/lib/tool-analytics' && Object.hasOwn(overrides, '@/lib/analytics')) return overrides['@/lib/analytics'];
         if (id === '@/lib/pixel-grid/core') return core;
         if (id === '@/lib/pixel-grid/errors') return { PixelGridError };
         if (id === '@/lib/pixel-grid/workspace-project') return {
@@ -201,7 +202,7 @@ function workspace(overrides: Record<string, unknown> = {}, globals: Record<stri
         // the workspace-owned boundary callbacks, not its modal rendering.
         if (id === 'next/dynamic') return { __esModule: true, default: (loader: () => unknown) => loader.toString().includes('PixelSourceCropDialog') ? 'pixel-crop-dialog' : 'pixel-bead-dialog' };
         if (id === '@/lib/i18n/routes') return localeRoutes;
-        if (id === '@/lib/analytics') return { trackPixelGridExport: () => false };
+        if (id === '@/lib/analytics' || id === '@/lib/tool-analytics') return { trackPixelGridExport: () => false };
         if (id.endsWith('.module.css')) return { __esModule: true, default: new Proxy({}, { get: (_target, name) => String(name) }) };
         return require(id);
     } });

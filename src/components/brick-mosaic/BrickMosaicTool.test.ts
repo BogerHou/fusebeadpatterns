@@ -102,6 +102,8 @@ function harness(faults = { access: false, read: false, remove: false }) {
     const modules: Record<string, unknown> = {
         '../../lib/analytics': { ...analytics, trackToolEvent: measured.exported,
             createToolGenerationTracker: (tool: analytics.MeasuredTool) => { const tracker = analytics.createToolGenerationTracker(tool), record = tracker.record; tracker.record = () => { measured.generated++; return record(); }; return tracker; } },
+        '../../lib/tool-analytics': { ...analytics, trackToolEvent: measured.exported,
+            createToolGenerationTracker: (tool: analytics.MeasuredTool) => { const tracker = analytics.createToolGenerationTracker(tool), record = tracker.record; tracker.record = () => { measured.generated++; return record(); }; return tracker; } },
         react: hooks, 'react/jsx-runtime': { jsx, jsxs: jsx },
         '../../lib/i18n/routes': localeRoutes,
         '../../lib/brick-mosaic/catalog': catalog, '../../lib/brick-mosaic/copy': copy,

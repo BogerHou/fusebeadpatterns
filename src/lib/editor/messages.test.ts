@@ -3,7 +3,15 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { SITE_LOCALES } from '../i18n/locales';
 import { BOARD_OPTIONS, DITHERING_OPTIONS, EXPORT_OPTIONS, MATCHING_OPTIONS, PALETTE_OPTIONS } from './config';
-import { EDITOR_MESSAGE_ROWS, formatEditorNumber, getEditorErrorMessage, getEditorTranslator } from './messages';
+import {
+    EDITOR_MESSAGE_ROWS,
+    createEditorTranslator,
+    formatEditorErrorMessage,
+    formatEditorNumber,
+    getEditorErrorMessage,
+    getEditorMessagesDict,
+    getEditorTranslator,
+} from './messages';
 import { getProjectOpenCopy } from './project-open-copy';
 
 const messages = new Map(EDITOR_MESSAGE_ROWS.map(row => [row[0], row]));
@@ -81,6 +89,28 @@ describe('full editor translations', () => {
         expect(getEditorErrorMessage(getProjectOpenCopy('en').invalid, 'en')).toBe('Could not open project file. Choose a bead-pattern project JSON file.');
         expect(getEditorErrorMessage(getProjectOpenCopy('en').readError, 'en')).toBe('Could not read project file.');
         expect(getEditorErrorMessage('SecurityError: DOM Exception', 'en')).toBe('SecurityError: DOM Exception');
+    });
+
+    it('provides complete single-locale dictionaries matching full translator and error formatting', () => {
+        expect(getEditorMessagesDict('en')).toBeUndefined();
+        for (const locale of ['de', 'fr', 'ja'] as const) {
+            const dict = getEditorMessagesDict(locale);
+            expect(dict).toBeDefined();
+            expect(Object.keys(dict!).length).toBe(EDITOR_MESSAGE_ROWS.length);
+            const tDirect = getEditorTranslator(locale);
+            const tDict = createEditorTranslator(dict);
+            for (const [key] of EDITOR_MESSAGE_ROWS) {
+                expect(tDict(key)).toBe(tDirect(key));
+            }
+            for (const sample of [
+                'Pattern changed while colors were being converted. Try selecting the palette again.',
+                'Failed to load palette file: hama.csv',
+                'SecurityError: DOM Exception',
+                'The PDF could not be generated. Try a smaller board count, choose another export format, or disable symbols for printable exports.',
+            ]) {
+                expect(formatEditorErrorMessage(sample, locale, dict)).toBe(getEditorErrorMessage(sample, locale));
+            }
+        }
     });
 
     it('has no untranslated JSX interface text and resolves every static message key', () => {

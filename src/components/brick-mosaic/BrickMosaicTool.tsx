@@ -11,7 +11,7 @@ import { MOSAIC_PROJECT_MAX_BYTES, parseMosaicProject, serializeMosaicProject } 
 import { BRICK_LOCALE_KEY, discardBrickTransfer, isBrickLocaleNavigation, readBrickTransfer, saveBrickTransfer } from '../../lib/brick-mosaic/transfer';
 import { inspectImage, LIMITS, type ResizeMode, type RgbaSource } from '../../lib/pixel-grid/core';
 import { downloadBlob } from '../../lib/core/printer/download';
-import { createToolGenerationTracker, trackToolEvent } from '../../lib/analytics';
+import { createToolGenerationTracker, trackToolEvent } from '../../lib/tool-analytics';
 import type { BrickPaper } from '../../lib/brick-mosaic/pdf-layout';
 import styles from './BrickMosaicTool.module.css';
 

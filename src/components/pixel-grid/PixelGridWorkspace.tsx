@@ -10,7 +10,7 @@ import { PIXEL_PRACTICE_COPY } from '@/lib/pixel-grid/practice-copy';
 import { usePixelPracticeRegistration } from './PixelPracticeProvider';
 import { cropPixelSource, validatePixelSourceCrop, type PixelSourceCrop } from '@/lib/pixel-grid/source-crop';
 import { savePixelBeadTransfer, readPixelBeadReturn, finishPixelBeadReturn, isPixelBeadReturn, clearPixelBeadReturnQuery } from '@/lib/pixel-grid/bead-transfer';
-import { trackPixelGridExport } from '@/lib/analytics';
+import { trackPixelGridExport } from '@/lib/tool-analytics';
 import {
     LIMITS, createGrid, dimensions, paintLine, floodFill, readPixel, resizeImage, GridHistory, gridsEqual,
     serializeProject, parseProject, inspectImage, encodePng,
