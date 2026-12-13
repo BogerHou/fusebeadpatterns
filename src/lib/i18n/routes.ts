@@ -11,7 +11,7 @@ import { guideRouteGroups, guideIndexHref } from '../guides/routes';
 import { patternSectionRouteGroups } from '../patterns/section-routes';
 import { sitePageHref, sitePageRouteGroups } from '../site-pages/routes';
 import patternSlugs from '../patterns/route-slugs.json';
-import { loomPatternLibraryPaths } from '../bead-loom/patterns';
+import { loomPatternLibraryPaths } from '../bead-loom/routes';
 import { isSiteLocale, type SiteLocale } from './locales';
 
 const siteInfoRoutes = (locale: SiteLocale) => ({

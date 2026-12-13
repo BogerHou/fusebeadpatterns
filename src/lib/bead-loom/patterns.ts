@@ -1,11 +1,15 @@
 import library from './patterns.json';
 import { validateChart, type LoomChart } from './core';
+import {
+    loomPatternLibraryPaths,
+    loomPatternMakerPaths,
+    type LoomPatternLocale,
+} from './routes';
 
-export type LoomPatternLocale = 'en' | 'de' | 'fr' | 'ja';
+export type { LoomPatternLocale };
+export { loomPatternLibraryPaths, loomPatternMakerPaths };
 export type LoomPatternAssetKind = 'preview' | 'png' | 'project' | 'pdf';
 export type LoomPatternPaper = 'a4' | 'letter';
-export const loomPatternLibraryPaths: Record<LoomPatternLocale, string> = library.libraryPaths;
-export const loomPatternMakerPaths: Record<LoomPatternLocale, string> = library.makerPaths;
 
 interface PatternSource {
     id: string;

@@ -7,8 +7,8 @@ import { getEditorTranslator, getEditorErrorMessage } from '../../lib/editor/mes
 import { getLibraryProject } from '../../lib/patterns/project-links';
 import { PatternHistory, PatternStroke } from '../../lib/editor/pattern-history';
 
-const editorSource = readFileSync(new URL('./Editor.tsx', import.meta.url), 'utf8');
-const ast = ts.createSourceFile('Editor.tsx', editorSource, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+const editorSource = readFileSync(new URL('./LibraryPatternEntry.tsx', import.meta.url), 'utf8');
+const ast = ts.createSourceFile('LibraryPatternEntry.tsx', editorSource, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 
 let libraryEntryFn: ts.FunctionDeclaration | undefined;
 function visit(node: ts.Node) {

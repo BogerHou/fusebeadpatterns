@@ -3,6 +3,8 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { localeRoutes } from '../i18n/routes';
 import { chartsEqual, getCounts, getRowInstructions, parseProject, serializeProject } from './core';
+import library from './patterns.json';
+import { loomPatternLibraryPaths as routeLibraryPaths, loomPatternMakerPaths as routeMakerPaths } from './routes';
 import { getLoomPattern, getLoomPatternChart, loomPatternAssetPath, loomPatternLibraryPaths, loomPatternMakerPaths, loomPatterns, type LoomPatternLocale } from './patterns';
 
 const locales: LoomPatternLocale[] = ['en', 'de', 'fr', 'ja'];
@@ -28,6 +30,10 @@ describe('downloadable original bead loom patterns', () => {
     it('keeps three distinct complete designs with usable generic colors', () => {
         expect(loomPatterns.map(pattern => pattern.id)).toEqual(['heart-band', 'chevron-band', 'diamond-band']);
         expect(new Set(loomPatterns.map(pattern => pattern.symbolRows.join(''))).size).toBe(3);
+        expect(loomPatternLibraryPaths).toEqual(library.libraryPaths);
+        expect(loomPatternMakerPaths).toEqual(library.makerPaths);
+        expect(routeLibraryPaths).toEqual(library.libraryPaths);
+        expect(routeMakerPaths).toEqual(library.makerPaths);
         for (const locale of locales) {
             expect(loomPatternLibraryPaths[locale]).toBe(localeRoutes[locale].beadLoomPatterns);
             expect(loomPatternMakerPaths[locale]).toBe(localeRoutes[locale].beadLoom);

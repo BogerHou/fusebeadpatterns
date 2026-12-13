@@ -3,7 +3,7 @@
 import NextImage from 'next/image';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
     ChevronDown,
@@ -29,8 +29,18 @@ import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { EditorDialog } from './EditorDialog';
 import { PixelBeadEntry } from './PixelBeadEntry';
-import { ExtensionPatternEntry } from './ExtensionPatternEntry';
+import type { LibraryPatternEntryProps } from './LibraryPatternEntry';
 import EditorLoadingFrame, { EditorLoadingStatus } from './EditorLoadingFrame';
+
+const LibraryPatternEntry = dynamic(
+    () => import('./LibraryPatternEntry').then((mod) => mod.LibraryPatternEntry),
+    { ssr: false }
+);
+const ExtensionPatternEntry = dynamic(
+    () => import('./ExtensionPatternEntry').then((mod) => mod.ExtensionPatternEntry),
+    { ssr: false }
+);
+const EXTENSION_PROJECT_QUERY = 'extension-project';
 
 const SourceCropDialog = dynamic(
     () => import('./SourceCropDialog').then((mod) => mod.SourceCropDialog),
@@ -56,15 +66,15 @@ import PrivacyPreferencesButton from '@/components/analytics/PrivacyPreferencesB
 import type { SiteLocale } from '@/lib/i18n/locales';
 import { localeRoutes, LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from '@/lib/i18n/routes';
 import { formatEditorNumber, getEditorErrorMessage, getEditorTranslator } from '@/lib/editor/messages';
-import { clearRestoredPatternQuery, consumeEditorLocaleDraft, consumeLargeEditorLocaleDraft, hasLargeEditorLocaleDraft, EDITOR_LOCALE_RESTORE_KEY, getEditorLocaleRestoreHref, saveEditorLocaleDraft, saveLargeEditorLocaleDraft, type EditorLocaleRecovery } from '@/lib/editor/locale-navigation';
+import { consumeEditorLocaleDraft, consumeLargeEditorLocaleDraft, hasLargeEditorLocaleDraft, EDITOR_LOCALE_RESTORE_KEY, getEditorLocaleRestoreHref, saveEditorLocaleDraft, saveLargeEditorLocaleDraft, type EditorLocaleRecovery } from '@/lib/editor/locale-navigation';
 import { isEditorLanguageArrival, parseEditorLocaleContext, type EditorLocaleContext } from '@/lib/editor/locale-context';
 import { getInitialPdfScaleMode, isMidiActualSizeSupported, resolvePdfScaleMode, type PdfScaleMode } from '@/lib/editor/pdf-scale';
 import { resolvePdfPaperSize, type PdfPaperSize } from '@/lib/editor/pdf-paper';
 import { isEditorPatternSnapshotReady } from '@/lib/editor/draft-readiness';
 import { normalizeSourceCrop, type EditorSourceCrop } from '@/lib/core/utils/image-crop';
-import { getSourceCropCopy } from '@/lib/editor/source-crop-copy';
+import { getSourceCropEntryCopy } from '@/lib/editor/source-crop-entry-copy';
 import { normalizeSourceBackground, SourceBackgroundError, type SourceBackground } from '@/lib/editor/source-background';
-import { getSourceBackgroundCopy } from '@/lib/editor/source-background-copy';
+import { getSourceBackgroundEntryCopy } from '@/lib/editor/source-background-entry-copy';
 import { getBeadColorLimitCopy } from '@/lib/editor/bead-color-limit-copy';
 import type { CraftPattern } from '@/lib/editor/craft-progress';
 import { getCraftProgressEntryCopy } from '@/lib/editor/craft-progress-entry-copy';
@@ -146,8 +156,6 @@ import {
 } from '@/lib/editor/palette-state';
 import { buildEditorProject } from '@/lib/editor/project';
 import { getFirstImageFile } from '@/lib/editor/upload';
-import { loadLibraryEditorProject } from '@/lib/editor/library-project';
-import { getLibraryProject } from '@/lib/patterns/project-links';
 import { trackPatternEvent } from '@/lib/analytics';
 import type { Project } from '@/lib/core/model/project/project.model';
 import {
@@ -448,148 +456,14 @@ function getProjectDownloadFileName(fileName: string): string {
     return `${safeBaseName}${EDITOR_PROJECT_FILE_EXTENSION}`;
 }
 
-type LibraryPatternEntryProps = {
-    locale: SiteLocale;
-    hasCurrentPattern: boolean;
-    canSaveCurrentPattern: boolean;
-    busy: boolean;
-    onOpen: (draft: EditorDraft, patternId: string) => void;
-    onSave: () => void;
-    onLoadingChange: (loading: boolean) => void;
-};
-
-function LibraryPatternEntry({
-    patternId,
-    locale,
-    hasCurrentPattern,
-    canSaveCurrentPattern,
-    busy,
-    onOpen,
-    onSave,
-    onLoadingChange,
-}: LibraryPatternEntryProps & { patternId: string }) {
-    const t = getEditorTranslator(locale);
-    const project = getLibraryProject(patternId, locale);
-    const isTutorial = project?.kind === 'tutorial';
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
-    const requestRef = useRef<AbortController | null>(null);
-    const autoOpenedRef = useRef<string | null>(null);
-
-    useEffect(() => () => {
-        if (requestRef.current) {
-            requestRef.current.abort();
-            requestRef.current = null;
-            autoOpenedRef.current = null;
-        }
-        onLoadingChange(false);
-    }, [onLoadingChange]);
-
-    const clearLibraryRequest = () => {
-        // This is client-only state on the same static route. Next's native
-        // History integration updates useSearchParams without a cached route
-        // navigation restoring the old query string in production.
-        window.history.replaceState(null, '', clearRestoredPatternQuery(window.location.href));
-    };
-
-    const dismiss = () => {
-        requestRef.current?.abort();
-        requestRef.current = null;
-        onLoadingChange(false);
-        clearLibraryRequest();
-    };
-
-    const openPattern = useCallback(async () => {
-        if (!project || loading || busy || requestRef.current) return;
-        const controller = new AbortController();
-        requestRef.current = controller;
-        setLoading(true);
-        onLoadingChange(true);
-        setError(null);
-
-        try {
-            const draft = await loadLibraryEditorProject(project.id, controller.signal);
-            if (controller.signal.aborted) return;
-            onOpen(draft, project.id);
-            clearLibraryRequest();
-        } catch (error) {
-            if (!controller.signal.aborted) {
-                setError(error instanceof Error ? error.message : 'The pattern could not be loaded. Please try again.');
-            }
-        } finally {
-            if (requestRef.current === controller) {
-                requestRef.current = null;
-            }
-            if (!controller.signal.aborted) {
-                setLoading(false);
-                onLoadingChange(false);
-            }
-        }
-    }, [busy, loading, onLoadingChange, onOpen, project]);
-
-    useEffect(() => {
-        if (project && !hasCurrentPattern && !busy && !loading && !error && autoOpenedRef.current !== patternId) {
-            autoOpenedRef.current = patternId;
-            void openPattern();
-        }
-    }, [busy, error, hasCurrentPattern, loading, openPattern, patternId, project]);
-
-    return (
-        <section
-            aria-label={t(isTutorial ? "Open tutorial example" : "Open library pattern")}
-            data-testid="library-pattern-entry"
-            className="shrink-0 rounded-lg border border-[#d9ded5] bg-brand-yellow px-3 py-3 text-sm text-brutal-black sm:px-4"
-        >
-            <p className="font-semibold">
-                {project ? t('Open {title}?', { title: project.title }) : t("This pattern is not in the library.")}
-            </p>
-            <p className="mt-1">
-                {project
-                    ? hasCurrentPattern
-                        ? t("Your current pattern is still open. Save a project copy before replacing it.")
-                        : t(isTutorial ? "Open this practice example to follow the tutorial. It is not a finished craft pattern." : "Open this ready-made pattern to edit its beads and colors.")
-                    : t("Your current project has not changed. You can continue editing or choose another pattern.")}
-            </p>
-            {error && <p role="alert" className="mt-2 font-semibold">{getEditorErrorMessage(error, locale)}</p>}
-            <div className="mt-2 flex flex-wrap gap-2">
-                {project && (
-                    <button
-                        type="button"
-                        data-testid="open-library-pattern"
-                        onClick={() => void openPattern()}
-                        disabled={loading || busy}
-                        className="rounded-lg border border-[#d9ded5] bg-brutal-black px-3 py-2 font-semibold text-white disabled:opacity-50"
-                    >
-                        {loading ? t("Opening pattern...") : hasCurrentPattern ? t("Replace current pattern") : t(isTutorial ? "Open example" : "Open pattern")}
-                    </button>
-                )}
-                {project && hasCurrentPattern && (
-                    <button
-                        type="button"
-                        onClick={onSave}
-                        disabled={!canSaveCurrentPattern || loading || busy}
-                        className="rounded-lg border border-[#d9ded5] bg-white px-3 py-2 font-semibold disabled:opacity-50"
-                    >
-                        {t("Save current project")}
-                    </button>
-                )}
-                <button
-                    type="button"
-                    data-testid="dismiss-library-pattern"
-                    onClick={dismiss}
-                    className="rounded-lg border border-[#d9ded5] bg-white px-3 py-2 font-semibold"
-                >
-                    {hasCurrentPattern ? t("Keep current pattern") : t("Continue without opening")}
-                </button>
-                {!project && <Link href={localeRoutes[locale].patterns} className="px-2 py-2 font-semibold underline">{t("Browse patterns")}</Link>}
-            </div>
-        </section>
-    );
-}
-
 function LibraryPatternRequest(props: LibraryPatternEntryProps) {
     const patternId = useSearchParams().get('pattern');
     return patternId === null ? null : <LibraryPatternEntry key={patternId} patternId={patternId} {...props} />;
+}
+
+function ExtensionPatternRequest(props: ComponentProps<typeof ExtensionPatternEntry>) {
+    const query = useSearchParams().get(EXTENSION_PROJECT_QUERY);
+    return query === null ? null : <ExtensionPatternEntry {...props} />;
 }
 
 export default function Editor({ mode = 'home', locale = 'en', initialPaletteId, homeHost }: EditorProps) {
@@ -2364,19 +2238,19 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
         // transaction could otherwise pair new IDs with old palette entries.
         if (!sourceCandidateControllerRef.current && (processing || imageGenerationRef.current || settingsUpdateRef.current ||
             JSON.stringify(resolvedPaletteIdsRef.current) !== JSON.stringify(selectedPaletteIds))) {
-            setErrorMessage(getSourceCropCopy(locale).wait);
+            setErrorMessage(getSourceCropEntryCopy(locale).wait);
             return false;
         }
         let normalized: EditorSourceCrop | null;
         try { normalized = normalizeSourceCrop(crop); }
-        catch { setSourceCropError(getSourceCropCopy(locale).invalid); return false; }
+        catch { setSourceCropError(getSourceCropEntryCopy(locale).invalid); return false; }
         if (kind === 'crop' && sourceMode === 'image' && imageSrc === input &&
             JSON.stringify(normalized) === JSON.stringify(sourceCrop)) {
             setIsSourceCropOpen(false);
             return true;
         }
         if (!confirmLargePatternAction(currentPatternBeadCount, locale)) {
-            setSourceCropError(getSourceCropCopy(locale).error);
+            setSourceCropError(getSourceCropEntryCopy(locale).error);
             return false;
         }
         finishActiveStroke();
@@ -2450,10 +2324,10 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
             });
         } catch {
             if (jobs.isCurrent(controller)) {
-                const message = getSourceCropCopy(locale).error;
+                const message = getSourceCropEntryCopy(locale).error;
                 if (kind === 'crop') setSourceCropError(message);
                 else if (kind === 'limit-source') setColorLimitError(getBeadColorLimitCopy(locale).error);
-                else setErrorMessage(getSourceCropCopy(locale).uploadError);
+                else setErrorMessage(getSourceCropEntryCopy(locale).uploadError);
             }
             return false;
         } finally {
@@ -2488,11 +2362,11 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
         homeHostSourceRef.current = controller;
         void running.then(accepted => {
             if (!projectFileMountedRef.current || !homeHostImagesRef.current.isCurrent(request)) return;
-            if (!accepted) callbacks.onImageError?.(incoming.id, new Error(getSourceCropCopy(locale).uploadError));
+            if (!accepted) callbacks.onImageError?.(incoming.id, new Error(getSourceCropEntryCopy(locale).uploadError));
             callbacks.onImageConsumed?.(incoming.id);
         }).catch(() => {
             if (!projectFileMountedRef.current || !homeHostImagesRef.current.isCurrent(request)) return;
-            callbacks.onImageError?.(incoming.id, new Error(getSourceCropCopy(locale).uploadError));
+            callbacks.onImageError?.(incoming.id, new Error(getSourceCropEntryCopy(locale).uploadError));
             callbacks.onImageConsumed?.(incoming.id);
         }).finally(() => {
             if (homeHostSourceRef.current === controller) homeHostSourceRef.current = null;
@@ -2567,7 +2441,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
             JSON.stringify(resolvedPaletteIdsRef.current) !== JSON.stringify(selectedPaletteIds)) return false;
         let background: SourceBackground | null;
         try { background = normalizeSourceBackground(candidate); }
-        catch { setSourceBackgroundError(getSourceBackgroundCopy(locale).invalid); return false; }
+        catch { setSourceBackgroundError(getSourceBackgroundEntryCopy(locale).invalid); return false; }
         finishActiveStroke();
         const project = currentProjectRef.current, pixels = reducedColorRef.current, canvas = canvasRef.current;
         if (!project || !pixels || !canvas || !isEditorPatternSnapshotReady(pixels, canvas, previewSize)) return false;
@@ -2617,7 +2491,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
             });
         } catch (error) {
             if (jobs.isCurrent(controller)) setSourceBackgroundError(error instanceof SourceBackgroundError && error.code === 'IMAGE_TOO_LARGE'
-                ? getSourceBackgroundCopy(locale).limitError : getSourceBackgroundCopy(locale).error);
+                ? getSourceBackgroundEntryCopy(locale).limitError : getSourceBackgroundEntryCopy(locale).error);
             return false;
         } finally {
             if (jobs.finish(controller)) {
@@ -2644,15 +2518,15 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
             <button type="button" onClick={openSourceCrop}
                 disabled={processing || exportingId !== null || isLibraryPatternLoading}
                 className="min-h-11 w-full rounded-lg border border-[#768b7c] bg-white px-3 py-2 text-xs font-semibold text-brutal-black hover:bg-brand-cyan disabled:opacity-50">
-                {getSourceCropCopy(locale).open}
+                {getSourceCropEntryCopy(locale).open}
             </button>
             <button type="button" onClick={openSourceBackground}
                 disabled={processing || exportingId !== null || isLibraryPatternLoading || !hasEditablePattern || (isEditorPage && hasPendingPatternSettings)}
                 className="min-h-11 w-full rounded-lg border border-[#768b7c] bg-white px-3 py-2 text-xs font-semibold text-brutal-black hover:bg-brand-cyan disabled:opacity-50">
-                {getSourceBackgroundCopy(locale).open}
+                {getSourceBackgroundEntryCopy(locale).open}
             </button>
-            {sourceBackground ? <p className="text-xs leading-5 text-muted">{getSourceBackgroundCopy(locale).applied}</p> : null}
-            {sourceCrop ? <p className="text-xs leading-5 text-muted">{getSourceCropCopy(locale).applied} · {sourceCrop.width} × {sourceCrop.height} {getSourceCropCopy(locale).pixelUnit}</p> : null}
+            {sourceBackground ? <p className="text-xs leading-5 text-muted">{getSourceBackgroundEntryCopy(locale).applied}</p> : null}
+            {sourceCrop ? <p className="text-xs leading-5 text-muted">{getSourceCropEntryCopy(locale).applied} · {sourceCrop.width} × {sourceCrop.height} {getSourceCropEntryCopy(locale).pixelUnit}</p> : null}
         </div>
     ) : null;
 
@@ -3590,7 +3464,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
 
     const handleOpenEditorPage = async () => {
         if (processing || imageGenerationRef.current || settingsUpdateRef.current) {
-            if (homeHost) setErrorMessage(getSourceCropCopy(locale).wait);
+            if (homeHost) setErrorMessage(getSourceCropEntryCopy(locale).wait);
             return;
         }
         if (homeHost) {
@@ -3601,7 +3475,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
                 JSON.stringify(resolvedPaletteIdsRef.current) !== JSON.stringify(selectedPaletteIds) ||
                 (sourceMode === 'image' && lastProcessedImageSettingsKeyRef.current !== sourceProcessingKey(sourceCrop)) ||
                 !isEditorPatternSnapshotReady(reducedColorRef.current, canvasRef.current, previewSize)) {
-                setErrorMessage(getSourceCropCopy(locale).wait);
+                setErrorMessage(getSourceCropEntryCopy(locale).wait);
                 return;
             }
             homeHostOpeningRef.current = true;
@@ -4177,7 +4051,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
 
             {!homeHost && isEditorPage && isEditorDraftReady && (
                 <Suspense fallback={null}>
-                    <ExtensionPatternEntry locale={locale}
+                    <ExtensionPatternRequest locale={locale}
                         hasCurrentPattern={sourceMode === 'blank' || Boolean(imageSrc) || hasEditablePattern}
                         canSaveCurrentPattern={canSaveProject}
                         busy={processing || exportingId !== null || craftEntryBusy || Boolean(craftPattern) || isSourceCropOpen || isColorLimitOpen || isSourceBackgroundOpen || isLibraryPatternLoading}
@@ -7406,7 +7280,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
             ) : null}
             {sourceTransactionKind === 'upload' ? (
                 <div role="status" className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg border border-line bg-white p-3 shadow-sm">
-                    <button type="button" className="min-h-11 px-4 text-sm font-semibold text-accent" onClick={() => { handleUserSourceChange(); cancelSourceOperation(); }}>{getSourceCropCopy(locale).cancel}</button>
+                    <button type="button" className="min-h-11 px-4 text-sm font-semibold text-accent" onClick={() => { handleUserSourceChange(); cancelSourceOperation(); }}>{getSourceCropEntryCopy(locale).cancel}</button>
                 </div>
             ) : null}
             {isSourceBackgroundOpen && imageSrc ? (

@@ -9,7 +9,7 @@ import { PatternHistory, PatternStroke, createPatternPatch } from '../../lib/edi
 import { SourceImageTransactions, commitSourceImageCanvas, type PreparedSourceImage } from '../../lib/editor/source-image-transaction';
 import { isEditorPatternSnapshotReady } from '../../lib/editor/draft-readiness';
 import { normalizeSourceBackground, SourceBackgroundError, type SourceBackground } from '../../lib/editor/source-background';
-import { getSourceBackgroundCopy } from '../../lib/editor/source-background-copy';
+import { getSourceBackgroundEntryCopy } from '../../lib/editor/source-background-entry-copy';
 import { computeUsage, countBeads } from '../../lib/core/utils/utils';
 import type { Project } from '../../lib/core/model/project/project.model';
 
@@ -56,7 +56,7 @@ function harness() {
         hasPendingPatternSettings: false, resolvedPaletteIdsRef: refs.resolved, selectedPaletteIds: ['perler'], locale: 'en', finishActiveStroke: finish,
         currentProjectRef: refs.project, reducedColorRef: refs.pixels, canvasRef: { current: { ...canvas, getContext: () => context } }, previewSize: { width: 29, height: 29 },
         confirmLargePatternAction: () => true, currentPatternBeadCount: 841, patternHistoryRef: refs.history, sourceCandidateControllerRef: refs.candidate,
-        sourceProcessingKey: vi.fn(() => 'background-settings-key'), normalizeSourceBackground, SourceBackgroundError, getSourceBackgroundCopy, clonePalettes, buildEditorProject,
+        sourceProcessingKey: vi.fn(() => 'background-settings-key'), normalizeSourceBackground, SourceBackgroundError, getSourceBackgroundEntryCopy, clonePalettes, buildEditorProject,
         isEditorPatternSnapshotReady, getImageOutputSettings: () => output, prepareSourceImagePattern: prepare, computeUsage, countBeads, createPatternPatch,
         createPatternPreviewDataUrl: () => 'actual-preview', commitSourceImageCanvas, pendingEditedPatternRef: { current: null }, acceptedSourceConfigurationRef: refs.accepted,
         lastProcessedImageSrcRef: refs.src, lastProcessedImageSettingsKeyRef: refs.key, skipNextPaletteRebuildRef: refs.skip,
