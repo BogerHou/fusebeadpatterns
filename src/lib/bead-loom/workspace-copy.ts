@@ -35,5 +35,6 @@ const ja:typeof en={
     saved:'作業全体のダウンロードを開始しました。ブラウザーのダウンロードを確認してください。元画像、履歴、設定が含まれています。',
     errors:{UNSUPPORTED_FORMAT:'対応するビーズ織りの作業ファイルを選んでください。',INVALID:'作業ファイルが不完全、または破損しています。現在の作業はそのままです。',TOO_LARGE:'作業全体のファイルは64 MiB以下にしてください。',READ_FAILED:'ファイルを読み込めませんでした。現在の作業はそのままです。'},
 };
+export type LoomWorkspaceCopy = typeof en;
 export const LOOM_WORKSPACE_COPY={en,de,fr,ja};
 export function getLoomWorkspaceCopy(locale:LoomLocale){return LOOM_WORKSPACE_COPY[locale];}

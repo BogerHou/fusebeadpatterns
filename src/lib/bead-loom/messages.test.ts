@@ -3,10 +3,11 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { Script } from 'node:vm';
 import ts from 'typescript';
-import { createElement, type ComponentType } from 'react';
+import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import * as core from './core';
 import * as messages from './messages';
+import * as messagesRuntime from './messages-runtime';
 import * as transfer from './locale-navigation';
 import * as pixelCore from '../pixel-grid/core';
 import * as routes from '../i18n/routes';
@@ -61,6 +62,62 @@ describe('bead loom native UI and errors', () => {
             expect(loomErrorMessage(imageError, locale)).toBe(pixelGridErrorMessage(imageError, locale));
         }
     });
+    it.each(['en', 'de', 'fr', 'ja'] as const)('keeps 100 percent parity between LoomLocaleBundle runtime and LOOM_MESSAGES in %s', locale => {
+        const runtimeSource = readFileSync(new URL('./messages-runtime.ts', import.meta.url), 'utf8');
+        const workspaceSource = readFileSync(new URL('../../components/bead-loom/LoomWorkspace.tsx', import.meta.url), 'utf8');
+        expect(runtimeSource).not.toMatch(/['"]\.\/messages['"]/);
+        expect(workspaceSource).not.toMatch(/@\/lib\/bead-loom\/messages['"]|@\/lib\/bead-loom\/workspace-copy['"]/);
+        const bundle = messages.getLoomLocaleBundle(locale);
+        const runtime = messagesRuntime.createLoomMessages(bundle);
+        const expected = copy[locale];
+        expect(bundle.workspace).toEqual(LOOM_WORKSPACE_COPY[locale]);
+        for (const [key, value] of Object.entries(expected)) {
+            if (typeof value !== 'function') expect(runtime[key as keyof typeof runtime]).toEqual(value);
+        }
+        for (const letter of ['A', 'B', 'Z']) {
+            expect(runtime.colorAria(letter)).toBe(expected.colorAria(letter));
+            expect(runtime.nameAria(letter)).toBe(expected.nameAria(letter));
+            expect(runtime.codeAria(letter)).toBe(expected.codeAria(letter));
+            expect(runtime.colorAdded(letter)).toBe(expected.colorAdded(letter));
+            expect(runtime.replaceAll(letter)).toBe(expected.replaceAll(letter));
+            expect(runtime.replaced(letter)).toBe(expected.replaced(letter));
+            expect(runtime.removeUnused(letter)).toBe(expected.removeUnused(letter));
+            expect(runtime.removed(letter)).toBe(expected.removed(letter));
+        }
+        for (const n of [0, 1, 2, 5, 26, 31]) {
+            expect(runtime.addColor(n)).toBe(expected.addColor(n));
+            expect(runtime.rowInstructions(n)).toBe(expected.rowInstructions(n));
+        }
+        for (const [c, r, total, colors] of [[1, 1, 1, 1], [11, 31, 341, 5], [100, 200, 20000, 26]] as const) {
+            expect(runtime.summary(c, r, total, colors)).toBe(expected.summary(c, r, total, colors));
+            expect(runtime.canvasAria(c, r, 1, 2, 'B')).toBe(expected.canvasAria(c, r, 1, 2, 'B'));
+        }
+        expect(runtime.cursor(3, 4, 'C')).toBe(expected.cursor(3, 4, 'C'));
+        for (const corner of ['bottom-left', 'bottom-right', 'top-left', 'top-right'] as const) {
+            for (const alternate of [false, true]) expect(runtime.reading(corner, alternate)).toBe(expected.reading(corner, alternate));
+        }
+        for (const kind of ['project', 'pdf', 'png'] as const) expect(runtime.exported(kind)).toBe(expected.exported(kind));
+        const errorSamples: unknown[] = [
+            new PixelGridError('IMAGE_UNSUPPORTED_FORMAT'),
+            new PixelGridError('WORKSPACE_TOO_LARGE'),
+            ...Object.keys(messages.LOOM_ERROR_TRANSLATIONS).map(msg => new Error(msg)),
+            new Error('Chart must be an object.'),
+            new Error('Color has missing or unsupported fields.'),
+            new Error('Project must be an object.'),
+            new Error('Title must contain at most 80 characters.'),
+            new Error('Color name must contain at most 60 characters.'),
+            new Error('Color code must contain at most 40 characters.'),
+            new Error('Color code must be a single line without control characters.'),
+            new Error('/private/path.png'),
+            'SECRET',
+            null,
+        ];
+        for (const err of errorSamples) {
+            expect(messagesRuntime.formatLoomError(err, bundle, false)).toBe(loomErrorMessage(err, locale, false));
+            expect(messagesRuntime.formatLoomError(err, bundle, true)).toBe(loomErrorMessage(err, locale, true));
+        }
+        expect(messagesRuntime.createLoomChartWithDefaults(bundle.strings.defaults)).toEqual(createLocalizedLoomChart(locale));
+    });
     it.each(['en', 'de', 'fr', 'ja'] as const)('renders all controls, native default names and accessible labels in %s', locale => {
         const html = renderToStaticMarkup(createElement(workspace(), { locale }));
         expect(html).toContain(`lang="${locale}"`);
@@ -81,6 +138,7 @@ function workspace(overrides: Record<string, unknown> = {}, globals: Record<stri
         if (Object.hasOwn(overrides, id)) return overrides[id];
         if (id === '@/lib/bead-loom/core') return core;
         if (id === '@/lib/bead-loom/messages') return messages;
+        if (id === '@/lib/bead-loom/messages-runtime') return messagesRuntime;
         if (id === '@/lib/bead-loom/locale-navigation') return transfer;
         if (id === '@/lib/pixel-grid/core') return pixelCore;
         if (id === '@/lib/bead-loom/contrast') return contrast;
@@ -96,7 +154,9 @@ function workspace(overrides: Record<string, unknown> = {}, globals: Record<stri
         if (id.endsWith('.module.css')) return { __esModule: true, default: new Proxy({}, { get: (_target, name) => String(name) }) };
         return require(id);
     } });
-    return exports.default as ComponentType<{ locale?: messages.LoomLocale }>;
+    const inner = exports.default as (props: { locale?: messages.LoomLocale; bundle: messagesRuntime.LoomLocaleBundle }) => ReturnType<typeof createElement>;
+    return (props: { locale?: messages.LoomLocale; bundle?: messagesRuntime.LoomLocaleBundle }) =>
+        inner({ ...props, bundle: props.bundle ?? messages.getLoomLocaleBundle(props.locale ?? 'en') });
 }
 type Node = { type: unknown; props: Record<string, unknown> };
 function nodes(value: unknown): Node[] {
@@ -149,6 +209,7 @@ function interactive(locale: messages.LoomLocale, options: { storage?: ReturnTyp
         useState(initial: unknown) { const index = slot++; if (first) slots[index] = typeof initial === 'function' ? initial() : initial; return [slots[index], (next: unknown) => { slots[index] = typeof next === 'function' ? next(slots[index]) : next; }]; },
         useRef(initial: unknown) { const index = slot++; if (first) slots[index] = { current: initial }; return slots[index]; },
         useCallback: (fn: unknown) => fn,
+        useMemo: (fn: () => unknown) => fn(),
         useEffectEvent(fn: (...args: unknown[]) => unknown) { const index = slot++; slots[index] = fn; return (...args: unknown[]) => (slots[index] as typeof fn)(...args); },
         useEffect: (fn: () => void | (() => void)) => { if (first) effects.push(fn); },
     };

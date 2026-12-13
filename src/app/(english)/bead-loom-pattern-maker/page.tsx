@@ -3,6 +3,7 @@ import Breadcrumbs from '@/components/layout/Breadcrumbs';
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
 import LoomWorkspace from '@/components/bead-loom/LoomWorkspace';
+import { getLoomLocaleBundle } from '@/lib/bead-loom/messages';
 import { loomLanguageAlternates } from '@/lib/i18n/metadata';
 import { loomPatternLibraryContent } from '@/lib/bead-loom/pattern-library-content';
 import { localeRoutes } from '@/lib/i18n/routes';
@@ -48,7 +49,7 @@ export default function BeadLoomPage() {
             <h1 className="page-heading">Bead Loom Pattern Maker</h1>
             <p className="mt-4 max-w-[70ch] text-base leading-7 text-[#59685d]">Make a free bead loom pattern with your own colors. Draw or start from an image, then download a lettered PDF, chart PNG and row-by-row instructions. No account needed.</p>
             <p className="mt-3"><a href={localeRoutes.en.beadLoomPatterns} className="text-link">{loomPatternLibraryContent.en.libraryLink}</a></p>
-            <LoomWorkspace />
+            <LoomWorkspace bundle={getLoomLocaleBundle('en')} />
             <section className="mt-10 max-w-[75ch] border-t border-[#d9ded5] pt-8 text-base leading-7 text-[#59685d]" aria-labelledby="loom-help">
                 <h2 id="loom-help" className="font-display text-2xl font-semibold text-[#243e36]">Plan the chart around your beads</h2>
                 <ol className="mt-4 list-decimal space-y-3 pl-5">

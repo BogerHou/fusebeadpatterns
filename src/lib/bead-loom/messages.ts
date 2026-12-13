@@ -1,7 +1,9 @@
 import { PixelGridError } from '../pixel-grid/errors';
-import { formatPixelGridCoreError } from '../pixel-grid/error-messages';
+import { FRENCH_PIXEL_GRID_ERRORS, GERMAN_PIXEL_GRID_ERRORS, JAPANESE_PIXEL_GRID_ERRORS, PIXEL_GRID_UNKNOWN_ERRORS, formatPixelGridCoreError } from '../pixel-grid/error-messages';
 import { createChart, type LoomChart } from './core';
-export type LoomLocale = 'en' | 'de' | 'fr' | 'ja';
+import type { LoomErrorPatternTemplates, LoomLocale, LoomLocaleBundle, LoomMessageTemplates, LoomStaticStrings } from './messages-runtime';
+import { LOOM_WORKSPACE_COPY } from './workspace-copy';
+export type { LoomLocale };
 const en = {
     ready: 'Start with a blank chart, open a project, or try the geometric example.',
     workspace: 'Bead loom chart workspace', settings: 'Chart settings', preparing: 'Preparing your file…',
@@ -271,4 +273,151 @@ export function loomErrorMessage(error: unknown, locale: LoomLocale, action = fa
         if (controls) return index === 0 ? `${labels[controls[1]][index]} muss eine einzelne Zeile ohne Steuerzeichen sein.` : index === 1 ? `${labels[controls[1]][index]} doit tenir sur une ligne sans caractères de contrôle.` : `${labels[controls[1]][index]}は制御文字を含まない1行にしてください。`;
     }
     return action ? text.actionError : text.unknownError;
+}
+
+const LOCALE_TEMPLATES: Record<LoomLocale, Omit<LoomMessageTemplates, 'exported'>> = {
+    en: {
+        colorAria: ['Color ', ''],
+        nameAria: ['Name ', ''],
+        codeAria: ['Code ', ''],
+        addColor: ['Add color (', '/26)'],
+        colorAdded: ['Color ', ' added. You can edit its name and bead code.'],
+        replaceAll: ['Replace all ', ' beads'],
+        replaced: ['All ', ' beads replaced. Palette letters are kept.'],
+        removeUnused: ['Remove unused ', ''],
+        removed: ['Unused color ', ' removed. Other letters are unchanged.'],
+        rowInstructions: ['Row-by-row instructions (', ' rows', ' rows', ')'],
+        summary: { localeTag: 'en-US', prefixC: '', betweenCR: ' across × ', rowUnit: [' row', ' rows'], betweenRN: ' · ', beadUnit: [' bead', ' beads'], betweenNColors: ' · ', colorUnit: [' color', ' colors'] },
+        canvasAria: ['Editable bead loom chart, ', ' columns and ', ' rows. Row ', ', column ', ', symbol ', '.'],
+        cursor: ['Selected: row ', ', column ', ', symbol ', '.'],
+        reading: {
+            prefix: 'Columns count left to right. Row 1 starts ',
+            cornerMode: 'hyphen-space',
+            mid: '; ',
+            alternateYes: 'direction alternates each row',
+            alternateNo: 'every row reads in the same direction',
+            suffix: '. Zoom in to see letters. Use arrows then Enter to paint; Delete places a background bead. Choose Pan to move the chart on a touch screen.',
+        },
+    },
+    de: {
+        colorAria: ['Farbe ', ''],
+        nameAria: ['Name ', ''],
+        codeAria: ['Code ', ''],
+        addColor: ['Farbe hinzufügen (', '/26)'],
+        colorAdded: ['Farbe ', ' hinzugefügt. Du kannst ihren Namen und Perlen-Code bearbeiten.'],
+        replaceAll: ['Alle Perlen ', ' ersetzen'],
+        replaced: ['Alle Perlen ', ' ersetzt. Die Buchstaben der Palette bleiben erhalten.'],
+        removeUnused: ['Unbenutzte Farbe ', ' entfernen'],
+        removed: ['Unbenutzte Farbe ', ' entfernt. Andere Buchstaben bleiben unverändert.'],
+        rowInstructions: ['Reihenanweisungen (', ' Reihe', ' Reihen', ')'],
+        summary: { localeTag: 'de-DE', prefixC: '', betweenCR: ' Perlen breit × ', rowUnit: [' Reihe', ' Reihen'], betweenRN: ' · ', beadUnit: [' Perle', ' Perlen'], betweenNColors: ' · ', colorUnit: [' Farbe', ' Farben'] },
+        canvasAria: ['Bearbeitbares Perlenwebmuster mit ', ' Spalten und ', ' Reihen. Reihe ', ', Spalte ', ', Buchstabe ', '.'],
+        cursor: ['Ausgewählt: Reihe ', ', Spalte ', ', Buchstabe ', '.'],
+        reading: {
+            prefix: 'Spalten zählen von links nach rechts. Reihe 1 beginnt ',
+            cornerMode: 'lower-corner',
+            mid: '; ',
+            alternateYes: 'die Richtung wechselt je Reihe',
+            alternateNo: 'jede Reihe wird in gleicher Richtung gelesen',
+            suffix: '. Vergrößere das Muster, um die Buchstaben zu sehen. Bewege dich mit den Pfeiltasten und zeichne mit Enter; Entf setzt eine Hintergrundperle. Mit „Verschieben“ bewegst du das Muster auf dem Touchscreen.',
+        },
+    },
+    fr: {
+        colorAria: ['Couleur ', ''],
+        nameAria: ['Nom ', ''],
+        codeAria: ['Référence ', ''],
+        addColor: ['Ajouter une couleur (', '/26)'],
+        colorAdded: ['Couleur ', ' ajoutée. Vous pouvez modifier son nom et sa référence.'],
+        replaceAll: ['Remplacer toutes les perles ', ''],
+        replaced: ['Toutes les perles ', ' remplacées. Les lettres de la palette sont conservées.'],
+        removeUnused: ['Supprimer la couleur inutilisée ', ''],
+        removed: ['Couleur inutilisée ', ' supprimée. Les autres lettres restent inchangées.'],
+        rowInstructions: ['Instructions rang par rang (', ' rang', ' rangs', ')'],
+        summary: { localeTag: 'fr-FR', prefixC: '', betweenCR: ' perles de large × ', rowUnit: [' rang', ' rangs'], betweenRN: ' · ', beadUnit: [' perle', ' perles'], betweenNColors: ' · ', colorUnit: [' couleur', ' couleurs'] },
+        canvasAria: ['Grille de métier à perles modifiable, ', ' colonnes et ', ' rangs. Rang ', ', colonne ', ', lettre ', '.'],
+        cursor: ['Sélection : rang ', ', colonne ', ', lettre ', '.'],
+        reading: {
+            prefix: 'Les colonnes se comptent de gauche à droite. Le rang 1 commence ',
+            cornerMode: 'lower-corner',
+            mid: ' ; ',
+            alternateYes: 'le sens alterne à chaque rang',
+            alternateNo: 'tous les rangs se lisent dans le même sens',
+            suffix: '. Agrandissez pour voir les lettres. Utilisez les flèches puis Entrée pour dessiner ; Suppr place une perle de fond. Choisissez « Déplacer » sur un écran tactile.',
+        },
+    },
+    ja: {
+        colorAria: ['色 ', ''],
+        nameAria: ['色名 ', ''],
+        codeAria: ['品番 ', ''],
+        addColor: ['色を追加（', '/26）'],
+        colorAdded: ['色', 'を追加しました。色名と品番を編集できます。'],
+        replaceAll: ['ビーズ', 'をすべて置き換え'],
+        replaced: ['ビーズ', 'をすべて置き換えました。配色の文字は保持しています。'],
+        removeUnused: ['未使用の色', 'を削除'],
+        removed: ['未使用の色', 'を削除しました。他の文字は変わりません。'],
+        rowInstructions: ['行ごとの手順（', '行', '行', '）'],
+        summary: { localeTag: 'ja-JP', prefixC: '横', betweenCR: '個 × ', rowUnit: ['行', '行'], betweenRN: ' · ビーズ', beadUnit: ['個', '個'], betweenNColors: ' · ', colorUnit: ['色', '色'] },
+        canvasAria: ['編集できるビーズ織り図案。', '列、', '行。', '行目、', '列目、文字', '。'],
+        cursor: ['選択位置：', '行目、', '列目、文字', '。'],
+        reading: {
+            prefix: '列は左から右に数えます。1行目は',
+            cornerMode: 'raw-corner',
+            mid: 'から始まり、',
+            alternateYes: '行ごとに読む方向が変わります',
+            alternateNo: 'すべての行を同じ方向に読みます',
+            suffix: '。拡大すると文字を確認できます。矢印キーで移動し、Enterで描画、Deleteで背景のビーズを配置します。タッチ画面では「移動」で図案を動かせます。',
+        },
+    },
+};
+
+const ERROR_PATTERNS: Record<Exclude<LoomLocale, 'en'>, Omit<LoomErrorPatternTemplates, 'labels'>> = {
+    de: {
+        object: [' ', 'muss ein Objekt sein.', 'enthält fehlende oder nicht unterstützte Felder.'],
+        length: [' darf höchstens ', ' Zeichen enthalten.'],
+        controls: ' muss eine einzelne Zeile ohne Steuerzeichen sein.',
+    },
+    fr: {
+        object: [' ', 'doit être un objet.', 'contient des champs manquants ou non pris en charge.'],
+        length: [' doit contenir au maximum ', ' caractères.'],
+        controls: ' doit tenir sur une ligne sans caractères de contrôle.',
+    },
+    ja: {
+        object: ['', 'はオブジェクト形式にしてください。', 'に不足した項目、または未対応の項目があります。'],
+        length: ['は', '文字以下にしてください。'],
+        controls: 'は制御文字を含まない1行にしてください。',
+    },
+};
+
+/** Extract a self-contained single-locale payload on the server for LoomWorkspace. */
+export function getLoomLocaleBundle(locale: LoomLocale): LoomLocaleBundle {
+    const source = LOOM_MESSAGES[locale];
+    const strings = Object.fromEntries(
+        Object.entries(source).filter(([, value]) => typeof value !== 'function'),
+    ) as unknown as LoomStaticStrings;
+    const templates: LoomMessageTemplates = {
+        ...LOCALE_TEMPLATES[locale],
+        exported: {
+            project: source.exported('project'),
+            pdf: source.exported('pdf'),
+            png: source.exported('png'),
+        },
+    };
+    const base: LoomLocaleBundle = {
+        locale,
+        strings,
+        templates,
+        workspace: LOOM_WORKSPACE_COPY[locale],
+    };
+    if (locale === 'en') return base;
+    const index = locale === 'de' ? 0 : locale === 'fr' ? 1 : 2;
+    return {
+        ...base,
+        errors: Object.fromEntries(Object.entries(errors).map(([key, value]) => [key, value[index]])),
+        errorPatterns: {
+            labels: Object.fromEntries(Object.entries(labels).map(([key, value]) => [key, value[index]])),
+            ...ERROR_PATTERNS[locale],
+        },
+        pixelCoreErrors: locale === 'de' ? GERMAN_PIXEL_GRID_ERRORS : locale === 'fr' ? FRENCH_PIXEL_GRID_ERRORS : JAPANESE_PIXEL_GRID_ERRORS,
+        pixelCoreUnknown: PIXEL_GRID_UNKNOWN_ERRORS[locale],
+    };
 }

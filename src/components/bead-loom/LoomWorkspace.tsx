@@ -1,17 +1,16 @@
 'use client';
 
-import { useCallback, useEffect, useEffectEvent, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { Undo2, Redo2 } from 'lucide-react';
 import { LIMITS, validateChart, chartsEqual, getCounts, getRowInstructions, rowNumberAt, paintLine, replaceColor, serializeProject, parseProject, convertImage, type LoomChart } from '@/lib/bead-loom/core';
 import { inspectImage, type RgbaSource } from '@/lib/pixel-grid/core';
-import { LOOM_MESSAGES, createLocalizedLoomChart, loomErrorMessage, type LoomLocale } from '@/lib/bead-loom/messages';
+import { createLoomChartWithDefaults, createLoomMessages, formatLoomError, type LoomLocale, type LoomLocaleBundle } from '@/lib/bead-loom/messages-runtime';
 import { LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from '@/lib/i18n/routes';
 import { LOOM_LOCALE_STORAGE_KEY, consumeLoomLocaleSnapshot, consumeLargeLoomLocaleSnapshot, hasLargeLoomLocaleSnapshot, isLoomLocaleNavigation, saveLoomLocaleSnapshot, saveLargeLoomLocaleSnapshot, type LoomLocaleSnapshot, type LoomZoom } from '@/lib/bead-loom/locale-navigation';
 import { loomSymbolInk } from '@/lib/bead-loom/contrast';
 import { getLoomPattern, getLoomPatternChart } from '@/lib/bead-loom/patterns';
 import { trackBeadLoomExport } from '@/lib/tool-analytics';
 import { LOOM_WORKSPACE_FORMAT, MAX_LOOM_WORKSPACE_BYTES, LoomWorkspaceError, parseLoomWorkspaceProject, serializeLoomWorkspaceProject } from '@/lib/bead-loom/workspace-project';
-import { getLoomWorkspaceCopy } from '@/lib/bead-loom/workspace-copy';
 import styles from './LoomWorkspace.module.css';
 
 type Point = [number, number];
@@ -47,9 +46,9 @@ function draw(canvas: HTMLCanvasElement, chart: LoomChart, scale: number, cursor
     for (let y = 0; y < chart.rows; y++) if (y % ys === 0 || y === chart.rows - 1) ctx.fillText(String(rowNumberAt(chart, y)), margin - 18, margin + (y + .5) * h);
     if (cursor) { ctx.strokeStyle = '#0a64ca'; ctx.lineWidth = 2; ctx.strokeRect(margin + cursor[0] * w + 1, margin + cursor[1] * h + 1, w - 2, h - 2); }
 }
-function originalExample(locale: LoomLocale): LoomChart {
-    const next = createLocalizedLoomChart(locale, 11, 31);
-    next.title = LOOM_MESSAGES[locale].exampleTitle;
+function originalExample(defaults: readonly string[], exampleTitle: string): LoomChart {
+    const next = createLoomChartWithDefaults(defaults, 11, 31);
+    next.title = exampleTitle;
     for (let y = 0; y < next.rows; y++) for (let x = 0; x < next.columns; x++) {
         const d = Math.abs(x - 5) + Math.abs(y % 12 - 5);
         next.cells[y * next.columns + x] = next.palette[d < 3 ? 1 : d === 3 ? 2 : d === 5 ? 3 : 0].id;
@@ -58,10 +57,10 @@ function originalExample(locale: LoomLocale): LoomChart {
     return next;
 }
 
-export default function LoomWorkspace({ locale = 'en' }: { locale?: LoomLocale } = {}) {
-    const text = LOOM_MESSAGES[locale];
-    const workspaceText = getLoomWorkspaceCopy(locale);
-    const [chart, setChart] = useState(() => createLocalizedLoomChart(locale));
+export default function LoomWorkspace({ locale = 'en', bundle }: { locale?: LoomLocale; bundle: LoomLocaleBundle }) {
+    const text = useMemo(() => createLoomMessages(bundle), [bundle]);
+    const workspaceText = bundle.workspace;
+    const [chart, setChart] = useState(() => createLoomChartWithDefaults(bundle.strings.defaults));
     const chartRef = useRef(chart), saved = useRef(chart);
     const history = useRef<{ past: LoomChart[]; future: LoomChart[] }>({ past: [], future: [] });
     const [historyState, setHistoryState] = useState({ undo: false, redo: false });
@@ -124,8 +123,8 @@ export default function LoomWorkspace({ locale = 'en' }: { locale?: LoomLocale }
     const action = useCallback((fn: () => void) => {
         if (busyRef.current || !localeReady.current) return;
         finishStroke();
-        try { fn(); } catch (e) { setStatus({ text: loomErrorMessage(e, locale, true), error: true }); }
-    }, [finishStroke, locale]);
+        try { fn(); } catch (e) { setStatus({ text: formatLoomError(e, bundle, true), error: true }); }
+    }, [finishStroke, bundle]);
     const undo = useCallback((redo = false) => action(() => {
         const from = redo ? history.current.future : history.current.past, to = redo ? history.current.past : history.current.future;
         const previous = from.pop();
@@ -136,9 +135,9 @@ export default function LoomWorkspace({ locale = 'en' }: { locale?: LoomLocale }
         const node = canvas.current;
         if (node) {
             try { draw(node, chart, scale, focused && tool !== 'pan' ? cursor : undefined); }
-            catch (error) { setStatus({ text: loomErrorMessage(error, locale), error: true }); }
+            catch (error) { setStatus({ text: formatLoomError(error, bundle), error: true }); }
         }
-    }, [chart, scale, cursor, focused, tool, locale]);
+    }, [chart, scale, cursor, focused, tool, bundle]);
     useEffect(() => {
         const node = viewport.current;
         if (!node) return;
@@ -340,7 +339,7 @@ export default function LoomWorkspace({ locale = 'en' }: { locale?: LoomLocale }
         if(finish)finishStroke(); const token=++operation.current.generation;
         const current=()=>mounted.current&&operation.current.generation===token;
         busyRef.current = true; setBusyMessage(message); setBusy(true);
-        try { await work(current); } catch (e) { if (current()) setStatus({ text: e instanceof LoomWorkspaceError?workspaceText.errors[e.code]:loomErrorMessage(e, locale), error: true }); }
+        try { await work(current); } catch (e) { if (current()) setStatus({ text: e instanceof LoomWorkspaceError?workspaceText.errors[e.code]:formatLoomError(e, bundle), error: true }); }
         finally { if(current()){busyRef.current = false; setBusy(false);} }
     }
     async function importImage(file: File) {
@@ -458,7 +457,7 @@ export default function LoomWorkspace({ locale = 'en' }: { locale?: LoomLocale }
                             <button className={styles.primary} onClick={() => action(applySettings)}>{text.apply}</button>
                             {settingsPending && <p className={styles.hint}>{text.pending}</p>}
                             <button onClick={() => action(() => reset({ ...chartRef.current, cells: Array(chartRef.current.columns * chartRef.current.rows).fill(chartRef.current.backgroundId) }))}>{text.clear}</button>
-                            <button onClick={() => action(() => reset(originalExample(locale)))}>{text.example}</button>
+                            <button onClick={() => action(() => reset(originalExample(text.defaults, text.exampleTitle)))}>{text.example}</button>
                         </div>
                     </section>
                     <section className={styles.panel} aria-labelledby="loom-image">
