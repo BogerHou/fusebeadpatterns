@@ -2,10 +2,13 @@ import Breadcrumbs from '@/components/layout/Breadcrumbs';
 import SiteFooter from '@/components/layout/SiteFooter';
 import SiteHeader from '@/components/layout/SiteHeader';
 import { beadLetterCopy } from '@/lib/bead-letters/copy';
+import { beadLetterFaqHeading, beadLetterFaqs, beadLetterRelatedGuides } from '@/lib/bead-letters/faqs';
 import { getLetterPalettes } from '@/lib/bead-letters/data';
 import { beadLetterPaths } from '@/lib/bead-letters/routes';
+import { guideHref } from '@/lib/guides/routes';
 import type { SiteLocale } from '@/lib/i18n/locales';
 import { localeRoutes } from '@/lib/i18n/routes';
+import FaqAccordionSection from '@/components/layout/FaqAccordionSection';
 import LetterWorkspace from './LetterWorkspace';
 
 const breadcrumbLabels: Record<SiteLocale, string> = {
@@ -26,6 +29,7 @@ export default function BeadLetterPage({ locale }: { locale: SiteLocale }) {
     const copy = beadLetterCopy[locale];
     const palettes = getLetterPalettes();
     const generator = generatorLinks[locale];
+    const relatedGuides = beadLetterRelatedGuides[locale];
     const applicationSchema = {
         '@context': 'https://schema.org',
         '@type': 'WebApplication',
@@ -61,10 +65,24 @@ export default function BeadLetterPage({ locale }: { locale: SiteLocale }) {
                     {copy.notes.map(note => <li key={note}>{note}</li>)}
                 </ul>
             </section>
-            <p className="mt-8 max-w-[75ch] border-t border-line pt-6 text-sm leading-7 text-muted">
-                {generator.prompt}{' '}
-                <a href={`${localeRoutes[locale].home}#generator`} className="text-link">{generator.label}</a>
-            </p>
+            <FaqAccordionSection
+                id="bead-letters-faq"
+                schemaId="faq-schema"
+                heading={beadLetterFaqHeading[locale]}
+                faqs={beadLetterFaqs[locale]}
+                locale={locale}
+            />
+            <div className="mt-8 max-w-[75ch] space-y-2 border-t border-line pt-6 text-sm leading-7 text-muted">
+                <p>
+                    {generator.prompt}{' '}
+                    <a href={`${localeRoutes[locale].home}#generator`} className="text-link">{generator.label}</a>
+                </p>
+                <p className="flex flex-wrap gap-x-4 gap-y-1">
+                    <span>{relatedGuides.heading}</span>
+                    <a href={guideHref('how-to-make-perler-bead-keychains', locale)} className="text-link">{relatedGuides.keychainLabel}</a>
+                    <a href={guideHref('how-to-iron-perler-beads', locale)} className="text-link">{relatedGuides.ironingLabel}</a>
+                </p>
+            </div>
         </main>
         <SiteFooter locale={locale} active="bead-letters" pathname={beadLetterPaths[locale]} />
     </>;

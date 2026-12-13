@@ -14,6 +14,7 @@ import * as project from '../../lib/minecraft-banners/project';
 import * as navigation from '../../lib/minecraft-banners/locale';
 import * as routes from '../../lib/minecraft-banners/routes';
 import { bannerCopy } from '../../lib/minecraft-banners/copy';
+import * as bannerFaqsModule from '../../lib/minecraft-banners/faqs';
 import * as siteRoutes from '../../lib/i18n/routes';
 import * as localeNavEvent from '../../lib/i18n/locale-navigation-event';
 import type { SiteLocale } from '../../lib/i18n/locales';
@@ -237,11 +238,13 @@ describe('banner workspace state and downloads', () => {
 });
 
 describe('server-rendered banner task pages', () => {
+    const faqModule = { exports: {} as Record<string, unknown> };
+    new Script(`(function(require,module,exports){${compile('../layout/FaqAccordionSection.tsx')}\n})`).runInThisContext()((id: string) => require(id), faqModule, faqModule.exports);
     const vmModule = { exports: {} as Record<string, unknown> };
     const imports: Record<string, unknown> = {
         '@/components/layout/SiteHeader': { __esModule: true, default: () => createElement('header') }, '@/components/layout/SiteFooter': { __esModule: true, default: () => createElement('footer') },
-        '@/components/layout/Breadcrumbs': { __esModule: true, default: () => createElement('nav') }, '@/lib/i18n/routes': siteRoutes,
-        '@/lib/minecraft-banners/copy': { bannerCopy }, '@/lib/minecraft-banners/routes': routes,
+        '@/components/layout/Breadcrumbs': { __esModule: true, default: () => createElement('nav') }, '@/components/layout/FaqAccordionSection': faqModule.exports, '@/lib/i18n/routes': siteRoutes,
+        '@/lib/minecraft-banners/copy': { bannerCopy }, '@/lib/minecraft-banners/faqs': bannerFaqsModule, '@/lib/minecraft-banners/routes': routes,
         './BannerWorkspace': { __esModule: true, default: ({ mode }: { mode: string }) => createElement('section', { 'data-banner-mode': mode }) },
     };
     new Script(`(function(require,module,exports){${compile('./BannerPage.tsx')}\n})`).runInNewContext()((id: string) => imports[id] ?? require(id), vmModule, vmModule.exports);
@@ -250,6 +253,8 @@ describe('server-rendered banner task pages', () => {
         const html = renderToStaticMarkup(createElement(Page, { locale, mode })), page = bannerCopy[locale].pages[mode];
         expect(html.match(/<h1/g)).toHaveLength(1); expect(html).toContain(page.heading.replaceAll('&', '&amp;'));
         for (const step of page.steps) expect(html).toContain(step.replaceAll('&', '&amp;'));
+        expect(html).toContain('"@type":"FAQPage"');
+        for (const faq of bannerFaqsModule.bannerFaqs[locale][mode]) expect(html).toContain(faq.question.replaceAll('&', '&amp;'));
         expect(html).toContain(`data-banner-mode="${mode}"`); expect(html).not.toContain('<img');
         expect(html).toContain(`href="${locale === 'en' ? '/patterns/minecraft' : `/${locale}/patterns/minecraft`}"`);
         expect(html).toContain(`href="${siteRoutes.localeRoutes[locale].blockShapes}"`);

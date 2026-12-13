@@ -2,6 +2,7 @@ import Breadcrumbs from '@/components/layout/Breadcrumbs';
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
 import LoomWorkspace from './LoomWorkspace';
+import LoomMakerGuideSection from './LoomMakerGuideSection';
 import { getLoomLocaleBundle } from '@/lib/bead-loom/messages';
 import { loomPageContent, type LocalizedLoomLocale } from '@/lib/bead-loom/page-content';
 import { localeRoutes } from '@/lib/i18n/routes';
@@ -37,6 +38,7 @@ export default function LocalizedLoomPage({ locale }: { locale: LocalizedLoomLoc
                 <p className="mt-5">{copy.chartHelp}</p>
                 <p className="mt-5">{copy.savingHelp}</p>
             </section>
+            <LoomMakerGuideSection locale={locale} />
         </main>
         <SiteFooter active="bead-loom" locale={locale} description={copy.footer} pathname={localeRoutes[locale].beadLoom} />
     </>;

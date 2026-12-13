@@ -6,6 +6,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import ts from 'typescript';
 import { beforeEach, describe, expect, it } from 'vitest';
 import * as copyModule from '../../lib/bead-letters/copy';
+import * as letterFaqsModule from '../../lib/bead-letters/faqs';
+import * as guideRoutesModule from '../../lib/guides/routes';
 import * as dataModule from '../../lib/bead-letters/data';
 import * as letterRoutes from '../../lib/bead-letters/routes';
 import * as metadataModule from '../../lib/bead-letters/metadata';
@@ -31,6 +33,8 @@ const modules: Record<string, unknown> = {
     '@/lib/analytics': analytics,
     '@/lib/tool-analytics': analytics,
     '@/lib/bead-letters/copy': copyModule,
+    '@/lib/bead-letters/faqs': letterFaqsModule,
+    '@/lib/guides/routes': guideRoutesModule,
     '@/lib/bead-letters/data': dataModule,
     '@/lib/bead-letters/routes': letterRoutes,
     '@/lib/bead-letters/metadata': metadataModule,
@@ -75,6 +79,7 @@ function load(file: string): Record<string, unknown> {
 }
 
 modules['@/components/layout/Breadcrumbs'] = load('../layout/Breadcrumbs.tsx');
+modules['@/components/layout/FaqAccordionSection'] = load('../layout/FaqAccordionSection.tsx');
 const pageModule = load('./BeadLetterPage.tsx');
 modules['@/components/bead-letters/BeadLetterPage'] = pageModule;
 const ServerPage = pageModule.default as ComponentType<{ locale: SiteLocale }>;
@@ -160,7 +165,20 @@ describe('bead letter server pages and locale routes', () => {
                     { '@type': 'ListItem', position: 2, name: item.heading, item: siteUrl + item.path },
                 ],
             },
+            {
+                '@context': 'https://schema.org',
+                '@type': 'FAQPage',
+                inLanguage: item.locale,
+                mainEntity: letterFaqsModule.beadLetterFaqs[item.locale].map(faq => ({
+                    '@type': 'Question',
+                    name: faq.question,
+                    acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+                })),
+            },
         ]);
+        expect(html).toContain('id="bead-letters-faq"');
+        expect(html).toContain(`href="${guideRoutesModule.guideHref('how-to-make-perler-bead-keychains', item.locale)}"`);
+        expect(html).toContain(`href="${guideRoutesModule.guideHref('how-to-iron-perler-beads', item.locale)}"`);
         expect(html).toContain('href="' + item.home + '"');
         expect(html).toContain('href="' + item.home + '#generator"');
         expect(html).toContain('data-prefetch="false"');

@@ -3,9 +3,11 @@ import SiteFooter from '@/components/layout/SiteFooter';
 import SiteHeader from '@/components/layout/SiteHeader';
 import { getLetterPalettes } from '@/lib/bead-letters/data';
 import { qrBeadCopy } from '@/lib/qr-beads/copy';
+import { qrBeadFaqHeading, qrBeadFaqs } from '@/lib/qr-beads/faqs';
 import { qrBeadPaths } from '@/lib/qr-beads/routes';
 import type { SiteLocale } from '@/lib/i18n/locales';
 import { localeRoutes } from '@/lib/i18n/routes';
+import FaqAccordionSection from '@/components/layout/FaqAccordionSection';
 import QrWorkspace from './QrWorkspace';
 
 const licenseLabels: Record<SiteLocale, string> = { en: 'Open-source licenses', de: 'Open-Source-Lizenzen', fr: 'Licences des composants', ja: 'オープンソースライセンス' };
@@ -58,6 +60,13 @@ export default function QrBeadPage({ locale }: { locale: SiteLocale }) {
                     {copy.notes.map(note => <li key={note}>{note}</li>)}
                 </ul>
             </section>
+            <FaqAccordionSection
+                id="qr-beads-faq"
+                schemaId="faq-schema"
+                heading={qrBeadFaqHeading[locale]}
+                faqs={qrBeadFaqs[locale]}
+                locale={locale}
+            />
             <p className="mt-8 max-w-[75ch] border-t border-line pt-6 text-sm leading-7 text-muted">
                 {generator.prompt}{' '}
                 <a href={`${localeRoutes[locale].home}#generator`} className="text-link">{generator.label}</a>

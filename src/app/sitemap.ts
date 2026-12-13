@@ -36,7 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         })),
         ...Object.values(beadLetterPaths).map(path => ({
             url: `https://fusebeadpatterns.art${path}`,
-            lastModified: new Date('2026-10-16T00:00:00.000Z'),
+            lastModified: new Date('2026-12-13T00:00:00.000Z'),
             changeFrequency: 'monthly' as const,
         })),
         ...Object.values(perlerColorChartPaths).map(path => ({
@@ -69,13 +69,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
         },
         {
             url: 'https://fusebeadpatterns.art/bead-loom-pattern-maker',
-            lastModified: new Date('2026-10-08T00:00:00.000Z'),
+            lastModified: new Date('2026-12-13T00:00:00.000Z'),
             changeFrequency: 'monthly',
             priority: 0.7,
         },
         ...(['de', 'fr', 'ja'] as const).map(locale => ({
             url: `https://fusebeadpatterns.art${localeRoutes[locale].beadLoom}`,
-            lastModified: new Date('2026-10-09T00:00:00.000Z'),
+            lastModified: new Date('2026-12-13T00:00:00.000Z'),
             changeFrequency: 'monthly' as const,
             priority: 0.7,
         })),
@@ -219,7 +219,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         })),
         ...Object.values(qrBeadPaths).map(path => ({
             url: `https://fusebeadpatterns.art${path}`,
-            lastModified: new Date('2026-10-16T00:00:00.000Z'),
+            lastModified: new Date('2026-12-13T00:00:00.000Z'),
             changeFrequency: 'monthly' as const,
         })),
         ...Object.values(spritePaths).map(path => ({
@@ -229,7 +229,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         })),
         ...[...Object.values(bannerPaths.designer), ...Object.values(bannerPaths.letters)].map(path => ({
             url: `https://fusebeadpatterns.art${path}`,
-            lastModified: new Date('2026-10-16T00:00:00.000Z'),
+            lastModified: new Date('2026-12-13T00:00:00.000Z'),
             changeFrequency: 'monthly' as const,
         })),
         ...Object.values(brickPaths).map(path => ({

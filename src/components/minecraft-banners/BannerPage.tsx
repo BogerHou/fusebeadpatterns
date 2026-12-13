@@ -4,7 +4,9 @@ import SiteHeader from '@/components/layout/SiteHeader';
 import type { SiteLocale } from '@/lib/i18n/locales';
 import { localeRoutes } from '@/lib/i18n/routes';
 import { bannerCopy } from '@/lib/minecraft-banners/copy';
+import { bannerFaqHeading, bannerFaqs } from '@/lib/minecraft-banners/faqs';
 import { bannerPaths, type BannerMode } from '@/lib/minecraft-banners/routes';
+import FaqAccordionSection from '@/components/layout/FaqAccordionSection';
 import BannerWorkspace from './BannerWorkspace';
 
 const minecraftRelatedCopy: Record<SiteLocale, {
@@ -72,6 +74,12 @@ export default function BannerPage({ locale, mode }: { locale: SiteLocale; mode:
                 <p className="mt-4 leading-7 text-muted">{copy.local}</p>
                 <p className="mt-4 text-xs text-muted">{copy.notice}</p>
             </section>
+            <FaqAccordionSection
+                id="banner-faq"
+                heading={bannerFaqHeading[locale]}
+                faqs={bannerFaqs[locale][mode]}
+                locale={locale}
+            />
             <p className="mt-8 flex max-w-[75ch] flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-6 text-sm leading-7 text-muted">
                 <span>{related.label}</span>
                 <a href={bannerPaths[otherMode][locale]} className="text-link">{copy.pages[otherMode].heading}</a>

@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import * as copyModule from '../../lib/qr-beads/copy';
+import * as qrFaqsModule from '../../lib/qr-beads/faqs';
 import * as dataModule from '../../lib/bead-letters/data';
 import * as qrRoutes from '../../lib/qr-beads/routes';
 import * as metadataModule from '../../lib/qr-beads/metadata';
@@ -17,6 +18,7 @@ import type { Metadata } from 'next';
 const require = createRequire(import.meta.url);
 const modules: Record<string, unknown> = {
     '@/lib/qr-beads/copy': copyModule,
+    '@/lib/qr-beads/faqs': qrFaqsModule,
     '@/lib/bead-letters/data': dataModule,
     '@/lib/qr-beads/routes': qrRoutes,
     '@/lib/qr-beads/metadata': metadataModule,
@@ -42,6 +44,7 @@ function load(file: string): Record<string, unknown> {
     return exports;
 }
 modules['@/components/layout/Breadcrumbs'] = load('../layout/Breadcrumbs.tsx');
+modules['@/components/layout/FaqAccordionSection'] = load('../layout/FaqAccordionSection.tsx');
 modules['@/components/qr-beads/QrBeadPage'] = load('./QrBeadPage.tsx');
 const files: Record<SiteLocale, string> = {
     en: '../../app/(english)/qr-code-bead-pattern-maker/page.tsx',
@@ -82,7 +85,18 @@ describe('complete localized QR entry pages', () => {
                     { '@type': 'ListItem', position: 2, name: copy.heading, item: 'https://fusebeadpatterns.art' + qrRoutes.qrBeadPaths[locale] },
                 ],
             },
+            {
+                '@context': 'https://schema.org',
+                '@type': 'FAQPage',
+                inLanguage: locale,
+                mainEntity: qrFaqsModule.qrBeadFaqs[locale].map(faq => ({
+                    '@type': 'Question',
+                    name: faq.question,
+                    acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+                })),
+            },
         ]);
+        expect(html).toContain('id="qr-beads-faq"');
         expect(html).toContain('href="' + siteRoutes.localeRoutes[locale].home + '#generator"');
         if (locale !== 'en') {
             expect(copy.heading).not.toBe(copyModule.qrBeadCopy.en.heading);
