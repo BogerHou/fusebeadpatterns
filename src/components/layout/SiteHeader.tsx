@@ -1,11 +1,13 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Fragment } from 'react';
-import { siteNavigation, type SiteLocale } from '@/lib/i18n/locales';
+import type { SiteLocale } from '@/lib/i18n/locales';
+import { siteNavigation } from '@/lib/i18n/site-navigation';
 import { localeRoutes } from '@/lib/i18n/routes';
 import brandAssets from '@/lib/brand-assets.json';
 import LanguageSwitcher from './LanguageSwitcher';
 import ToolMenu from './ToolMenu';
+import { getLanguageSwitcherCopy } from '@/lib/layout/language-switcher';
 import { getToolMenuProps } from '@/lib/layout/tool-menu';
 import styles from './LanguageSwitcher.module.css';
 
@@ -63,7 +65,7 @@ export default function SiteHeader({ active, locale = 'en' }: SiteHeaderProps) {
                         </Fragment>
                     ))}
                 </nav>
-                <LanguageSwitcher locale={locale} className={styles.headerSwitcher} />
+                <LanguageSwitcher locale={locale} className={styles.headerSwitcher} copy={getLanguageSwitcherCopy(locale)} />
             </div>
         </header>
     );

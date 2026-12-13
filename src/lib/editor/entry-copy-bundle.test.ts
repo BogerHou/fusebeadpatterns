@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SITE_LOCALES } from '../i18n/locales';
+import { getLanguageSwitcherCopy } from '../layout/language-switcher';
 import { PIXEL_BEAD_RETURN_LABELS } from '../pixel-grid/bead-return-labels';
 import { getBeadColorLimitCopy } from './bead-color-limit-copy';
 import { getBoardMaterialsEntryCopy } from './board-materials-entry-copy';
@@ -22,6 +23,7 @@ describe('editor entry copy bundle isolation and parity', () => {
             expect(bundle.craftProgressEntry).toEqual(getCraftProgressEntryCopy(locale));
             expect(bundle.boardMaterialsEntry).toEqual(getBoardMaterialsEntryCopy(locale));
             expect(bundle.pixelBeadReturnLabel).toBe(PIXEL_BEAD_RETURN_LABELS[locale]);
+            expect(bundle.languageSwitcher).toEqual(getLanguageSwitcherCopy(locale));
             expect(bundle.largePatternTemplates.warning).toContain('{count}');
             expect(bundle.largePatternTemplates.confirm).toContain('{count}');
         }
@@ -33,6 +35,7 @@ describe('editor entry copy bundle isolation and parity', () => {
         const panelSource = stripTypeImports(readFileSync(new URL('../../components/editor/BoardMaterialsPanel.tsx', import.meta.url), 'utf8'));
         const enFallbackSource = stripTypeImports(readFileSync(new URL('./entry-copy-bundle-en.ts', import.meta.url), 'utf8'));
         expect(editorSource).not.toMatch(/from\s+['"](@\/lib\/editor\/(bead-color-limit-copy|project-open-copy|source-crop-entry-copy|source-background-entry-copy|craft-progress-entry-copy|board-materials-entry-copy)|@\/lib\/pixel-grid\/bead-return-labels)['"]/);
+        expect(editorSource).not.toMatch(/from\s+['"]@\/lib\/core\/printer\/(raster|messages)['"]/);
         expect(editorSource).not.toContain('Perlenpositionen');
         expect(editorSource).not.toContain('emplacements de perles');
         expect(panelSource).not.toContain('board-materials-entry-copy');

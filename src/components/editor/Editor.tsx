@@ -132,7 +132,7 @@ import {
     updatePatternUsage,
     type PatternPatch,
 } from '@/lib/editor/pattern-history';
-import { MAX_RASTER_CANVAS_PIXELS } from '@/lib/core/printer/raster';
+import { MAX_RASTER_CANVAS_PIXELS } from '@/lib/core/printer/raster-limits';
 import { remapPatternPalette } from '@/lib/editor/pattern-palette';
 import { applyFreshPaletteDefaults } from '@/lib/editor/palette-defaults';
 import {
@@ -4105,7 +4105,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
                             <h1 className="truncate font-sans text-lg font-semibold leading-none sm:text-xl">
                                 {t("Editor")}
                             </h1>
-                            <LanguageSwitcher locale={locale} className="editor-language-switcher" />
+                            <LanguageSwitcher locale={locale} copy={entryCopy.languageSwitcher} className="editor-language-switcher" />
                             <PrivacyPreferencesButton copy={privacyCopy} compact />
                             {pixelReturnHref ? <a href={pixelReturnHref}
                                 className="max-w-32 truncate rounded-md px-2 py-1 text-xs font-semibold text-brutal-black underline underline-offset-2 hover:bg-brand-yellow"

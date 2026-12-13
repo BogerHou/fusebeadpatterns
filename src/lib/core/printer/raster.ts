@@ -1,9 +1,10 @@
 import { downloadBlob } from './download';
 import { exportMessages, type PrinterOptions } from './messages';
+import { MAX_RASTER_CANVAS_PIXELS } from './raster-limits';
 
 type RasterMimeType = 'image/png' | 'image/jpeg';
 
-export const MAX_RASTER_CANVAS_PIXELS = 16_777_216;
+export { MAX_RASTER_CANVAS_PIXELS };
 
 export async function downloadRasterSvg(
     svg: SVGElement,

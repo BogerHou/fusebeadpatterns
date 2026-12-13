@@ -2,7 +2,8 @@ import { getGuideBySlug, guidePages, type GuidePage } from '../../app/(english)/
 import { getPatternBySlug } from '../patterns/catalog';
 import { getLocalizedPatternName } from '../patterns/localized-content';
 import { miniGhostAssetRoot, miniGhostProjectId } from '../patterns/mini';
-import { siteNavigation, type SiteLocale } from '../i18n/locales';
+import type { SiteLocale } from '../i18n/locales';
+import { siteNavigation } from '../i18n/site-navigation';
 import { localeRoutes } from '../i18n/routes';
 import { germanGuides } from './de';
 import { frenchGuides } from './fr';

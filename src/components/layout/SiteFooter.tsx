@@ -4,7 +4,8 @@ import { brickLabels, brickPaths } from '@/lib/brick-mosaic/routes';
 import { bannerLabels, bannerPaths } from '@/lib/minecraft-banners/routes';
 import Link from 'next/link';
 import { getFooterGuideLinks } from '@/lib/guides/footer-links';
-import { siteNavigation, type SiteLocale } from '@/lib/i18n/locales';
+import type { SiteLocale } from '@/lib/i18n/locales';
+import { siteNavigation } from '@/lib/i18n/site-navigation';
 import { localeRoutes } from '@/lib/i18n/routes';
 import { perlerColorChartLabels, perlerColorChartPaths } from '@/lib/color-chart/routes';
 import { beadLetterLabels, beadLetterPaths } from '@/lib/bead-letters/routes';
@@ -13,6 +14,7 @@ import LanguageSwitcher from './LanguageSwitcher';
 import styles from './LanguageSwitcher.module.css';
 import PrivacyPreferencesButton from '@/components/analytics/PrivacyPreferencesButton';
 import { getPrivacyPreferencesCopy } from '@/lib/analytics-consent-copy';
+import { getLanguageSwitcherCopy } from '@/lib/layout/language-switcher';
 import AdSenseScript from '@/components/analytics/AdSenseScript';
 
 type SiteFooterSection =
@@ -201,7 +203,7 @@ export default function SiteFooter({
             <div className={`footer-note ${styles.footerNote}`}>
                 <span>&copy; {COPYRIGHT_YEAR} Fuse Bead Patterns. {copy.copyright}</span>
                 <PrivacyPreferencesButton copy={getPrivacyPreferencesCopy(locale)} />
-                <LanguageSwitcher locale={locale} className={styles.footerSwitcher} />
+                <LanguageSwitcher locale={locale} className={styles.footerSwitcher} copy={getLanguageSwitcherCopy(locale)} />
             </div>
         </footer>
     );

@@ -2,8 +2,9 @@
 
 import { useContext, useEffect, useRef, useSyncExternalStore, type MouseEvent } from 'react';
 import { usePathname } from 'next/navigation';
-import { SITE_LOCALES, localeNames, siteNavigation, type SiteLocale } from '../../lib/i18n/locales';
+import { SITE_LOCALES, localeNames, type SiteLocale } from '../../lib/i18n/locales';
 import { getLocaleDestination, LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from '../../lib/i18n/routes';
+import { LANGUAGE_SWITCHER_COPY_EN, type LanguageSwitcherCopy } from '../../lib/layout/language-switcher-copy-en';
 import { PATTERN_FILTER_CHANGE_EVENT } from '../../lib/patterns/browser-state';
 import styles from './LanguageSwitcher.module.css';
 import { LanguagePathnameContext } from './LanguagePathnameContext';
@@ -22,7 +23,7 @@ function subscribeToLocation(callback: () => void) {
 const readLocationSuffix = () => window.location.search + window.location.hash;
 const serverLocationSuffix = () => '';
 
-export default function LanguageSwitcher({ locale = 'en', className = '' }: { locale?: SiteLocale; className?: string }) {
+export default function LanguageSwitcher({ locale = 'en', className = '', copy = LANGUAGE_SWITCHER_COPY_EN }: { locale?: SiteLocale; className?: string; copy?: LanguageSwitcherCopy }) {
     const routerPathname = usePathname();
     const pathname = useContext(LanguagePathnameContext) ?? routerPathname ?? '/';
     const suffix = useSyncExternalStore(subscribeToLocation, readLocationSuffix, serverLocationSuffix);
@@ -31,7 +32,6 @@ export default function LanguageSwitcher({ locale = 'en', className = '' }: { lo
     const hash = hashIndex < 0 ? '' : suffix.slice(hashIndex);
     const detailsRef = useRef<HTMLDetailsElement>(null);
     const summaryRef = useRef<HTMLElement>(null);
-    const copy = siteNavigation[locale];
 
     useEffect(() => {
         const dismissOutside = (event: PointerEvent) => {

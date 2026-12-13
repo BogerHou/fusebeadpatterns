@@ -1,7 +1,8 @@
 import { beadLetterLabels } from '../bead-letters/routes';
 import { blockShapeLabels } from '../block-shapes/routes';
 import { brickLabels, brickPaths } from '../brick-mosaic/routes';
-import { siteNavigation, type SiteLocale } from '../i18n/locales';
+import type { SiteLocale } from '../i18n/locales';
+import { siteNavigation } from '../i18n/site-navigation';
 import { localeRoutes } from '../i18n/routes';
 import { bannerLabels } from '../minecraft-banners/routes';
 import { qrBeadLabels } from '../qr-beads/routes';

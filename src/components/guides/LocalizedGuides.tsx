@@ -8,7 +8,7 @@ import GuideSections from './GuideSections';
 import PegboardCalculator from './PegboardCalculator';
 import { getPegboardCalculatorCopy } from '@/lib/guides/pegboard-calculator-copy';
 import type { GuideSection } from '@/app/(english)/guides/guide-data';
-import { siteNavigation } from '@/lib/i18n/locales';
+import { siteNavigation } from '@/lib/i18n/site-navigation';
 import { localeRoutes } from '@/lib/i18n/routes';
 import { getGuideSummaries, getLocalizedGuide, guideUi, type GuideLocale } from '@/lib/guides/localized';
 import { guideHref, guideIndexHref, guideLanguageAlternates, isTranslatedGuideSlug } from '@/lib/guides/routes';

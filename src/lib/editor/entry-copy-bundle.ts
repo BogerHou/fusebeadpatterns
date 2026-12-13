@@ -4,6 +4,7 @@ import { getBeadColorLimitCopy } from './bead-color-limit-copy';
 import { getBoardMaterialsEntryCopy } from './board-materials-entry-copy';
 import { getCraftProgressEntryCopy } from './craft-progress-entry-copy';
 import { EDITOR_ENTRY_COPY_EN, type EditorEntryCopyBundle, type LargePatternTemplates } from './entry-copy-bundle-en';
+import { getLanguageSwitcherCopy } from '../layout/language-switcher';
 import { getProjectOpenCopy } from './project-open-copy';
 import { getSourceBackgroundEntryCopy } from './source-background-entry-copy';
 import { getSourceCropEntryCopy } from './source-crop-entry-copy';
@@ -38,5 +39,6 @@ export function getEditorEntryCopyBundle(locale: SiteLocale = 'en'): EditorEntry
         boardMaterialsEntry: getBoardMaterialsEntryCopy(locale),
         pixelBeadReturnLabel: PIXEL_BEAD_RETURN_LABELS[locale],
         largePatternTemplates: LARGE_PATTERN_TEMPLATES[locale],
+        languageSwitcher: getLanguageSwitcherCopy(locale),
     };
 }

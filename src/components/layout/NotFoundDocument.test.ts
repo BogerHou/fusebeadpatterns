@@ -8,7 +8,7 @@ import ts from 'typescript';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { notFoundCopy } from '../../lib/i18n/not-found';
 import { getLocaleDestination, localeRoutes } from '../../lib/i18n/routes';
-import { siteNavigation } from '../../lib/i18n/locales';
+import { siteNavigation } from '../../lib/i18n/site-navigation';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(import.meta.dirname, '../..');

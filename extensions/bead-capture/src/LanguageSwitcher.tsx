@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef } from 'react';
 import { CaptureSiteContext } from './site-adapter';
-import { SITE_LOCALES, localeNames, siteNavigation, type SiteLocale } from '../../../src/lib/i18n/locales';
+import { SITE_LOCALES, localeNames, type SiteLocale } from '../../../src/lib/i18n/locales';
+import { siteNavigation } from '../../../src/lib/i18n/site-navigation';
 import styles from '../../../src/components/layout/LanguageSwitcher.module.css';
 
 /** Change bundled language in place without reloading the image. */
