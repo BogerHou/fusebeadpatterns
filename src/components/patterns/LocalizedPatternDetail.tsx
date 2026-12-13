@@ -17,6 +17,7 @@ import { patternLanguageAlternates } from '@/lib/i18n/metadata';
 import { PatternGrid } from './PatternCards';
 import { toLocalizedPatternCard } from './LocalizedPatternCatalog';
 import PatternShare from './PatternShare';
+import { getPatternShareCopy } from '@/lib/patterns/share-copy';
 import CoasterInstructions from './CoasterInstructions';
 import OrnamentInstructions from './OrnamentInstructions';
 import { getPatternFanArtNotice } from '@/lib/patterns/fan-art';
@@ -83,7 +84,7 @@ export default function LocalizedPatternDetail({ pattern, locale }: { pattern: P
                         {letterPdf && <p className="mt-2 text-sm leading-7 text-muted">{copy.paperHelp}</p>}
                         <Link href={`/${locale}/editor?pattern=${encodeURIComponent(pattern.id)}`} prefetch={false} {...tracking} data-pattern-event="pattern_editor_open" className="text-link mt-4">{copy.edit} →</Link>
                         <p className="mt-2 text-sm leading-7 text-muted">{copy.brand}</p>
-                        <PatternShare locale={locale} url={`${siteUrl}${href}`} title={title} />
+                        <PatternShare copy={getPatternShareCopy(locale)} url={`${siteUrl}${href}`} title={title} />
                     </div>
                 </div>
                 <div className="mt-12 grid items-start gap-10 lg:grid-cols-2">

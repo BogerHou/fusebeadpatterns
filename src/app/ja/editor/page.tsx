@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Editor from '@/components/editor/Editor';
 import { getEditorMessagesDict } from '@/lib/editor/messages';
+import { getPrivacyPreferencesCopy } from '@/lib/analytics-consent-copy';
 
 export const metadata: Metadata = {
     title: 'アイロンビーズ図案エディター | Fuse Bead Patterns',
@@ -8,4 +9,4 @@ export const metadata: Metadata = {
     alternates: { canonical: '/ja/editor' },
     robots: { index: false, follow: true },
 };
-export default function JapaneseEditor() { return <Editor mode="editor" locale="ja" messages={getEditorMessagesDict('ja')} />; }
+export default function JapaneseEditor() { return <Editor mode="editor" locale="ja" messages={getEditorMessagesDict('ja')} privacyCopy={getPrivacyPreferencesCopy('ja')} />; }

@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { type ReactElement } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { getPrivacyPreferencesCopy } from '../../lib/analytics-consent-copy';
 import PrivacyPreferencesButton from './PrivacyPreferencesButton';
 
 const runtime = vi.hoisted(() => ({
@@ -35,7 +37,7 @@ beforeEach(() => {
 
 function controls(locale: 'en' | 'de' | 'fr' | 'ja' = 'en') {
     type Node = ReactElement<{ children: Node[] | string; onClick: () => void }>;
-    const output = PrivacyPreferencesButton({ locale }) as Node;
+    const output = PrivacyPreferencesButton({ copy: getPrivacyPreferencesCopy(locale) }) as Node;
     const children = output.props.children as Node[];
     const dialog = children.find(child => child.type === 'dialog')!;
     const actions = (dialog.props.children as Node[]).find(child => child.type === 'div')!;
@@ -43,8 +45,15 @@ function controls(locale: 'en' | 'de' | 'fr' | 'ja' = 'en') {
 }
 
 describe('first-visit analytics choice', () => {
+    it('does not bundle multi-locale copy tables inside the client component', () => {
+        const source = readFileSync(new URL('./PrivacyPreferencesButton.tsx', import.meta.url), 'utf8');
+        expect(source).not.toContain('Optionale Analyse');
+        expect(source).not.toContain('Statistiques facultatives');
+        expect(source).not.toContain('任意のアクセス解析');
+    });
+
     it.each(['en', 'de', 'fr', 'ja'] as const)('keeps the compact editor control named and usable in %s', locale => {
-        const output = PrivacyPreferencesButton({ locale, compact: true }) as ReactElement<{ children: ReactElement[] }>;
+        const output = PrivacyPreferencesButton({ copy: getPrivacyPreferencesCopy(locale), compact: true }) as ReactElement<{ children: ReactElement[] }>;
         const trigger = output.props.children.find(child => child.type === 'button') as ReactElement<{ 'aria-label': string; title: string; onClick: () => void }>;
         expect(trigger.props['aria-label']).toBeTruthy();
         expect(trigger.props.title).toBe(trigger.props['aria-label']);
@@ -108,7 +117,7 @@ describe('privacy dialog keyboard isolation', () => {
     });
 
     it('intercepts in capture instead and does not cancel Escape, Tab or button defaults', () => {
-        const output = PrivacyPreferencesButton({ locale: 'en' }) as ReactElement<{ children: ReactElement[] }>;
+        const output = PrivacyPreferencesButton({ copy: getPrivacyPreferencesCopy('en') }) as ReactElement<{ children: ReactElement[] }>;
         const dialog = output.props.children.find(child => child.type === 'dialog') as ReactElement<{
             onKeyDownCapture: (event: Event) => void;
             onKeyDown?: (event: Event) => void;

@@ -12,6 +12,7 @@ import { blockShapeLabels, blockShapePaths } from '@/lib/block-shapes/routes';
 import LanguageSwitcher from './LanguageSwitcher';
 import styles from './LanguageSwitcher.module.css';
 import PrivacyPreferencesButton from '@/components/analytics/PrivacyPreferencesButton';
+import { getPrivacyPreferencesCopy } from '@/lib/analytics-consent-copy';
 import AdSenseScript from '@/components/analytics/AdSenseScript';
 
 type SiteFooterSection =
@@ -199,7 +200,7 @@ export default function SiteFooter({
             </div>
             <div className={`footer-note ${styles.footerNote}`}>
                 <span>&copy; {COPYRIGHT_YEAR} Fuse Bead Patterns. {copy.copyright}</span>
-                <PrivacyPreferencesButton locale={locale} />
+                <PrivacyPreferencesButton copy={getPrivacyPreferencesCopy(locale)} />
                 <LanguageSwitcher locale={locale} className={styles.footerSwitcher} />
             </div>
         </footer>

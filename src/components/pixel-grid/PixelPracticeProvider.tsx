@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { createPixelPracticeBridge, type PixelPracticeId } from '@/lib/pixel-grid/practice';
+import { createPixelPracticeBridge, type PixelPracticeId } from '@/lib/pixel-grid/practice-bridge';
 import styles from './PixelConversionExamples.module.css';
 
 const PracticeContext = createContext<ReturnType<typeof createPixelPracticeBridge> | null>(null);

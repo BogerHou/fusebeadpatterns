@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from 'react';
 import { Undo2, Redo2 } from 'lucide-react';
 import dynamic from 'next/dynamic';
-import { decodePixelPracticeImage, openPixelPractice, type PixelPracticeId } from '@/lib/pixel-grid/practice';
+import type { PixelPracticeId } from '@/lib/pixel-grid/practice-bridge';
 import { usePixelPracticeRegistration } from './PixelPracticeProvider';
 import { cropPixelSource, validatePixelSourceCrop, type PixelSourceCrop } from '@/lib/pixel-grid/source-crop';
 import { savePixelBeadTransfer, readPixelBeadReturn, finishPixelBeadReturn, isPixelBeadReturn, clearPixelBeadReturnQuery } from '@/lib/pixel-grid/bead-transfer';
@@ -725,6 +725,8 @@ export default function PixelGridWorkspace({ locale = 'en', experience = 'grid',
             practiceController.current = controller;
             const timeout = window.setTimeout(() => controller.abort(), 15_000);
             try {
+                const { decodePixelPracticeImage, openPixelPractice } = await import('@/lib/pixel-grid/practice');
+                if (!current()) return;
                 const result = await openPixelPractice(id, {
                     signal: controller.signal, current, fetch: window.fetch.bind(window), decode: decodePixelPracticeImage, converter,
                     needsConfirmation: () => dirtyRef.current || strokeRef.current !== null || hasPixelLocaleWork({

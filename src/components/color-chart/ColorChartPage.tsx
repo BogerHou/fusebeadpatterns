@@ -31,7 +31,7 @@ export default function ColorChartPage({ locale }: { locale: SiteLocale }) {
             <h1 className="page-heading">{copy.heading}</h1>
             <p className="mt-4 max-w-[70ch] text-base leading-7 text-muted">{copy.intro}</p>
             <ColorLabelDownloads locale={locale} />
-            <ColorChart colors={chart.colors} locale={locale} />
+            <ColorChart colors={chart.colors} locale={locale} copy={copy} />
             <section aria-labelledby="color-chart-about" className="mt-10 max-w-[75ch] border-t border-line pt-8">
                 <h2 id="color-chart-about" className="section-heading">{copy.aboutTitle}</h2>
                 <p className="mt-4 leading-7 text-muted">{copy.about}</p>

@@ -55,17 +55,18 @@ const SourceBackgroundDialog = dynamic(
 );
 import { preparePixelBeadEditorDraft } from '@/lib/editor/pixel-bead-entry';
 import { getPixelBeadReturnHref, PIXEL_BEAD_QUERY } from '@/lib/pixel-grid/bead-return-href';
-import { PIXEL_BEAD_RETURN_LABELS } from '@/lib/pixel-grid/bead-entry-copy';
+import { PIXEL_BEAD_RETURN_LABELS } from '@/lib/pixel-grid/bead-return-labels';
 import { EditorSection } from './EditorSection';
 import { PdfScaleField } from './PdfScaleField';
 import { PdfPaperField } from './PdfPaperField';
 import { BoardMaterialsPanel, type BoardMaterialsView } from './BoardMaterialsPanel';
 import { getBoardMaterials, getBoardSummaries, type BoardSelection } from '@/lib/editor/board-materials';
-import { getBoardMaterialsCopy } from '@/lib/editor/board-materials-copy';
+import { getBoardMaterialsEntryCopy } from '@/lib/editor/board-materials-entry-copy';
 import { useDialogFocus } from './useDialogFocus';
 import './editor-studio.css';
 import LanguageSwitcher from '@/components/layout/LanguageSwitcher';
 import PrivacyPreferencesButton from '@/components/analytics/PrivacyPreferencesButton';
+import { PRIVACY_PREFERENCES_COPY_EN, type PrivacyPreferencesCopy } from '@/lib/analytics-consent-copy-en';
 import type { SiteLocale } from '@/lib/i18n/locales';
 import { localeRoutes, LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from '@/lib/i18n/routes';
 import { createEditorTranslator, formatEditorErrorMessage, formatEditorNumber, type EditorMessagesDict } from '@/lib/editor/translator';
@@ -85,7 +86,6 @@ import { limitPatternBeadColors } from '@/lib/editor/pattern-quantization';
 import { normalizeMaxBeadColors } from '@/lib/editor/brand-color-limit';
 import { SourceImageTransactions, readSourceImageFile, prepareSourceImagePattern, commitSourceImageCanvas, type PreparedSourceImage } from '@/lib/editor/source-image-transaction';
 import { getProjectOpenCopy } from '@/lib/editor/project-open-copy';
-import { prepareEditorProjectFile } from '@/lib/editor/project-file-preparation';
 import { DEFAULT_EDITOR_PALETTE_ID as DEFAULT_PALETTE_ID, getInitialEditorConfiguration } from '@/lib/editor/initial-configuration';
 import { HomeHostImageRequests, type EditorHomeHost } from '@/lib/editor/home-host';
 
@@ -138,8 +138,6 @@ import {
     updatePatternUsage,
     type PatternPatch,
 } from '@/lib/editor/pattern-history';
-import { drawGridExportPattern } from '@/lib/editor/grid-export';
-import { exportEditorPattern } from '@/lib/editor/pattern-export';
 import { MAX_RASTER_CANVAS_PIXELS } from '@/lib/core/printer/raster';
 import { remapPatternPalette } from '@/lib/editor/pattern-palette';
 import { applyFreshPaletteDefaults } from '@/lib/editor/palette-defaults';
@@ -159,7 +157,6 @@ import {
 } from '@/lib/editor/palette-state';
 import { buildEditorProject } from '@/lib/editor/project';
 import { getFirstImageFile } from '@/lib/editor/upload';
-import { trackPatternEvent } from '@/lib/analytics';
 import type { Project } from '@/lib/core/model/project/project.model';
 import {
     Palette,
@@ -280,6 +277,7 @@ type EditorProps = {
     initialPaletteId?: string;
     homeHost?: EditorHomeHost;
     messages?: EditorMessagesDict;
+    privacyCopy?: PrivacyPreferencesCopy;
 };
 
 const EDITOR_TOOLS: {
@@ -494,7 +492,7 @@ function PixelBeadRequest(props: ComponentProps<typeof PixelBeadEntry>) {
     return query === null ? null : <PixelBeadEntry {...props} />;
 }
 
-export default function Editor({ mode = 'home', locale = 'en', initialPaletteId, homeHost, messages }: EditorProps) {
+export default function Editor({ mode = 'home', locale = 'en', initialPaletteId, homeHost, messages, privacyCopy = PRIVACY_PREFERENCES_COPY_EN }: EditorProps) {
     const hasHomeHost = Boolean(homeHost);
     const t = useMemo(() => createEditorTranslator(messages), [messages]);
     const localHome = localeRoutes[locale].home;
@@ -3661,6 +3659,8 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
             if (!isCurrent()) return;
             // Decode images, validate the saved grid against its board and
             // prepare a detached document before touching accepted work.
+            const { prepareEditorProjectFile } = await import('@/lib/editor/project-file-preparation');
+            if (!isCurrent()) return;
             const candidate = await prepareEditorProjectFile(draft, controller.signal, { loadPalette });
             if (!isCurrent()) return;
             if (isProjectFileOpenBusy()) { setErrorMessage(copy.busy); return; }
@@ -3701,7 +3701,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
         }
     };
 
-    const handleGridExport = (
+    const handleGridExport = async (
         pattern: Uint8ClampedArray,
         width: number,
         height: number,
@@ -3719,6 +3719,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
         if (cellSize < 1 || width * cellSize > 16_384 || height * cellSize > 16_384) {
             throw new Error('The grid is too large to export as a PNG.');
         }
+        const { drawGridExportPattern } = await import('@/lib/editor/grid-export');
         const exportCanvas = document.createElement('canvas');
         exportCanvas.width = width * cellSize;
         exportCanvas.height = height * cellSize;
@@ -3808,6 +3809,10 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
 
         try {
             await waitForNextPaint();
+            const [{ exportEditorPattern }, { trackPatternEvent }] = await Promise.all([
+                import('@/lib/editor/pattern-export'),
+                import('@/lib/analytics'),
+            ]);
             await exportEditorPattern({
                 exportId,
                 locale,
@@ -3838,7 +3843,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
                 error instanceof Error
                     ? error.message
                     : 'Unexpected export error.';
-            setErrorMessage(selectedPdfBoard ? getBoardMaterialsCopy(locale).error : `${nextMessage}${EXPORT_ERROR_RECOVERY_ADVICE}`);
+            setErrorMessage(selectedPdfBoard ? getBoardMaterialsEntryCopy(locale).error : `${nextMessage}${EXPORT_ERROR_RECOVERY_ADVICE}`);
         } finally {
             exportInProgressRef.current = false;
             setExportingId(null);
@@ -4117,7 +4122,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
                                 {t("Editor")}
                             </h1>
                             <LanguageSwitcher locale={locale} className="editor-language-switcher" />
-                            <PrivacyPreferencesButton locale={locale} compact />
+                            <PrivacyPreferencesButton copy={privacyCopy} compact />
                             {pixelReturnHref ? <a href={pixelReturnHref}
                                 className="max-w-32 truncate rounded-md px-2 py-1 text-xs font-semibold text-brutal-black underline underline-offset-2 hover:bg-brand-yellow"
                                 title={PIXEL_BEAD_RETURN_LABELS[locale]}>

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Editor from '@/components/editor/Editor';
 import { getEditorMessagesDict } from '@/lib/editor/messages';
+import { getPrivacyPreferencesCopy } from '@/lib/analytics-consent-copy';
 import { guidePages } from '@/app/(english)/guides/guide-data';
 import { getGuideSummaries } from '@/lib/guides/localized';
 import { localizedHomeCopy, localizedHomeSections } from '@/lib/i18n/home';
@@ -85,7 +86,7 @@ export default function HomePage({ locale, structuredData, faqs: englishFaqs = [
                 <FeaturedPatterns locale={locale} />
 
                 <HomeGeneratorSection locale={locale}>
-                    <Editor locale={locale} messages={getEditorMessagesDict(locale)} />
+                    <Editor locale={locale} messages={getEditorMessagesDict(locale)} privacyCopy={getPrivacyPreferencesCopy(locale)} />
                 </HomeGeneratorSection>
 
                 <p className="-mt-10 mb-14 text-sm leading-6 text-muted min-[761px]:-mt-16 min-[761px]:mb-[88px]">

@@ -8,7 +8,6 @@ import { createLoomChartWithDefaults, createLoomMessages, formatLoomError, type 
 import { LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from '@/lib/i18n/routes';
 import { LOOM_LOCALE_STORAGE_KEY, consumeLoomLocaleSnapshot, consumeLargeLoomLocaleSnapshot, hasLargeLoomLocaleSnapshot, isLoomLocaleNavigation, saveLoomLocaleSnapshot, saveLargeLoomLocaleSnapshot, type LoomLocaleSnapshot, type LoomZoom } from '@/lib/bead-loom/locale-navigation';
 import { loomSymbolInk } from '@/lib/bead-loom/contrast';
-import { getLoomPattern, getLoomPatternChart } from '@/lib/bead-loom/patterns';
 import { trackBeadLoomExport } from '@/lib/tool-analytics';
 import { LOOM_WORKSPACE_FORMAT, MAX_LOOM_WORKSPACE_BYTES, LoomWorkspaceError, parseLoomWorkspaceProject, serializeLoomWorkspaceProject } from '@/lib/bead-loom/workspace-project';
 import styles from './LoomWorkspace.module.css';
@@ -188,20 +187,38 @@ export default function LoomWorkspace({ locale = 'en', bundle }: { locale?: Loom
             setCursor(snapshot.cursor); setSourceName(snapshot.sourceName); setMode(snapshot.mode); setPaper(snapshot.paper);
             sync(); setStatus({ text: text.languageRestored, error: false });
         } else if (allowPattern && !patternOpened.current) {
-            patternOpened.current = true;
             const id = new URL(window.location.href).searchParams.get('pattern');
-            if (id && getLoomPattern(id)) {
-                const next = getLoomPatternChart(id, locale);
-                saved.current = next;
-                history.current = { past: [], future: [] };
-                publish(next, true);
-                setSelected(next.palette[1]?.id ?? next.palette[0].id);
-                setReplaceTarget(next.backgroundId);
-                setStatus({ text: text.chartReady, error: false });
+            if (!id) {
+                patternOpened.current = true;
+                localeReady.current = true;
+                return;
             }
+            const token = ++operation.current.generation;
+            busyRef.current = true; setBusyMessage(text.preparing); setBusy(true);
+            void import('@/lib/bead-loom/patterns').then(({ getLoomPattern, getLoomPatternChart }) => {
+                if (!mounted.current || operation.current.generation !== token) return;
+                patternOpened.current = true;
+                if (getLoomPattern(id)) {
+                    const next = getLoomPatternChart(id, locale);
+                    saved.current = next;
+                    history.current = { past: [], future: [] };
+                    publish(next, true);
+                    setSelected(next.palette[1]?.id ?? next.palette[0].id);
+                    setReplaceTarget(next.backgroundId);
+                    setStatus({ text: text.chartReady, error: false });
+                }
+            }).catch(() => {
+                if (mounted.current && operation.current.generation === token) patternOpened.current = true;
+            }).finally(() => {
+                if (mounted.current && operation.current.generation === token) {
+                    busyRef.current = false; setBusy(false);
+                    localeReady.current = true;
+                }
+            });
+            return;
         }
         localeReady.current = true;
-    }, [sync, publish, locale, text.chartReady, text.languageRestored]);
+    }, [sync, publish, locale, text.chartReady, text.languageRestored, text.preparing]);
     const protectLocaleRecovery = useCallback(() => {
         largeLocaleRestore.current = null;
         busyRef.current = false; setBusy(false); localeReady.current = false;

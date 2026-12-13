@@ -3,17 +3,18 @@
 import { useId, useRef, useState } from 'react';
 import type { ColorChartColor } from '@/lib/color-chart/data';
 import type { SiteLocale } from '@/lib/i18n/locales';
-import { formatColorChartResults, getColorChartCopy } from '@/lib/color-chart/copy';
+import type { ColorChartCopy } from '@/lib/color-chart/copy';
 import { filterColorChartColors } from '@/lib/color-chart/search';
 import styles from './ColorChart.module.css';
 
 export interface ColorChartProps {
     colors: ColorChartColor[];
     locale: SiteLocale;
+    copy: ColorChartCopy;
 }
 
-export default function ColorChart({ colors, locale }: ColorChartProps) {
-    const copy = getColorChartCopy(locale);
+export default function ColorChart({ colors, locale, copy }: ColorChartProps) {
+    const numbers = new Intl.NumberFormat(locale);
     const [query, setQuery] = useState('');
     const inputRef = useRef<HTMLInputElement>(null);
     const id = useId();
@@ -47,7 +48,7 @@ export default function ColorChart({ colors, locale }: ColorChartProps) {
             </div>
             <div className={styles.notes}>
                 <p id={resultsId} className={styles.results} role="status" aria-live="polite" aria-atomic="true">
-                    {formatColorChartResults(locale, visibleColors.length, colors.length)}
+                    {copy.results.replace('{count}', numbers.format(visibleColors.length)).replace('{total}', numbers.format(colors.length))}
                 </p>
                 <p id={noteId} className={styles.namesNote}>{copy.namesNote}</p>
             </div>

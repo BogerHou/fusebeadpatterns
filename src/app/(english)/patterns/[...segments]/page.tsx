@@ -9,6 +9,7 @@ import SiteFooter from '@/components/layout/SiteFooter';
 import { PatternGrid, toPatternCard } from '@/components/patterns/PatternCards';
 import PatternTopicPage from '@/components/patterns/PatternTopicPage';
 import PatternShare from '@/components/patterns/PatternShare';
+import { getPatternShareCopy } from '@/lib/patterns/share-copy';
 import CoasterInstructions from '@/components/patterns/CoasterInstructions';
 import OrnamentInstructions from '@/components/patterns/OrnamentInstructions';
 import { patterns, patternCollections, getPatternBySlug, getCollectionBySlug, getPatternsForCollection, getPatternHref, type Pattern } from '@/lib/patterns/catalog';
@@ -109,7 +110,7 @@ function PatternDetail({ pattern }: { pattern: Pattern }) {
                         {pattern.assets.pdfLetter && <p className="mt-2 text-sm leading-6 text-[#59685d]">Choose A4 or US Letter to match your paper.</p>}
                         <Link href={`/editor?pattern=${pattern.id}`} prefetch={false} data-pattern-event="pattern_editor_open" data-pattern-id={pattern.id} data-pattern-palette="perler" data-pattern-entry="pattern_detail" className="text-link mt-5 inline-flex min-h-11 items-center">Open in editor <span aria-hidden="true" className="ml-2">→</span></Link>
                         <p className="text-sm leading-6 text-[#59685d]">Adjust individual beads or colors, then save your own version. These downloads use Perler colors. For Hama or Artkal, change the color brand in the editor and export a new pattern. <Link href={brandGuideHref} className="text-link">How to switch bead brands</Link>.</p>
-                        <PatternShare key={href} url={`${siteUrl}${href}`} title={patternPageTitle(pattern)} />
+                        <PatternShare key={href} copy={getPatternShareCopy('en')} url={`${siteUrl}${href}`} title={patternPageTitle(pattern)} />
                     </div>
                 </div>
                 <div className="mt-14 grid items-start gap-10 lg:grid-cols-[1.08fr_1fr] lg:gap-14">

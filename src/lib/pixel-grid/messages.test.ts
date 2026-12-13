@@ -20,6 +20,7 @@ import * as cropCopy from './crop-copy';
 import * as cropEntryCopy from './crop-entry-copy';
 import * as sourceCrop from './source-crop';
 import * as practice from './practice';
+import * as practiceBridge from './practice-bridge';
 import * as practiceCopy from './practice-copy';
 import * as beadCopy from './bead-copy';
 import * as beadEntryCopy from './bead-entry-copy';
@@ -174,8 +175,8 @@ describe('pixel grid localization', () => {
         const stripTypeImports = (code: string) => code.replace(/^\s*import\s+type\b[^;]+;/gm, '');
         expect(stripTypeImports(runtimeSource)).not.toMatch(/['"]\.\/(messages|error-messages|print-copy|practice-copy|bead-entry-copy|crop-entry-copy)['"]/);
         expect(stripTypeImports(practiceSource)).not.toMatch(/['"]\.\/messages['"]/);
-        expect(stripTypeImports(workspaceSource)).not.toMatch(/@\/lib\/pixel-grid\/(messages|error-messages|print-copy|practice-copy|bead-entry-copy|crop-entry-copy)['"]/);
-        expect(stripTypeImports(providerSource)).not.toMatch(/@\/lib\/pixel-grid\/(messages|practice-copy)['"]/);
+        expect(stripTypeImports(workspaceSource)).not.toMatch(/from\s+['"]@\/lib\/pixel-grid\/(messages|error-messages|print-copy|practice-copy|bead-entry-copy|crop-entry-copy|practice)['"]/);
+        expect(stripTypeImports(providerSource)).not.toMatch(/from\s+['"]@\/lib\/pixel-grid\/(messages|practice-copy|practice)['"]/);
 
         const bundle = messages.getPixelGridLocaleBundle(locale);
         const runtime = messagesRuntime.createPixelGridMessages(bundle);
@@ -260,6 +261,7 @@ function workspace(overrides: Record<string, unknown> = {}, globals: Record<stri
         if (id === '@/lib/pixel-grid/crop-entry-copy') return cropEntryCopy;
         if (id === '@/lib/pixel-grid/source-crop') return sourceCrop;
         if (id === '@/lib/pixel-grid/practice') return practice;
+        if (id === '@/lib/pixel-grid/practice-bridge') return practiceBridge;
         if (id === '@/lib/pixel-grid/practice-copy') return practiceCopy;
         if (id === './PixelPracticeProvider') return { usePixelPracticeRegistration() {} };
         if (id === '@/lib/pixel-grid/messages') return messages;
@@ -651,7 +653,7 @@ describe('one-click examples through the real workspace handler', () => {
         ui.click(beadCopy.getPixelBeadCopy('en').open); expect(ui.practiceEnabled()).toBe(false);
         ui.startPractice('cat-64-original'); expect(fetch).not.toHaveBeenCalled();
         invoke(ui.beadDialog(), 'onClose'); ui.render();
-        ui.startPractice('cat-64-original'); ui.startPractice('cat-32-original'); expect(fetch).toHaveBeenCalledOnce();
+        ui.startPractice('cat-64-original'); ui.startPractice('cat-32-original'); await vi.waitFor(() => expect(fetch).toHaveBeenCalledOnce());
         ui.unmount(); const before = ui.inspectWork(); release(validResponse()); await ui.settle();
         ui.startPractice('cat-32-original'); expect(fetch).toHaveBeenCalledOnce(); expect(ui.inspectWork()).toEqual(before);
     });

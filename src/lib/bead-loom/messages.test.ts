@@ -66,7 +66,7 @@ describe('bead loom native UI and errors', () => {
         const runtimeSource = readFileSync(new URL('./messages-runtime.ts', import.meta.url), 'utf8');
         const workspaceSource = readFileSync(new URL('../../components/bead-loom/LoomWorkspace.tsx', import.meta.url), 'utf8');
         expect(runtimeSource).not.toMatch(/['"]\.\/messages['"]/);
-        expect(workspaceSource).not.toMatch(/@\/lib\/bead-loom\/messages['"]|@\/lib\/bead-loom\/workspace-copy['"]/);
+        expect(workspaceSource).not.toMatch(/@\/lib\/bead-loom\/messages['"]|@\/lib\/bead-loom\/workspace-copy['"]|from\s+['"]@\/lib\/bead-loom\/patterns['"]/);
         const bundle = messages.getLoomLocaleBundle(locale);
         const runtime = messagesRuntime.createLoomMessages(bundle);
         const expected = copy[locale];
@@ -328,6 +328,7 @@ describe('actual loom language events and project continuity', () => {
     });
     it.each(['en', 'de', 'fr', 'ja'] as const)('opens the real heart chart from its gallery link in %s', async locale => {
         const ui = interactive(locale, { search: '?pattern=heart-band', strictReplay: true });
+        await ui.settle();
         expect(ui.byId('loom-columns').props.value).toBe('11');
         expect(ui.byId('loom-rows').props.value).toBe('61');
         expect(ui.disabled()).toBe(false); expect(ui.beforeUnload()).toBe(false);
@@ -337,11 +338,13 @@ describe('actual loom language events and project continuity', () => {
     });
     it.each(['', '?pattern=missing', '?pattern=..%2Fprivate'])('keeps the old blank start for an absent or unknown gallery request: %s', async search => {
         const ui = interactive('en', { search });
+        await ui.settle();
         expect(core.parseProject(await (await ui.download(copy.en.saveProject)).blob.text())).toEqual(core.createChart());
         ui.unmount();
     });
     it('restores unsaved edits and pending settings before considering a gallery query on language changes', async () => {
         const ui = interactive('en', { search: '?pattern=heart-band' });
+        await ui.settle();
         const custom = patterns.getLoomPatternChart('heart-band', 'en');
         custom.title = 'My edited chart'; custom.palette[1].name = 'My blue'; custom.palette[1].code = 'OWN-77';
         await ui.loadProject(custom);
@@ -369,8 +372,9 @@ describe('actual loom language events and project continuity', () => {
         expect(ui.switchLanguage(transfer.LOOM_LOCALE_PATHS[1]).defaultPrevented).toBe(true);
         ui.unmount();
     });
-    it('keeps an unmatched pending transfer intact instead of replacing it with a gallery pattern', () => {
+    it('keeps an unmatched pending transfer intact instead of replacing it with a gallery pattern', async () => {
         const ui = interactive('en', { search: '?pattern=heart-band' });
+        await ui.settle();
         ui.change('loom-rows', '72');
         const destination = `https://fusebeadpatterns.art${transfer.LOOM_LOCALE_PATHS[2]}?pattern=heart-band`;
         expect(ui.switchLanguage(destination).defaultPrevented).toBe(false);
@@ -389,6 +393,7 @@ describe('actual loom language events and project continuity', () => {
     });
     it('asks before replacing unsaved edits with another pattern in the same tool', async () => {
         const ui = interactive('en', { search: '?pattern=heart-band' });
+        await ui.settle();
         const original = patterns.getLoomPatternChart('heart-band', 'en');
         const different = original.palette.find(color => color.id !== original.cells[0])!;
         ui.change('loom-selected', different.id); ui.paint();
@@ -399,6 +404,7 @@ describe('actual loom language events and project continuity', () => {
     });
     it.each([['en', 'fr'], ['fr', 'ja'], ['ja', 'de'], ['de', 'en']] as const)('keeps chart/source/history/pending controls when switching %s → %s', async (from, to) => {
         const ui = interactive(from, { search: '?pattern=heart-band' }), custom = core.createChart(4, 3);
+        await ui.settle();
         custom.title = 'User title 青'; custom.palette[0].name = 'CUSTOM IVORY'; custom.palette[1].code = 'B-77';
         await ui.loadProject(custom); await ui.loadImage();
         ui.change('loom-columns', '7'); ui.change('loom-rows', '9'); ui.change('loom-aspect', '1.2');
@@ -441,6 +447,7 @@ describe('actual loom language events and project continuity', () => {
         let release!: () => void;
         const waiting: PixelLocaleStore = { ...records.store, async put(key, raw) { await new Promise<void>(resolve => { release = resolve; }); await records.store.put(key, raw, Date.now() + 300000); } };
         const ui = interactive('fr', { storage: area, store: waiting, search: '?pattern=chevron-band' });
+        await ui.settle();
         await ui.loadImage(); ui.click(copy.fr.convert); ui.paint(); ui.change('loom-paper', 'letter');
         const destination = `https://fusebeadpatterns.art${transfer.LOOM_LOCALE_PATHS[1]}?pattern=chevron-band`;
         expect(ui.switchLanguage(destination).defaultPrevented).toBe(true);

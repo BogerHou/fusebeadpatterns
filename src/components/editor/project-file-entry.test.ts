@@ -97,7 +97,12 @@ function harness({ work = true, recovery = false, host = false } = {}) {
         React: { useEffectEvent: (fn: unknown) => fn },
         useEffect: (fn: () => (() => void) | undefined) => { const cleanup = fn(); if (cleanup) cleanups.push(cleanup); },
         SourceImageTransactions, AbortController, Uint8ClampedArray, Error, JSON, parseEditorProject, getProjectOpenCopy, getBoardOption,
-        prepareEditorProjectFile: prepare, loadPalette, computeUsage, createPatternPreviewDataUrl: preview, commitSourceImageCanvas,
+        prepareEditorProjectFile: prepare,
+        require: (id: string) => {
+            if (id === '@/lib/editor/project-file-preparation') return { prepareEditorProjectFile: prepare };
+            throw new Error(`Unexpected module request: ${id}`);
+        },
+        loadPalette, computeUsage, createPatternPreviewDataUrl: preview, commitSourceImageCanvas,
         syncEditorColorAfterPatternBuild: sync, confirmLargePatternAction: large, canvasRef,
         lastProcessedImageSettingsKeyRef: sourceKey, skipNextPaletteRebuildRef: skipRebuild,
         projectFileTransactionsRef: { current: jobs }, projectFileMountedRef: refs.mounted, projectDocumentAcceptedRef: refs.accepted,

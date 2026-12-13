@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Editor from '@/components/editor/Editor';
 import { getEditorMessagesDict } from '@/lib/editor/messages';
+import { getPrivacyPreferencesCopy } from '@/lib/analytics-consent-copy';
 import Breadcrumbs from '@/components/layout/Breadcrumbs';
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
@@ -46,7 +47,7 @@ export default function HamaMakerPage({ locale }: { locale: SiteLocale }) {
             <h1 className="page-heading">{copy.heading}</h1>
             <p className="mt-4 max-w-[70ch] text-base leading-7 text-muted">{copy.introduction}</p>
             <section id="generator" aria-label={copy.workspace} className="mt-8 scroll-mt-6">
-                <Editor locale={locale} initialPaletteId="hama" messages={getEditorMessagesDict(locale)} />
+                <Editor locale={locale} initialPaletteId="hama" messages={getEditorMessagesDict(locale)} privacyCopy={getPrivacyPreferencesCopy(locale)} />
             </section>
             <HamaMakerExample locale={locale} />
             <section aria-labelledby="hama-maker-steps" className="mt-10 max-w-[75ch] border-t border-line pt-8">
