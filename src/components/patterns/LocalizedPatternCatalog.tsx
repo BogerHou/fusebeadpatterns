@@ -3,6 +3,7 @@ import { getLocalizedPatternName, getLocalizedPatternTitle, getLocalizedPatternI
 import { localizedPatternUi } from '@/lib/patterns/localized-ui';
 import PatternSectionNav from './PatternSectionNav';
 import PatternBrowser from './PatternBrowser';
+import { patternBrowserMessages } from '@/lib/patterns/browser-messages';
 import type { PatternCardData } from './PatternCards';
 import { toPatternCard } from './PatternCards';
 import type { SiteLocale } from '@/lib/i18n/locales';
@@ -28,7 +29,7 @@ export default function LocalizedPatternCatalog({ locale }: { locale: SiteLocale
             <h2 id="all-patterns-heading" className="section-heading">{copy.fullTitle}</h2>
             <p className="mt-3 max-w-3xl text-sm leading-7 text-muted">{copy.intro}</p>
             <PatternSectionNav locale={locale} />
-            <PatternBrowser locale={locale} patterns={browsePatterns.map(pattern => locale === 'en' ? toPatternCard(pattern) : toLocalizedPatternCard(pattern, locale))} collections={patternCollections.map(({ id, title }) => ({ id, title: locale === 'ja' ? ({ pokemon: 'ポケモン', 'super-mario': 'スーパーマリオ', kirby: '星のカービィ' }[id] ?? title) : title }))} />
+            <PatternBrowser locale={locale} copy={patternBrowserMessages[locale]} patterns={browsePatterns.map(pattern => locale === 'en' ? toPatternCard(pattern) : toLocalizedPatternCard(pattern, locale))} collections={patternCollections.map(({ id, title }) => ({ id, title: locale === 'ja' ? ({ pokemon: 'ポケモン', 'super-mario': 'スーパーマリオ', kirby: '星のカービィ' }[id] ?? title) : title }))} />
         </section>
     );
 }

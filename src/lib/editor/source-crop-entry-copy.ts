@@ -1,5 +1,7 @@
 import type { SiteLocale } from '../i18n/locales';
 
+export type SourceCropEntryCopy = typeof copy.en;
+
 const copy = {
     en: {
         open: 'Crop image',
@@ -43,4 +45,4 @@ const copy = {
     },
 } satisfies Record<SiteLocale, Record<string, string>>;
 
-export const getSourceCropEntryCopy = (locale: SiteLocale) => copy[locale];
+export const getSourceCropEntryCopy = (locale: SiteLocale): SourceCropEntryCopy => copy[locale];

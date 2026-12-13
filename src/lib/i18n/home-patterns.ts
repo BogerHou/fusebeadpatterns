@@ -2,6 +2,8 @@ import type { SiteLocale } from './locales';
 
 export const homeFeaturedPatternIds = ['sdv-blue-chicken', 'pokemon-eevee-gen5', 'pokemon-gengar-gen5', 'ghost-cat-pumpkin'] as const;
 
+export type HomePatternCopy = typeof homePatternCopy.en;
+
 export const homePatternCopy = {
     en: {
         eyebrow: 'The pattern library', heading: 'Featured Printable Perler Bead Patterns',

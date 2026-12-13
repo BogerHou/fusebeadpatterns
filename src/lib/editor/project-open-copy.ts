@@ -1,6 +1,6 @@
 import type { SiteLocale } from '../i18n/locales';
 
-type ProjectOpenCopy = {
+export type ProjectOpenCopy = {
     replaceConfirm: string;
     busy: string;
     invalid: string;

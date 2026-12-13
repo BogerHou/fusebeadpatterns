@@ -55,13 +55,11 @@ const SourceBackgroundDialog = dynamic(
 );
 import { preparePixelBeadEditorDraft } from '@/lib/editor/pixel-bead-entry';
 import { getPixelBeadReturnHref, PIXEL_BEAD_QUERY } from '@/lib/pixel-grid/bead-return-href';
-import { PIXEL_BEAD_RETURN_LABELS } from '@/lib/pixel-grid/bead-return-labels';
 import { EditorSection } from './EditorSection';
 import { PdfScaleField } from './PdfScaleField';
 import { PdfPaperField } from './PdfPaperField';
 import { BoardMaterialsPanel, type BoardMaterialsView } from './BoardMaterialsPanel';
 import { getBoardMaterials, getBoardSummaries, type BoardSelection } from '@/lib/editor/board-materials';
-import { getBoardMaterialsEntryCopy } from '@/lib/editor/board-materials-entry-copy';
 import { useDialogFocus } from './useDialogFocus';
 import './editor-studio.css';
 import LanguageSwitcher from '@/components/layout/LanguageSwitcher';
@@ -76,16 +74,12 @@ import { getInitialPdfScaleMode, isMidiActualSizeSupported, resolvePdfScaleMode,
 import { resolvePdfPaperSize, type PdfPaperSize } from '@/lib/editor/pdf-paper';
 import { isEditorPatternSnapshotReady } from '@/lib/editor/draft-readiness';
 import { normalizeSourceCrop, type EditorSourceCrop } from '@/lib/core/utils/image-crop';
-import { getSourceCropEntryCopy } from '@/lib/editor/source-crop-entry-copy';
 import { normalizeSourceBackground, SourceBackgroundError, type SourceBackground } from '@/lib/editor/source-background';
-import { getSourceBackgroundEntryCopy } from '@/lib/editor/source-background-entry-copy';
-import { getBeadColorLimitCopy } from '@/lib/editor/bead-color-limit-copy';
 import type { CraftPattern } from '@/lib/editor/craft-progress';
-import { getCraftProgressEntryCopy } from '@/lib/editor/craft-progress-entry-copy';
 import { limitPatternBeadColors } from '@/lib/editor/pattern-quantization';
 import { normalizeMaxBeadColors } from '@/lib/editor/brand-color-limit';
 import { SourceImageTransactions, readSourceImageFile, prepareSourceImagePattern, commitSourceImageCanvas, type PreparedSourceImage } from '@/lib/editor/source-image-transaction';
-import { getProjectOpenCopy } from '@/lib/editor/project-open-copy';
+import { EDITOR_ENTRY_COPY_EN, type EditorEntryCopyBundle, type LargePatternTemplates } from '@/lib/editor/entry-copy-bundle-en';
 import { DEFAULT_EDITOR_PALETTE_ID as DEFAULT_PALETTE_ID, getInitialEditorConfiguration } from '@/lib/editor/initial-configuration';
 import { HomeHostImageRequests, type EditorHomeHost } from '@/lib/editor/home-host';
 
@@ -278,6 +272,7 @@ type EditorProps = {
     homeHost?: EditorHomeHost;
     messages?: EditorMessagesDict;
     privacyCopy?: PrivacyPreferencesCopy;
+    entryCopy?: EditorEntryCopyBundle;
 };
 
 const EDITOR_TOOLS: {
@@ -399,40 +394,29 @@ function formatBeadCount(beadCount: number, locale: SiteLocale): string {
     return formatEditorNumber(beadCount, locale);
 }
 
-const largePatternTemplates: Record<SiteLocale, { warning: string; confirm: string }> = {
-    en: {
-        warning: '{count} bead positions. Large patterns can process slowly; reduce boards or turn off dithering if it feels stuck.',
-        confirm: 'This setup creates {count} bead positions and may make the browser slow or temporarily unresponsive.\n\nContinue? For faster results, reduce boards or turn off dithering.',
-    },
-    de: {
-        warning: '{count} Perlenpositionen. Große Vorlagen können langsam verarbeitet werden. Reduziere die Plattenzahl oder deaktiviere Dithering.',
-        confirm: 'Diese Einstellung erzeugt {count} Perlenpositionen. Der Browser kann dadurch langsam werden oder vorübergehend nicht reagieren.\n\nFortfahren? Weniger Platten oder kein Dithering beschleunigen die Verarbeitung.',
-    },
-    fr: {
-        warning: '{count} emplacements de perles. Les grands modèles peuvent être lents à traiter ; réduisez les plaques ou désactivez le tramage si nécessaire.',
-        confirm: 'Ce réglage crée {count} emplacements de perles et peut ralentir ou bloquer temporairement le navigateur.\n\nContinuer ? Pour accélérer le traitement, réduisez les plaques ou désactivez le tramage.',
-    },
-    ja: {
-        warning: '{count} 個分の図案です。処理が遅い場合はプレートを減らすかディザリングをオフにしてください。',
-        confirm: '{count} 個分の図案を作成します。ブラウザが遅くなったり、一時的に応答しなくなったりする場合があります。\n\n続行しますか？プレートを減らすかディザリングをオフにすると速くなります。',
-    },
-};
-
-function getLargePatternWarning(beadCount: number, locale: SiteLocale): string | null {
+function getLargePatternWarning(
+    beadCount: number,
+    locale: SiteLocale,
+    templates: LargePatternTemplates = EDITOR_ENTRY_COPY_EN.largePatternTemplates,
+): string | null {
     if (beadCount < LARGE_PATTERN_WARNING_BEAD_COUNT) {
         return null;
     }
 
-    return largePatternTemplates[locale].warning.replace('{count}', formatBeadCount(beadCount, locale));
+    return templates.warning.replace('{count}', formatBeadCount(beadCount, locale));
 }
 
-function confirmLargePatternAction(beadCount: number, locale: SiteLocale): boolean {
+function confirmLargePatternAction(
+    beadCount: number,
+    locale: SiteLocale,
+    templates: LargePatternTemplates = EDITOR_ENTRY_COPY_EN.largePatternTemplates,
+): boolean {
     if (beadCount < LARGE_PATTERN_CONFIRM_BEAD_COUNT) {
         return true;
     }
 
     return window.confirm(
-        largePatternTemplates[locale].confirm.replace('{count}', formatBeadCount(beadCount, locale))
+        templates.confirm.replace('{count}', formatBeadCount(beadCount, locale))
     );
 }
 
@@ -492,13 +476,13 @@ function PixelBeadRequest(props: ComponentProps<typeof PixelBeadEntry>) {
     return query === null ? null : <PixelBeadEntry {...props} />;
 }
 
-export default function Editor({ mode = 'home', locale = 'en', initialPaletteId, homeHost, messages, privacyCopy = PRIVACY_PREFERENCES_COPY_EN }: EditorProps) {
+export default function Editor({ mode = 'home', locale = 'en', initialPaletteId, homeHost, messages, privacyCopy = PRIVACY_PREFERENCES_COPY_EN, entryCopy = EDITOR_ENTRY_COPY_EN }: EditorProps) {
     const hasHomeHost = Boolean(homeHost);
     const t = useMemo(() => createEditorTranslator(messages), [messages]);
     const localHome = localeRoutes[locale].home;
     const localEditor = localeRoutes[locale].editor;
     const number = (value: number) => formatEditorNumber(value, locale);
-    const confirmImageGeneration = React.useEffectEvent((beadCount: number) => confirmLargePatternAction(beadCount, locale));
+    const confirmImageGeneration = React.useEffectEvent((beadCount: number) => confirmLargePatternAction(beadCount, locale, entryCopy.largePatternTemplates));
     const router = useRouter();
     const isEditorPage = mode === 'editor';
     // Freeze entry defaults on mount; prop changes must not replace live work.
@@ -778,10 +762,10 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
         pendingBoardHeight
     );
     const currentLargePatternWarning = getLargePatternWarning(
-        currentPatternBeadCount, locale
+        currentPatternBeadCount, locale, entryCopy.largePatternTemplates
     );
     const pendingLargePatternWarning = getLargePatternWarning(
-        pendingPatternBeadCount, locale
+        pendingPatternBeadCount, locale, entryCopy.largePatternTemplates
     );
     const processingHint =
         currentPatternBeadCount >= LARGE_PATTERN_WARNING_BEAD_COUNT
@@ -2264,19 +2248,19 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
         // transaction could otherwise pair new IDs with old palette entries.
         if (!sourceCandidateControllerRef.current && (processing || imageGenerationRef.current || settingsUpdateRef.current ||
             JSON.stringify(resolvedPaletteIdsRef.current) !== JSON.stringify(selectedPaletteIds))) {
-            setErrorMessage(getSourceCropEntryCopy(locale).wait);
+            setErrorMessage(entryCopy.sourceCropEntry.wait);
             return false;
         }
         let normalized: EditorSourceCrop | null;
         try { normalized = normalizeSourceCrop(crop); }
-        catch { setSourceCropError(getSourceCropEntryCopy(locale).invalid); return false; }
+        catch { setSourceCropError(entryCopy.sourceCropEntry.invalid); return false; }
         if (kind === 'crop' && sourceMode === 'image' && imageSrc === input &&
             JSON.stringify(normalized) === JSON.stringify(sourceCrop)) {
             setIsSourceCropOpen(false);
             return true;
         }
-        if (!confirmLargePatternAction(currentPatternBeadCount, locale)) {
-            setSourceCropError(getSourceCropEntryCopy(locale).error);
+        if (!confirmLargePatternAction(currentPatternBeadCount, locale, entryCopy.largePatternTemplates)) {
+            setSourceCropError(entryCopy.sourceCropEntry.error);
             return false;
         }
         finishActiveStroke();
@@ -2350,10 +2334,10 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
             });
         } catch {
             if (jobs.isCurrent(controller)) {
-                const message = getSourceCropEntryCopy(locale).error;
+                const message = entryCopy.sourceCropEntry.error;
                 if (kind === 'crop') setSourceCropError(message);
-                else if (kind === 'limit-source') setColorLimitError(getBeadColorLimitCopy(locale).error);
-                else setErrorMessage(getSourceCropEntryCopy(locale).uploadError);
+                else if (kind === 'limit-source') setColorLimitError(entryCopy.beadColorLimit.error);
+                else setErrorMessage(entryCopy.sourceCropEntry.uploadError);
             }
             return false;
         } finally {
@@ -2388,11 +2372,11 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
         homeHostSourceRef.current = controller;
         void running.then(accepted => {
             if (!projectFileMountedRef.current || !homeHostImagesRef.current.isCurrent(request)) return;
-            if (!accepted) callbacks.onImageError?.(incoming.id, new Error(getSourceCropEntryCopy(locale).uploadError));
+            if (!accepted) callbacks.onImageError?.(incoming.id, new Error(entryCopy.sourceCropEntry.uploadError));
             callbacks.onImageConsumed?.(incoming.id);
         }).catch(() => {
             if (!projectFileMountedRef.current || !homeHostImagesRef.current.isCurrent(request)) return;
-            callbacks.onImageError?.(incoming.id, new Error(getSourceCropEntryCopy(locale).uploadError));
+            callbacks.onImageError?.(incoming.id, new Error(entryCopy.sourceCropEntry.uploadError));
             callbacks.onImageConsumed?.(incoming.id);
         }).finally(() => {
             if (homeHostSourceRef.current === controller) homeHostSourceRef.current = null;
@@ -2467,11 +2451,11 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
             JSON.stringify(resolvedPaletteIdsRef.current) !== JSON.stringify(selectedPaletteIds)) return false;
         let background: SourceBackground | null;
         try { background = normalizeSourceBackground(candidate); }
-        catch { setSourceBackgroundError(getSourceBackgroundEntryCopy(locale).invalid); return false; }
+        catch { setSourceBackgroundError(entryCopy.sourceBackgroundEntry.invalid); return false; }
         finishActiveStroke();
         const project = currentProjectRef.current, pixels = reducedColorRef.current, canvas = canvasRef.current;
         if (!project || !pixels || !canvas || !isEditorPatternSnapshotReady(pixels, canvas, previewSize)) return false;
-        if (!confirmLargePatternAction(currentPatternBeadCount, locale)) return false;
+        if (!confirmLargePatternAction(currentPatternBeadCount, locale, entryCopy.largePatternTemplates)) return false;
         const before = pixels.slice(), history = patternHistoryRef.current;
         const width = canvas.width, height = canvas.height, src = imageSrc;
         const jobs = sourceTransactionsRef.current, controller = jobs.begin();
@@ -2517,7 +2501,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
             });
         } catch (error) {
             if (jobs.isCurrent(controller)) setSourceBackgroundError(error instanceof SourceBackgroundError && error.code === 'IMAGE_TOO_LARGE'
-                ? getSourceBackgroundEntryCopy(locale).limitError : getSourceBackgroundEntryCopy(locale).error);
+                ? entryCopy.sourceBackgroundEntry.limitError : entryCopy.sourceBackgroundEntry.error);
             return false;
         } finally {
             if (jobs.finish(controller)) {
@@ -2544,15 +2528,15 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
             <button type="button" onClick={openSourceCrop}
                 disabled={processing || exportingId !== null || isLibraryPatternLoading}
                 className="min-h-11 w-full rounded-lg border border-[#768b7c] bg-white px-3 py-2 text-xs font-semibold text-brutal-black hover:bg-brand-cyan disabled:opacity-50">
-                {getSourceCropEntryCopy(locale).open}
+                {entryCopy.sourceCropEntry.open}
             </button>
             <button type="button" onClick={openSourceBackground}
                 disabled={processing || exportingId !== null || isLibraryPatternLoading || !hasEditablePattern || (isEditorPage && hasPendingPatternSettings)}
                 className="min-h-11 w-full rounded-lg border border-[#768b7c] bg-white px-3 py-2 text-xs font-semibold text-brutal-black hover:bg-brand-cyan disabled:opacity-50">
-                {getSourceBackgroundEntryCopy(locale).open}
+                {entryCopy.sourceBackgroundEntry.open}
             </button>
-            {sourceBackground ? <p className="text-xs leading-5 text-muted">{getSourceBackgroundEntryCopy(locale).applied}</p> : null}
-            {sourceCrop ? <p className="text-xs leading-5 text-muted">{getSourceCropEntryCopy(locale).applied} · {sourceCrop.width} × {sourceCrop.height} {getSourceCropEntryCopy(locale).pixelUnit}</p> : null}
+            {sourceBackground ? <p className="text-xs leading-5 text-muted">{entryCopy.sourceBackgroundEntry.applied}</p> : null}
+            {sourceCrop ? <p className="text-xs leading-5 text-muted">{entryCopy.sourceCropEntry.applied} · {sourceCrop.width} × {sourceCrop.height} {entryCopy.sourceCropEntry.pixelUnit}</p> : null}
         </div>
     ) : null;
 
@@ -2572,7 +2556,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
             if (!/^\d{1,3}$/.test(pendingMaxBeadColorsText)) throw new RangeError('Invalid color limit.');
             return normalizeMaxBeadColors(Number(pendingMaxBeadColorsText));
         } catch {
-            setColorLimitError(getBeadColorLimitCopy(locale).invalid);
+            setColorLimitError(entryCopy.beadColorLimit.invalid);
             return undefined;
         }
     };
@@ -2587,7 +2571,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
         finishActiveStroke();
         const project = currentProjectRef.current, pixels = reducedColorRef.current, canvas = canvasRef.current;
         if (!project || !pixels || !canvas || !isEditorPatternSnapshotReady(pixels, canvas, previewSize)) return;
-        if (!confirmLargePatternAction(currentPatternBeadCount, locale)) return;
+        if (!confirmLargePatternAction(currentPatternBeadCount, locale, entryCopy.largePatternTemplates)) return;
         const jobs = sourceTransactionsRef.current, controller = jobs.begin();
         sourceCandidateControllerRef.current = controller;
         imageGenerationRef.current = controller;
@@ -2632,7 +2616,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
                 setIsColorLimitOpen(false);
             });
         } catch {
-            if (jobs.isCurrent(controller)) setColorLimitError(getBeadColorLimitCopy(locale).error);
+            if (jobs.isCurrent(controller)) setColorLimitError(entryCopy.beadColorLimit.error);
         } finally {
             if (jobs.finish(controller)) {
                 sourceCandidateControllerRef.current = null;
@@ -2648,7 +2632,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
         const limit = readPendingColorLimit();
         if (limit === undefined || !imageSrc || sourceMode !== 'image' || colorLimitBusy ||
             (isEditorPage && hasPendingPatternSettings)) return;
-        if (hasManualPatternChanges && !window.confirm(getBeadColorLimitCopy(locale).sourceWarning)) return;
+        if (hasManualPatternChanges && !window.confirm(entryCopy.beadColorLimit.sourceWarning)) return;
         setColorLimitBusy(true);
         const running = runSourceCandidate(imageSrc, sourceCrop, 'limit-source', limit);
         const controller = sourceCandidateControllerRef.current;
@@ -2661,12 +2645,12 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
         <div>
         <button type="button" onClick={openColorLimit}
             disabled={processing || exportingId !== null || isLibraryPatternLoading || !hasEditablePattern || (isEditorPage && hasPendingPatternSettings)}
-            title={isEditorPage && hasPendingPatternSettings ? getBeadColorLimitCopy(locale).applySettingsHint : undefined}
+            title={isEditorPage && hasPendingPatternSettings ? entryCopy.beadColorLimit.applySettingsHint : undefined}
             className="mt-2 min-h-11 w-full rounded-lg border border-[#768b7c] bg-white px-3 py-2 text-xs font-semibold text-brutal-black hover:bg-brand-cyan disabled:opacity-50">
-            {getBeadColorLimitCopy(locale).open}
+            {entryCopy.beadColorLimit.open}
         </button>
-        {maxBeadColors !== null ? <p className="mt-1 text-xs leading-5 text-muted">{getBeadColorLimitCopy(locale).appliedLimit.replace('{count}', number(maxBeadColors))}</p> : null}
-        {isEditorPage && hasPendingPatternSettings ? <p className="mt-1 text-xs leading-5 text-muted">{getBeadColorLimitCopy(locale).applySettingsHint}</p> : null}
+        {maxBeadColors !== null ? <p className="mt-1 text-xs leading-5 text-muted">{entryCopy.beadColorLimit.appliedLimit.replace('{count}', number(maxBeadColors))}</p> : null}
+        {isEditorPage && hasPendingPatternSettings ? <p className="mt-1 text-xs leading-5 text-muted">{entryCopy.beadColorLimit.applySettingsHint}</p> : null}
         </div>
     );
 
@@ -2704,7 +2688,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
             setCraftProgressDialog(() => dialogModule.default);
             setCraftPattern(snapshot);
         } catch {
-            setErrorMessage(getCraftProgressEntryCopy(locale).openError);
+            setErrorMessage(entryCopy.craftProgressEntry.openError);
         } finally {
             craftEntryBusyRef.current = false;
             setCraftEntryBusy(false);
@@ -2712,9 +2696,9 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
     };
     const craftProgressButton = (
         <button type="button" onClick={() => void openCraftProgress()} disabled={!canOpenCraftProgress}
-            title={isEditorPage && hasPendingPatternSettings ? getCraftProgressEntryCopy(locale).applySettingsHint : undefined}
+            title={isEditorPage && hasPendingPatternSettings ? entryCopy.craftProgressEntry.applySettingsHint : undefined}
             className="min-h-11 w-full rounded-lg border border-[#768b7c] bg-white px-3 py-2 text-xs font-semibold text-brutal-black hover:bg-brand-cyan disabled:opacity-50">
-            {getCraftProgressEntryCopy(locale).open}
+            {entryCopy.craftProgressEntry.open}
         </button>
     );
 
@@ -2730,7 +2714,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
     };
 
     const handleCreateBlankPattern = () => {
-        if (!confirmLargePatternAction(currentPatternBeadCount, locale)) {
+        if (!confirmLargePatternAction(currentPatternBeadCount, locale, entryCopy.largePatternTemplates)) {
             setErrorMessage(
                 'Large blank pattern creation cancelled. Reduce boards for a faster setup.'
             );
@@ -2796,7 +2780,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
             pendingBoardHeight
         );
 
-        if (!confirmLargePatternAction(nextPatternBeadCount, locale)) {
+        if (!confirmLargePatternAction(nextPatternBeadCount, locale, entryCopy.largePatternTemplates)) {
             setErrorMessage(
                 'Large pattern update cancelled. Reduce boards or turn off dithering for a faster build.'
             );
@@ -3490,7 +3474,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
 
     const handleOpenEditorPage = async () => {
         if (processing || imageGenerationRef.current || settingsUpdateRef.current) {
-            if (homeHost) setErrorMessage(getSourceCropEntryCopy(locale).wait);
+            if (homeHost) setErrorMessage(entryCopy.sourceCropEntry.wait);
             return;
         }
         if (homeHost) {
@@ -3501,7 +3485,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
                 JSON.stringify(resolvedPaletteIdsRef.current) !== JSON.stringify(selectedPaletteIds) ||
                 (sourceMode === 'image' && lastProcessedImageSettingsKeyRef.current !== sourceProcessingKey(sourceCrop)) ||
                 !isEditorPatternSnapshotReady(reducedColorRef.current, canvasRef.current, previewSize)) {
-                setErrorMessage(getSourceCropEntryCopy(locale).wait);
+                setErrorMessage(entryCopy.sourceCropEntry.wait);
                 return;
             }
             homeHostOpeningRef.current = true;
@@ -3628,7 +3612,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
         if (homeHost) cancelSourceOperation();
         const jobs = projectFileTransactionsRef.current;
         jobs.cancel();
-        const copy = getProjectOpenCopy(locale);
+        const copy = entryCopy.projectOpen;
         if (isProjectFileOpenBusy()) {
             if (projectFileMountedRef.current) setErrorMessage(copy.busy);
             return;
@@ -3655,7 +3639,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
 
             const board = getBoardOption(draft.boardId)!;
             if (draft.imageSrc && !draft.editedPattern &&
-                !confirmLargePatternAction(draft.boardWidth * draft.boardHeight * board.beadsPerRow ** 2, locale)) return;
+                !confirmLargePatternAction(draft.boardWidth * draft.boardHeight * board.beadsPerRow ** 2, locale, entryCopy.largePatternTemplates)) return;
             if (!isCurrent()) return;
             // Decode images, validate the saved grid against its board and
             // prepare a detached document before touching accepted work.
@@ -3843,7 +3827,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
                 error instanceof Error
                     ? error.message
                     : 'Unexpected export error.';
-            setErrorMessage(selectedPdfBoard ? getBoardMaterialsEntryCopy(locale).error : `${nextMessage}${EXPORT_ERROR_RECOVERY_ADVICE}`);
+            setErrorMessage(selectedPdfBoard ? entryCopy.boardMaterialsEntry.error : `${nextMessage}${EXPORT_ERROR_RECOVERY_ADVICE}`);
         } finally {
             exportInProgressRef.current = false;
             setExportingId(null);
@@ -4125,8 +4109,8 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
                             <PrivacyPreferencesButton copy={privacyCopy} compact />
                             {pixelReturnHref ? <a href={pixelReturnHref}
                                 className="max-w-32 truncate rounded-md px-2 py-1 text-xs font-semibold text-brutal-black underline underline-offset-2 hover:bg-brand-yellow"
-                                title={PIXEL_BEAD_RETURN_LABELS[locale]}>
-                                {PIXEL_BEAD_RETURN_LABELS[locale]}
+                                title={entryCopy.pixelBeadReturnLabel}>
+                                {entryCopy.pixelBeadReturnLabel}
                             </a> : null}
                         </div>
                         <div className="flex h-full shrink-0 items-center xl:col-start-2 xl:min-w-0 xl:justify-end xl:whitespace-nowrap xl:border-l xl:border-[#d9ded5] xl:[&>*]:shrink-0">
@@ -4207,9 +4191,9 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
                                 {t("Save")}
                             </button>
                             <button type="button" onClick={() => void openCraftProgress()} disabled={!canOpenCraftProgress}
-                                title={isEditorPage && hasPendingPatternSettings ? getCraftProgressEntryCopy(locale).applySettingsHint : undefined}
+                                title={isEditorPage && hasPendingPatternSettings ? entryCopy.craftProgressEntry.applySettingsHint : undefined}
                                 className="hidden h-full border-l border-brutal-black/20 bg-white px-3 text-xs font-semibold hover:bg-brand-cyan disabled:opacity-50 sm:block">
-                                {getCraftProgressEntryCopy(locale).open}
+                                {entryCopy.craftProgressEntry.open}
                             </button>
                             <button
                                 type="button"
@@ -6043,6 +6027,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
                                         <PdfPaperField locale={locale} id="home-pdf-paper" value={pdfPaperSize} onChange={setPdfPaperSize} t={t} />
                                         <PdfScaleField locale={locale} id="home-pdf-scale" value={pdfScaleMode} supportsActualSize={supportsMidiActualSize} onChange={setPdfScaleMode} t={t} />
                                         {hasEditablePattern && <BoardMaterialsPanel
+                                            title={entryCopy.boardMaterialsEntry.title}
                                             locale={locale} id="home-materials-board" selection={validMaterialsBoard} onSelect={setMaterialsBoard}
                                             readSnapshot={readBoardMaterials} revision={beadsUsage} ready={!processing && !isLibraryPatternLoading}
                                             canDownload={!processing && exportingId === null && isPdfScaleSupported}
@@ -7198,6 +7183,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
                             <PdfPaperField locale={locale} id="export-pdf-paper" value={pdfPaperSize} onChange={setPdfPaperSize} t={t} />
                             <PdfScaleField locale={locale} id="export-pdf-scale" value={pdfScaleMode} supportsActualSize={supportsMidiActualSize} onChange={setPdfScaleMode} t={t} />
                             {hasEditablePattern && <BoardMaterialsPanel
+                                title={entryCopy.boardMaterialsEntry.title}
                                 locale={locale} id="export-materials-board" selection={validMaterialsBoard} onSelect={setMaterialsBoard}
                                 readSnapshot={readBoardMaterials} revision={beadsUsage} ready={!processing && !isLibraryPatternLoading}
                                 canDownload={!processing && exportingId === null && isPdfScaleSupported}
@@ -7307,13 +7293,13 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
                 }}
             />
             </div>
-            {craftEntryBusy ? <div role="status" className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg border border-line bg-white p-3 shadow-sm">{getCraftProgressEntryCopy(locale).loading}</div> : null}
+            {craftEntryBusy ? <div role="status" className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg border border-line bg-white p-3 shadow-sm">{entryCopy.craftProgressEntry.loading}</div> : null}
             {craftPattern && CraftProgressDialog ? (
                 <CraftProgressDialog pattern={craftPattern} locale={locale} onClose={() => setCraftPattern(null)} />
             ) : null}
             {sourceTransactionKind === 'upload' ? (
                 <div role="status" className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg border border-line bg-white p-3 shadow-sm">
-                    <button type="button" className="min-h-11 px-4 text-sm font-semibold text-accent" onClick={() => { handleUserSourceChange(); cancelSourceOperation(); }}>{getSourceCropEntryCopy(locale).cancel}</button>
+                    <button type="button" className="min-h-11 px-4 text-sm font-semibold text-accent" onClick={() => { handleUserSourceChange(); cancelSourceOperation(); }}>{entryCopy.sourceCropEntry.cancel}</button>
                 </div>
             ) : null}
             {isSourceBackgroundOpen && imageSrc ? (
@@ -7327,41 +7313,41 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
                     onCancel={() => { cancelSourceOperation(); setIsSourceCropOpen(false); setSourceCropError(null); }} />
             ) : null}
             {isColorLimitOpen ? (
-                <EditorDialog locale={locale} title={getBeadColorLimitCopy(locale).title}
-                    summary={getBeadColorLimitCopy(locale).summary}
+                <EditorDialog locale={locale} title={entryCopy.beadColorLimit.title}
+                    summary={entryCopy.beadColorLimit.summary}
                     onClose={() => { cancelSourceOperation(); setIsColorLimitOpen(false); setColorLimitError(null); }}>
                     <div className="space-y-4">
                         <label className="block text-sm font-semibold" htmlFor="editor-max-bead-colors">
-                            {getBeadColorLimitCopy(locale).label}
+                            {entryCopy.beadColorLimit.label}
                         </label>
                         <input id="editor-max-bead-colors" type="text" inputMode="numeric" maxLength={3}
                             value={pendingMaxBeadColorsText} disabled={colorLimitBusy}
-                            placeholder={getBeadColorLimitCopy(locale).unlimited}
+                            placeholder={entryCopy.beadColorLimit.unlimited}
                             aria-describedby="editor-max-bead-colors-hint" aria-invalid={Boolean(colorLimitError)}
                             onChange={event => { setPendingMaxBeadColorsText(event.target.value); setColorLimitError(null); }}
                             className="min-h-11 w-full rounded-lg border border-[#768b7c] bg-white px-3 py-2 text-base" />
-                        <p id="editor-max-bead-colors-hint" className="text-sm leading-6 text-muted">{getBeadColorLimitCopy(locale).hint}</p>
-                        <p className="text-sm font-semibold">{getBeadColorLimitCopy(locale).currentCount.replace('{count}', number(colorsUsed))}</p>
-                        {unmatchedBeadCount > 0 ? <p className="text-sm leading-6 text-muted">{getBeadColorLimitCopy(locale).unmatchedCount.replace('{count}', number(unmatchedBeadCount))}</p> : null}
-                        <p className="text-sm leading-6 text-muted">{getBeadColorLimitCopy(locale).manualNote}</p>
-                        <p className="text-sm leading-6 text-muted">{getBeadColorLimitCopy(locale).nullCurrentNote}</p>
+                        <p id="editor-max-bead-colors-hint" className="text-sm leading-6 text-muted">{entryCopy.beadColorLimit.hint}</p>
+                        <p className="text-sm font-semibold">{entryCopy.beadColorLimit.currentCount.replace('{count}', number(colorsUsed))}</p>
+                        {unmatchedBeadCount > 0 ? <p className="text-sm leading-6 text-muted">{entryCopy.beadColorLimit.unmatchedCount.replace('{count}', number(unmatchedBeadCount))}</p> : null}
+                        <p className="text-sm leading-6 text-muted">{entryCopy.beadColorLimit.manualNote}</p>
+                        <p className="text-sm leading-6 text-muted">{entryCopy.beadColorLimit.nullCurrentNote}</p>
                         {colorLimitError ? <p role="alert" className="text-sm text-red-700">{colorLimitError}</p> : null}
-                        {colorLimitBusy ? <p role="status" aria-live="polite" className="text-sm font-semibold">{getBeadColorLimitCopy(locale).busy}</p> : null}
+                        {colorLimitBusy ? <p role="status" aria-live="polite" className="text-sm font-semibold">{entryCopy.beadColorLimit.busy}</p> : null}
                         <div className="flex flex-wrap gap-2">
                             <button type="button" onClick={() => void applyCurrentColorLimit()} disabled={colorLimitBusy || !hasEditablePattern}
                                 className="min-h-11 rounded-lg border border-[#28614e] bg-[#28614e] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
-                                {getBeadColorLimitCopy(locale).applyCurrent}
+                                {entryCopy.beadColorLimit.applyCurrent}
                             </button>
                             <button type="button" onClick={() => void regenerateWithColorLimit()} disabled={colorLimitBusy || !imageSrc || sourceMode !== 'image'}
                                 className="min-h-11 rounded-lg border border-[#768b7c] bg-white px-4 py-2 text-sm font-semibold disabled:opacity-50">
-                                {getBeadColorLimitCopy(locale).regenerate}
+                                {entryCopy.beadColorLimit.regenerate}
                             </button>
                             <button type="button" onClick={() => { cancelSourceOperation(); setIsColorLimitOpen(false); setColorLimitError(null); }}
                                 className="min-h-11 rounded-lg border border-[#768b7c] bg-white px-4 py-2 text-sm font-semibold">
-                                {getBeadColorLimitCopy(locale).cancel}
+                                {entryCopy.beadColorLimit.cancel}
                             </button>
                         </div>
-                        <p className="text-sm leading-6 text-muted">{getBeadColorLimitCopy(locale).sourceWarning}</p>
+                        <p className="text-sm leading-6 text-muted">{entryCopy.beadColorLimit.sourceWarning}</p>
                     </div>
                 </EditorDialog>
             ) : null}

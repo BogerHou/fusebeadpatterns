@@ -7,6 +7,7 @@ import { getGuideBySlug, guidePages, type GuideSection } from '../guide-data';
 import GuideHeader from '../GuideHeader';
 import GuideSections from '@/components/guides/GuideSections';
 import PegboardCalculator from '@/components/guides/PegboardCalculator';
+import { getPegboardCalculatorCopy } from '@/lib/guides/pegboard-calculator-copy';
 import { guideLanguageAlternates, isTranslatedGuideSlug } from '@/lib/guides/routes';
 
 type GuideRouteProps = {
@@ -117,7 +118,7 @@ export default async function GuidePage({ params }: GuideRouteProps) {
                         {guide.intro}
                     </p>
 
-                    {slug === 'perler-bead-pegboards' && <PegboardCalculator />}
+                    {slug === 'perler-bead-pegboards' && <PegboardCalculator copy={getPegboardCalculatorCopy('en')} />}
 
                     <GuideSections sections={guide.sections} id={slug === 'photo-to-perler-bead-pattern' ? 'conversion-examples' : undefined} />
 

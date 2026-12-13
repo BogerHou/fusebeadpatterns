@@ -36,6 +36,7 @@ import * as localeRoutes from '../../lib/i18n/routes';
 import * as guideData from '../../app/(english)/guides/guide-data';
 import * as hama from '../../lib/patterns/hama';
 import * as germanHama from '../../lib/patterns/german-hama';
+import * as browserMessages from '../../lib/patterns/browser-messages';
 import * as shareCopy from '../../lib/patterns/share-copy';
 import * as loom from '../../lib/bead-loom/patterns';
 import german from '../../lib/patterns/german.json';
@@ -80,6 +81,7 @@ const modules: Record<string, unknown> = {
     '@/lib/patterns/rave': rave,
     '@/lib/patterns/multiboard': multiboard,
     '@/lib/patterns/topics': topics, '@/lib/patterns/section-routes': sectionRoutes, '@/lib/patterns/section-messages': sectionMessages,
+    '@/lib/patterns/browser-messages': browserMessages,
     '@/lib/patterns/share-copy': shareCopy,
     '@/lib/i18n/metadata': metadata, '@/lib/patterns/library-overview': overview,
     '@/lib/hama-maker/routes': hamaMakerRoutes, '@/lib/guides/routes': guideRoutes, '@/lib/site-pages/routes': sitePageRoutes,

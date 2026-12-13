@@ -1,5 +1,7 @@
 import type { SiteLocale } from '../i18n/locales';
 
+export type SourceBackgroundEntryCopy = typeof copy.en;
+
 const copy = {
     en: {
         open: 'Remove background',
@@ -31,4 +33,4 @@ const copy = {
     },
 } satisfies Record<SiteLocale, Record<string, string>>;
 
-export const getSourceBackgroundEntryCopy = (locale: SiteLocale) => copy[locale];
+export const getSourceBackgroundEntryCopy = (locale: SiteLocale): SourceBackgroundEntryCopy => copy[locale];

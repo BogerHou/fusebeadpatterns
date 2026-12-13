@@ -1,3 +1,5 @@
+export type PatternBrowserCopy = typeof patternBrowserMessages.en;
+
 export const patternBrowserMessages = {
     en: { browse:'Browse patterns', search:'Search patterns', placeholder:'Character or design name', theme:'Theme', all:'All themes', originals:'Original designs', empty:'No patterns match this search.', help:'Try a character or design name, or choose another theme.', reset:'Clear filters', one:'pattern', many:'patterns' },
     de: { browse:'Vorlagen durchsuchen', search:'Vorlagen suchen', placeholder:'Figur oder Motiv', theme:'Thema', all:'Alle Themen', originals:'Eigene Motive', empty:'Keine passende Vorlage gefunden.', help:'Suche nach einer Figur oder einem Motiv oder wähle ein anderes Thema.', reset:'Filter zurücksetzen', one:'Vorlage', many:'Vorlagen' },

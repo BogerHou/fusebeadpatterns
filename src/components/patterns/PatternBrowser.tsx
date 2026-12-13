@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { SiteLocale } from '@/lib/i18n/locales';
-import { patternBrowserMessages } from '@/lib/patterns/browser-messages';
+import type { PatternBrowserCopy } from '@/lib/patterns/browser-messages';
 import { PATTERN_FILTER_CHANGE_EVENT, readPatternFilters, writePatternFilters, type PatternFilters } from '@/lib/patterns/browser-state';
 import { filterPatterns } from '@/lib/patterns/search';
 import { PatternGrid, type PatternCardData } from './PatternCards';
@@ -20,8 +20,7 @@ function subscribeToFilters(callback: () => void) {
 const readSearch = () => window.location.search;
 const serverSearch = () => '';
 
-export default function PatternBrowser({ patterns, collections, locale = 'en' }: { locale?: SiteLocale; patterns: PatternCardData[]; collections: Array<{ id: string; title: string }> }) {
-    const copy = patternBrowserMessages[locale];
+export default function PatternBrowser({ patterns, collections, copy }: { locale?: SiteLocale; copy: PatternBrowserCopy; patterns: PatternCardData[]; collections: Array<{ id: string; title: string }> }) {
     const search = useSyncExternalStore(subscribeToFilters, readSearch, serverSearch);
     const { query, theme } = readPatternFilters(search, collections.map(collection => collection.id));
     const [draftQuery, setDraftQuery] = useState<string | null>(null);

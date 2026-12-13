@@ -9,6 +9,7 @@ import { clonePalettes } from '../../lib/editor/palette-state';
 import { PatternHistory, PatternStroke, createPatternPatch } from '../../lib/editor/pattern-history';
 import { SourceImageTransactions, commitSourceImageCanvas, type PreparedSourceImage } from '../../lib/editor/source-image-transaction';
 import { getProjectOpenCopy } from '../../lib/editor/project-open-copy';
+import { getEditorEntryCopyBundle } from '../../lib/editor/entry-copy-bundle';
 import { prepareEditorProjectFile, type PreparedEditorProjectFile } from '../../lib/editor/project-file-preparation';
 import { computeUsage } from '../../lib/core/utils/utils';
 import { HomeHostImageRequests } from '../../lib/editor/home-host';
@@ -119,6 +120,7 @@ function harness({ work = true, recovery = false, host = false } = {}) {
         localeRestoreBlocked: recovery, isEditorDraftReady: true, locale: 'en', exportingId: null,
         activePalettes, selectedPaletteIds: ['perler'], manualPatternRevision: 2, finishActiveStroke: finish,
         restoreEditorDraft: restore, persistEditorDraft: persist, setErrorMessage: error,
+        get entryCopy() { return getEditorEntryCopyBundle(env.locale as 'en' | 'de' | 'fr' | 'ja'); },
         setLocaleRestoreBlocked: (value: boolean) => { refs.blocked.current = value; env.localeRestoreBlocked = value; },
         setIsLibraryPatternLoading: (value: boolean) => { env.isLibraryPatternLoading = value; },
         setIsEditorDraftReady: vi.fn(), EDITOR_LOCALE_RESTORE_KEY: 'locale-restore',
@@ -352,7 +354,7 @@ describe('actual Editor complete-project file entry', () => {
         const h = harness(), input: EditorDraft = { ...draft('legacy-image'), sourceMode: 'image' as const, imageSrc: 'data:image/png;base64,test', editedPattern: null };
         h.large.mockImplementationOnce(() => { if (action === 'cancel-during-prompt') h.cancel(); return action !== 'decline'; });
         await h.open(fileEvent(Promise.resolve(serializeEditorProject(input))).event); unchanged(h);
-        expect(h.large).toHaveBeenCalledWith(841, 'en'); expect(h.prepare).not.toHaveBeenCalled(); expect(h.confirm).not.toHaveBeenCalled();
+        expect(h.large).toHaveBeenCalledWith(841, 'en', getEditorEntryCopyBundle('en').largePatternTemplates); expect(h.prepare).not.toHaveBeenCalled(); expect(h.confirm).not.toHaveBeenCalled();
     });
     it.each(['canvas-write', 'missing-canvas', 'missing-preview'] as const)('the candidate does not publish if %s fails', async failure => {
         const h = harness(), input = { ...draft('wide-candidate'), boardWidth: 2, editedPattern: encodeEditorProjectPattern(new Uint8ClampedArray(58 * 29 * 4), 58, 29) };
@@ -375,7 +377,7 @@ describe('actual Editor complete-project file entry', () => {
         await h.open(fileEvent(Promise.resolve(serializeEditorProject(input))).event);
         expect(h.restore).toHaveBeenCalledOnce(); const [accepted, installed] = h.restore.mock.calls[0];
         expect(accepted.editedPattern).not.toBeNull(); expect(decodeEditorPatternDraft(accepted.editedPattern)).toEqual(installed.pixels);
-        expect(h.persist).toHaveBeenCalledWith(accepted); expect(h.large).toHaveBeenCalledWith(841, 'en');
+        expect(h.persist).toHaveBeenCalledWith(accepted); expect(h.large).toHaveBeenCalledWith(841, 'en', getEditorEntryCopyBundle('en').largePatternTemplates);
     });
     it.each(['en', 'de', 'fr', 'ja'] as const)('uses the actual %s native replacement copy at the real callback entry', async locale => {
         const h = harness(); h.env.locale = locale; h.confirm.mockReturnValue(false);

@@ -1,10 +1,12 @@
 import Link from 'next/link';
 import Editor from '@/components/editor/Editor';
 import { getEditorMessagesDict } from '@/lib/editor/messages';
+import { getEditorEntryCopyBundle } from '@/lib/editor/entry-copy-bundle';
 import { getPrivacyPreferencesCopy } from '@/lib/analytics-consent-copy';
 import { guidePages } from '@/app/(english)/guides/guide-data';
 import { getGuideSummaries } from '@/lib/guides/localized';
 import { localizedHomeCopy, localizedHomeSections } from '@/lib/i18n/home';
+import { homePatternCopy } from '@/lib/i18n/home-patterns';
 import { localeRoutes } from '@/lib/i18n/routes';
 import type { SiteLocale } from '@/lib/i18n/locales';
 import SiteFooter from './SiteFooter';
@@ -81,12 +83,12 @@ export default function HomePage({ locale, structuredData, faqs: englishFaqs = [
             }).replace(/</g, '\\u003c') }} />}
             <SiteHeader active="generator" locale={locale} />
             <main id="main-content" tabIndex={-1} className="home-main">
-                <HomeHero locale={locale} illustration={<PatternStudy locale={locale} />} />
+                <HomeHero locale={locale} illustration={<PatternStudy locale={locale} copy={homePatternCopy[locale]} />} />
 
                 <FeaturedPatterns locale={locale} />
 
                 <HomeGeneratorSection locale={locale}>
-                    <Editor locale={locale} messages={getEditorMessagesDict(locale)} privacyCopy={getPrivacyPreferencesCopy(locale)} />
+                    <Editor locale={locale} messages={getEditorMessagesDict(locale)} privacyCopy={getPrivacyPreferencesCopy(locale)} entryCopy={getEditorEntryCopyBundle(locale)} />
                 </HomeGeneratorSection>
 
                 <p className="-mt-10 mb-14 text-sm leading-6 text-muted min-[761px]:-mt-16 min-[761px]:mb-[88px]">

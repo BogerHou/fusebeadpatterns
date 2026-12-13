@@ -12,6 +12,7 @@ import { PatternHistory, PatternStroke } from '../../lib/editor/pattern-history'
 import { remapPatternPalette } from '../../lib/editor/pattern-palette';
 import { normalizeSourceCrop, type EditorSourceCrop } from '../../lib/core/utils/image-crop';
 import { normalizeSourceBackground } from '../../lib/editor/source-background';
+import { getEditorEntryCopyBundle } from '../../lib/editor/entry-copy-bundle';
 
 // Execute the actual checkbox/dropdown handlers and selected-palette effect.
 // Only React scheduling/canvas I/O are modeled; CSV loading, matching, pixels,
@@ -152,7 +153,7 @@ function harness(id = 'original-black-cat', mode: 'blank' | 'image' = 'blank', f
             pendingBoardId: draft.boardId, pendingBoardWidth: draft.boardWidth, pendingBoardHeight: draft.boardHeight,
             boardId: draft.boardId, boardWidth: draft.boardWidth, boardHeight: draft.boardHeight,
             hasManualPatternChanges: refs.history.current.canUndo || refs.history.current.canRedo,
-            confirmLargePatternAction: () => true, locale: 'en', t: (message: string) => message,
+            confirmLargePatternAction: () => true, entryCopy: getEditorEntryCopyBundle('en'), locale: 'en', t: (message: string) => message,
             imageSrc: mode === 'image' ? 'test-image' : null, fileName: draft.fileName,
             LARGE_PATTERN_CONFIRM_BEAD_COUNT: 65_536, window: { confirm: () => true },
             setColorPickerPaletteId: vi.fn(), setBoardId: vi.fn(), setBoardWidth: vi.fn(), setBoardHeight: vi.fn(),

@@ -7,6 +7,7 @@ import * as catalog from './catalog';
 import * as localizedContent from './localized-content';
 import * as presentation from './presentation';
 import * as localizedUi from './localized-ui';
+import * as browserMessages from './browser-messages';
 import * as libraryOverview from './library-overview';
 import { filterPatterns, normalizePatternSearch } from './search';
 import { readPatternFilters, writePatternFilters } from './browser-state';
@@ -22,6 +23,7 @@ const modules: Record<string, unknown> = {
     '@/lib/patterns/localized-content': localizedContent,
     '@/lib/patterns/presentation': presentation,
     '@/lib/patterns/localized-ui': localizedUi,
+    '@/lib/patterns/browser-messages': browserMessages,
     '@/lib/patterns/library-overview': libraryOverview,
     'next/image': {}, 'next/link': {}, './PatternSectionNav': {}, './PatternBrowser': {},
 };

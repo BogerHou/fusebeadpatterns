@@ -6,6 +6,7 @@ import SiteHeader from '../layout/SiteHeader';
 import SiteFooter from '../layout/SiteFooter';
 import GuideSections from './GuideSections';
 import PegboardCalculator from './PegboardCalculator';
+import { getPegboardCalculatorCopy } from '@/lib/guides/pegboard-calculator-copy';
 import type { GuideSection } from '@/app/(english)/guides/guide-data';
 import { siteNavigation } from '@/lib/i18n/locales';
 import { localeRoutes } from '@/lib/i18n/routes';
@@ -109,7 +110,7 @@ export function LocalizedGuidePage({ locale, slug }: { locale: GuideLocale; slug
                 <div className="eyebrow mb-5">{guide.eyebrow}</div>
                 <h1 className="page-heading">{guide.title}</h1>
                 <p className="mt-6 max-w-[65ch] text-lg leading-8 text-[#59685d] sm:text-xl sm:leading-9">{guide.intro}</p>
-                {slug === 'perler-bead-pegboards' && <PegboardCalculator locale={locale} />}
+                {slug === 'perler-bead-pegboards' && <PegboardCalculator locale={locale} copy={getPegboardCalculatorCopy(locale)} />}
                 <GuideSections sections={guide.sections} locale={locale} id={slug === 'photo-to-perler-bead-pattern' ? 'conversion-examples' : undefined} />
                 <div className="mt-12 border-t border-[#d9ded5] pt-8 sm:mt-16 sm:pt-10">
                     <h2 className="section-heading">{copy.next}</h2>

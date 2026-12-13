@@ -3,14 +3,13 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
-import { homePatternCopy } from '@/lib/i18n/home-patterns';
+import type { HomePatternCopy } from '@/lib/i18n/home-patterns';
 import type { SiteLocale } from '@/lib/i18n/locales';
 import styles from './PatternStudy.module.css';
 
 /** A visual explanation of the existing pattern, using the same 192 cells. */
-export default function PatternStudy({ locale = 'en' }: { locale?: SiteLocale }) {
+export default function PatternStudy({ locale = 'en', copy }: { locale?: SiteLocale; copy: HomePatternCopy }) {
     const [view, setView] = useState<'pixels' | 'beads'>('beads');
-    const copy = homePatternCopy[locale];
 
     return (
         <figure className={styles.study}>

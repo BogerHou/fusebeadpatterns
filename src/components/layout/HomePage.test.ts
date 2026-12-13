@@ -14,6 +14,7 @@ import * as guides from '../../lib/guides/localized';
 import * as guideData from '../../app/(english)/guides/guide-data';
 import * as routes from '../../lib/i18n/routes';
 import * as editorMessages from '../../lib/editor/messages';
+import * as entryCopyBundle from '../../lib/editor/entry-copy-bundle';
 import * as analyticsConsentCopy from '../../lib/analytics-consent-copy';
 import * as extensionRoutes from '../../lib/chrome-extension/routes';
 import * as metadata from '../../lib/i18n/metadata';
@@ -27,6 +28,7 @@ const modules: Record<string, unknown> = {
     '@/lib/i18n/home': home, '@/lib/i18n/home-patterns': patternsCopy,
     '@/lib/i18n/routes': routes, '@/lib/i18n/metadata': metadata,
     '@/lib/editor/messages': editorMessages,
+    '@/lib/editor/entry-copy-bundle': entryCopyBundle,
     '@/lib/analytics-consent-copy': analyticsConsentCopy,
     '@/lib/chrome-extension/routes': extensionRoutes,
     '@/lib/patterns/catalog': catalog, '@/lib/patterns/localized-content': localizedPatterns,

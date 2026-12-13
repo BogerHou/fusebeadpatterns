@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Editor from '@/components/editor/Editor';
 import { getPrivacyPreferencesCopy } from '@/lib/analytics-consent-copy';
+import { getEditorEntryCopyBundle } from '@/lib/editor/entry-copy-bundle';
 
 export const metadata: Metadata = {
     title: 'Perler Bead Pattern Editor | Fuse Bead Patterns',
@@ -30,5 +31,5 @@ export const metadata: Metadata = {
 };
 
 export default function EditorPage() {
-    return <Editor mode="editor" privacyCopy={getPrivacyPreferencesCopy('en')} />;
+    return <Editor mode="editor" privacyCopy={getPrivacyPreferencesCopy('en')} entryCopy={getEditorEntryCopyBundle('en')} />;
 }

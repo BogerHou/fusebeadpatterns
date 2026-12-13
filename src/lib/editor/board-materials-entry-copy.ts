@@ -1,6 +1,6 @@
 import type { SiteLocale } from '../i18n/locales';
 
-type BoardMaterialsEntryCopy = {
+export type BoardMaterialsEntryCopy = {
     title: string;
     error: string;
 };

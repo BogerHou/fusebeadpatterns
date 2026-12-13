@@ -13,6 +13,7 @@ import { SourceImageTransactions, commitSourceImageCanvas } from '../../lib/edit
 import { limitPatternBeadColors } from '../../lib/editor/pattern-quantization';
 import { normalizeMaxBeadColors } from '../../lib/editor/brand-color-limit';
 import { getBeadColorLimitCopy } from '../../lib/editor/bead-color-limit-copy';
+import { getEditorEntryCopyBundle } from '../../lib/editor/entry-copy-bundle';
 import { isEditorPatternSnapshotReady } from '../../lib/editor/draft-readiness';
 
 // Execute the real explicit-current handlers. Canvas I/O and React scheduling
@@ -76,7 +77,7 @@ function harness(limitText = '1', convert = limitPatternBeadColors, oldLimit: nu
         isEditorPage: true, hasPendingPatternSettings: pendingSettings, exportingId: null, setPendingMaxBeadColorsText: vi.fn(),
         clonePalettes, isEditorPatternSnapshotReady, limitPatternBeadColors: conversion, createPatternPatch, computeUsage, commitSourceImageCanvas,
         createPatternPreviewDataUrl: (value: Uint8ClampedArray) => Buffer.from(value).toString('base64'), syncEditorColorAfterPatternBuild: vi.fn(),
-        getBeadColorLimitCopy,
+        getBeadColorLimitCopy, entryCopy: getEditorEntryCopyBundle('en'),
         setMaxBeadColors: (value: number | null) => { state.cap = value; }, setProcessing: (value: boolean) => { state.processing = value; },
         setColorLimitBusy: (value: boolean) => { state.busy = value; }, setColorLimitError: (value: string | null) => { state.error = value; },
         setIsColorLimitOpen: (value: boolean) => { state.open = value; }, setSourceTransactionKind: vi.fn(), setErrorMessage: vi.fn(),

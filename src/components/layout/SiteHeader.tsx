@@ -6,6 +6,7 @@ import { localeRoutes } from '@/lib/i18n/routes';
 import brandAssets from '@/lib/brand-assets.json';
 import LanguageSwitcher from './LanguageSwitcher';
 import ToolMenu from './ToolMenu';
+import { getToolMenuProps } from '@/lib/layout/tool-menu';
 import styles from './LanguageSwitcher.module.css';
 
 type SiteHeaderSection = 'generator' | 'patterns' | 'editor' | 'guides' | 'about' | 'chrome-extension';
@@ -58,7 +59,7 @@ export default function SiteHeader({ active, locale = 'en' }: SiteHeaderProps) {
                             <Link href={item.href} hrefLang={item.hrefLang} prefetch={false} className={item.id === 'chrome-extension' ? styles.extensionLink : undefined} aria-label={item.label} aria-current={item.id === active ? 'page' : undefined}>
                                 {item.label}
                             </Link>
-                            {item.id === 'generator' ? <ToolMenu locale={locale} /> : null}
+                            {item.id === 'generator' ? <ToolMenu {...getToolMenuProps(locale)} /> : null}
                         </Fragment>
                     ))}
                 </nav>
