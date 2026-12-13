@@ -16,10 +16,12 @@ import type { createPixelGridPdf } from './pdf';
 import * as localeNavigation from './locale-navigation';
 import * as workspaceProject from './workspace-project';
 import * as cropCopy from './crop-copy';
+import * as cropEntryCopy from './crop-entry-copy';
 import * as sourceCrop from './source-crop';
 import * as practice from './practice';
 import * as practiceCopy from './practice-copy';
 import * as beadCopy from './bead-copy';
+import * as beadEntryCopy from './bead-entry-copy';
 import * as beadTransfer from './bead-transfer';
 import * as beadConversion from './bead-conversion';
 import * as editorConfig from '../editor/config';
@@ -185,6 +187,7 @@ function workspace(overrides: Record<string, unknown> = {}, globals: Record<stri
         };
         if (id === '@/lib/pixel-grid/conversion') return conversion;
         if (id === '@/lib/pixel-grid/crop-copy') return cropCopy;
+        if (id === '@/lib/pixel-grid/crop-entry-copy') return cropEntryCopy;
         if (id === '@/lib/pixel-grid/source-crop') return sourceCrop;
         if (id === '@/lib/pixel-grid/practice') return practice;
         if (id === '@/lib/pixel-grid/practice-copy') return practiceCopy;
@@ -194,6 +197,7 @@ function workspace(overrides: Record<string, unknown> = {}, globals: Record<stri
         if (id === '@/lib/pixel-grid/print-preferences') return printPreferences;
         if (id === '@/lib/pixel-grid/locale-navigation') return localeNavigation;
         if (id === '@/lib/pixel-grid/bead-copy') return beadCopy;
+        if (id === '@/lib/pixel-grid/bead-entry-copy') return beadEntryCopy;
         if (id === '@/lib/pixel-grid/bead-transfer') return beadTransfer;
         if (id === '@/lib/pixel-grid/bead-conversion') return beadConversion;
         if (id === '@/lib/editor/config') return editorConfig;

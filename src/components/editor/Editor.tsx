@@ -28,7 +28,6 @@ import {
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { EditorDialog } from './EditorDialog';
-import { PixelBeadEntry } from './PixelBeadEntry';
 import type { LibraryPatternEntryProps } from './LibraryPatternEntry';
 import EditorLoadingFrame, { EditorLoadingStatus } from './EditorLoadingFrame';
 
@@ -38,6 +37,10 @@ const LibraryPatternEntry = dynamic(
 );
 const ExtensionPatternEntry = dynamic(
     () => import('./ExtensionPatternEntry').then((mod) => mod.ExtensionPatternEntry),
+    { ssr: false }
+);
+const PixelBeadEntry = dynamic(
+    () => import('./PixelBeadEntry').then((mod) => mod.PixelBeadEntry),
     { ssr: false }
 );
 const EXTENSION_PROJECT_QUERY = 'extension-project';
@@ -51,8 +54,8 @@ const SourceBackgroundDialog = dynamic(
     { ssr: false }
 );
 import { preparePixelBeadEditorDraft } from '@/lib/editor/pixel-bead-entry';
-import { getPixelBeadReturnHref } from '@/lib/pixel-grid/bead-transfer';
-import { getPixelBeadCopy } from '@/lib/pixel-grid/bead-copy';
+import { getPixelBeadReturnHref, PIXEL_BEAD_QUERY } from '@/lib/pixel-grid/bead-return-href';
+import { PIXEL_BEAD_RETURN_LABELS } from '@/lib/pixel-grid/bead-entry-copy';
 import { EditorSection } from './EditorSection';
 import { PdfScaleField } from './PdfScaleField';
 import { PdfPaperField } from './PdfPaperField';
@@ -484,6 +487,11 @@ function LibraryPatternRequest(props: LibraryPatternEntryProps) {
 function ExtensionPatternRequest(props: ComponentProps<typeof ExtensionPatternEntry>) {
     const query = useSearchParams().get(EXTENSION_PROJECT_QUERY);
     return query === null ? null : <ExtensionPatternEntry {...props} />;
+}
+
+function PixelBeadRequest(props: ComponentProps<typeof PixelBeadEntry>) {
+    const query = useSearchParams().get(PIXEL_BEAD_QUERY);
+    return query === null ? null : <PixelBeadEntry {...props} />;
 }
 
 export default function Editor({ mode = 'home', locale = 'en', initialPaletteId, homeHost, messages }: EditorProps) {
@@ -4079,7 +4087,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
                         onSave={handleSaveProject}
                         onLoadingChange={handleLibraryPatternLoading}
                         onPendingChange={setExtensionPatternPhase} />
-                    <PixelBeadEntry locale={locale}
+                    <PixelBeadRequest locale={locale}
                         hasCurrentPattern={hasEditablePattern}
                         canSaveCurrentPattern={canSaveProject}
                         busy={processing || exportingId !== null || craftEntryBusy || Boolean(craftPattern) || isSourceCropOpen || isColorLimitOpen || isSourceBackgroundOpen || isLibraryPatternLoading}
@@ -4112,8 +4120,8 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
                             <PrivacyPreferencesButton locale={locale} compact />
                             {pixelReturnHref ? <a href={pixelReturnHref}
                                 className="max-w-32 truncate rounded-md px-2 py-1 text-xs font-semibold text-brutal-black underline underline-offset-2 hover:bg-brand-yellow"
-                                title={getPixelBeadCopy(locale).returnToPixels}>
-                                {getPixelBeadCopy(locale).returnToPixels}
+                                title={PIXEL_BEAD_RETURN_LABELS[locale]}>
+                                {PIXEL_BEAD_RETURN_LABELS[locale]}
                             </a> : null}
                         </div>
                         <div className="flex h-full shrink-0 items-center xl:col-start-2 xl:min-w-0 xl:justify-end xl:whitespace-nowrap xl:border-l xl:border-[#d9ded5] xl:[&>*]:shrink-0">

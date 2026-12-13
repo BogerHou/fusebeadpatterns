@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from 'react';
 import { Undo2, Redo2 } from 'lucide-react';
 import dynamic from 'next/dynamic';
-import { getPixelBeadCopy } from '@/lib/pixel-grid/bead-copy';
-import { PIXEL_CROP_COPY } from '@/lib/pixel-grid/crop-copy';
+import { getPixelBeadWorkspaceCopy } from '@/lib/pixel-grid/bead-entry-copy';
+import { PIXEL_CROP_ENTRY_COPY } from '@/lib/pixel-grid/crop-entry-copy';
 import { decodePixelPracticeImage, openPixelPractice, type PixelPracticeId } from '@/lib/pixel-grid/practice';
 import { PIXEL_PRACTICE_COPY } from '@/lib/pixel-grid/practice-copy';
 import { usePixelPracticeRegistration } from './PixelPracticeProvider';
@@ -92,8 +92,8 @@ export default function PixelGridWorkspace({ locale = 'en', experience = 'grid' 
     const text = PIXEL_GRID_MESSAGES[locale];
     const printText = PIXEL_GRID_PRINT_COPY[locale];
     const printPreferences = useSyncExternalStore(subscribePixelGridPrintPreferences, getPixelGridPrintPreferences, getServerPixelGridPrintPreferences);
-    const beadText = getPixelBeadCopy(locale);
-    const cropText = PIXEL_CROP_COPY[locale];
+    const beadText = getPixelBeadWorkspaceCopy(locale);
+    const cropText = PIXEL_CROP_ENTRY_COPY[locale];
     const practiceText = PIXEL_PRACTICE_COPY[locale];
     const practiceController = useRef<AbortController | null>(null);
     const practiceFocusFrame = useRef<number | null>(null);
