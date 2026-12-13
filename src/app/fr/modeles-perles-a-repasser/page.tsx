@@ -42,7 +42,7 @@ export default function FrenchPatternsPage() {
     return (
         <>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />
-            <SiteHeader locale="fr" active="patterns" />
+            <SiteHeader locale="fr" active="patterns" pathname="/fr/modeles-perles-a-repasser" />
             <main id="main-content" tabIndex={-1} className="page-shell pattern-index flex-1">
                 <nav aria-label="Fil d’Ariane" className="mb-6 text-xs font-medium text-muted">
                     <ol className="flex flex-wrap items-center gap-x-2">
@@ -74,7 +74,7 @@ export default function FrenchPatternsPage() {
                     <p className="mt-4 leading-8 text-muted">Pour d’autres idées, consultez les <Link href="/fr/modeles-perles-a-repasser-noel" className="text-link">modèles de Noël</Link>, ou préparez une image avec le <Link href="/fr/image-en-pixel-art" className="text-link">convertisseur de pixel art en français</Link>. Ce dernier produit des pixels, sans références de couleurs de perles.</p>
                 </section>
             </main>
-            <SiteFooter locale="fr" active="patterns" />
+            <SiteFooter locale="fr" active="patterns" pathname="/fr/modeles-perles-a-repasser" />
         </>
     );
 }

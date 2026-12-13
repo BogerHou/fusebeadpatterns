@@ -40,7 +40,7 @@ export default function BeadLetterPage({ locale }: { locale: SiteLocale }) {
 
     return <>
         <script id="webapp-schema" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(applicationSchema).replace(/</g, '\\u003c') }} />
-        <SiteHeader locale={locale} />
+        <SiteHeader locale={locale} pathname={beadLetterPaths[locale]} />
         <main id="main-content" tabIndex={-1} className="page-shell flex-1">
             <Breadcrumbs label={breadcrumbLabels[locale]} items={[
                 { label: copy.home, href: localeRoutes[locale].home },
@@ -66,6 +66,6 @@ export default function BeadLetterPage({ locale }: { locale: SiteLocale }) {
                 <a href={`${localeRoutes[locale].home}#generator`} className="text-link">{generator.label}</a>
             </p>
         </main>
-        <SiteFooter locale={locale} active="bead-letters" />
+        <SiteFooter locale={locale} active="bead-letters" pathname={beadLetterPaths[locale]} />
     </>;
 }

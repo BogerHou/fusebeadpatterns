@@ -36,7 +36,7 @@ export const metadata: Metadata = {
 export default function GuidesPage() {
     return (
         <>
-            <GuideHeader />
+            <GuideHeader pathname="/guides" />
             <main id="main-content" tabIndex={-1} className="page-shell flex flex-1 flex-col pb-16 sm:pb-24">
                 <Breadcrumbs
                     items={[
@@ -77,7 +77,7 @@ export default function GuidesPage() {
                     ))}
                 </div>
             </main>
-            <SiteFooter active="guides" />
+            <SiteFooter active="guides" pathname="/guides" />
         </>
     );
 }

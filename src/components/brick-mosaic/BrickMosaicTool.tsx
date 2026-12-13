@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent, type PointerEvent } from 'react';
 import type { SiteLocale } from '../../lib/i18n/locales';
-import { LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from '../../lib/i18n/routes';
+import { LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from '../../lib/i18n/locale-navigation-event';
 import { brickCatalog } from '../../lib/brick-mosaic/catalog';
 import type { BrickCopy } from '../../lib/brick-mosaic/copy';
 import { cloneMosaic, collectMosaicMaterials, createMosaic, fillMosaic, MosaicHistory, paintMosaicLine, replaceMosaicColor, sampleToMosaic, type BrickColor, type Mosaic } from '../../lib/brick-mosaic/core';

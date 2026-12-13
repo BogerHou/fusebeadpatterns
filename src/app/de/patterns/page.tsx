@@ -40,7 +40,7 @@ export default function GermanPatternsPage() {
     };
     return (
         <>
-            <SiteHeader locale="de" active="patterns" />
+            <SiteHeader locale="de" active="patterns" pathname="/de/patterns" />
             <main id="main-content" tabIndex={-1} className="page-shell pattern-index flex-1">
                 <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replaceAll('<', '\\u003c') }} />
                 <Breadcrumbs label="Brotkrümelnavigation" items={[{ label: 'Startseite', href: '/de' }, { label: 'Alle Vorlagen', href: '/de/patterns' }]} />
@@ -119,7 +119,7 @@ export default function GermanPatternsPage() {
                     </div>
                 </section>
             </main>
-            <SiteFooter locale="de" active="patterns" />
+            <SiteFooter locale="de" active="patterns" pathname="/de/patterns" />
         </>
     );
 }

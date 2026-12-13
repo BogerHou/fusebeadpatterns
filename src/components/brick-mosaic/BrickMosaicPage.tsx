@@ -32,7 +32,7 @@ export default function BrickMosaicPage({ locale }: { locale: SiteLocale }) {
     };
     return <>
         <script id="webapp-schema" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(applicationSchema).replace(/</g, '\\u003c') }} />
-        <SiteHeader locale={locale} /><main id="main-content" tabIndex={-1} className="page-shell flex-1">
+        <SiteHeader locale={locale} pathname={brickPaths[locale]} /><main id="main-content" tabIndex={-1} className="page-shell flex-1">
         <Breadcrumbs label={breadcrumb} items={[{ label: copy.home, href: localeRoutes[locale].home }, { label: copy.heading, href: brickPaths[locale] }]} />
         <h1 className="page-heading">{copy.heading}</h1><p className="mt-4 max-w-[70ch] text-base leading-7 text-muted">{copy.intro}</p>
         <BrickMosaicTool locale={locale} copy={copy} />
@@ -44,5 +44,5 @@ export default function BrickMosaicPage({ locale }: { locale: SiteLocale }) {
         </p>
         <p className="mt-6 max-w-[75ch] text-xs leading-6 text-muted">{copy.brandNotice}</p>
         <p className="mt-4 max-w-[75ch] text-xs leading-6 text-muted">{copy.sourceNote} <a className="underline" href={brickCatalogSources.colour.url} target="_blank" rel="noopener noreferrer">LDraw.org</a> · <a className="underline" href="/licenses/brick-mosaic-ldraw.txt">CC BY 4.0</a> · {brickCatalogSources.retrievedAt}</p>
-    </main><SiteFooter locale={locale} active="brick-mosaic" /></>;
+    </main><SiteFooter locale={locale} active="brick-mosaic" pathname={brickPaths[locale]} /></>;
 }

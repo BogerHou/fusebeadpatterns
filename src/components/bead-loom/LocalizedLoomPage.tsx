@@ -24,7 +24,7 @@ export default function LocalizedLoomPage({ locale }: { locale: LocalizedLoomLoc
     };
     return <>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(applicationSchema).replace(/</g, '\\u003c') }} />
-        <SiteHeader locale={locale} />
+        <SiteHeader locale={locale} pathname={localeRoutes[locale].beadLoom} />
         <main id="main-content" tabIndex={-1} className="page-shell flex-1">
             <Breadcrumbs label={breadcrumbLabel} items={[{ label: home, href: localeRoutes[locale].home }, { label: copy.heading, href: localeRoutes[locale].beadLoom }]} />
             <h1 className="page-heading">{copy.heading}</h1>
@@ -38,6 +38,6 @@ export default function LocalizedLoomPage({ locale }: { locale: LocalizedLoomLoc
                 <p className="mt-5">{copy.savingHelp}</p>
             </section>
         </main>
-        <SiteFooter active="bead-loom" locale={locale} description={copy.footer} />
+        <SiteFooter active="bead-loom" locale={locale} description={copy.footer} pathname={localeRoutes[locale].beadLoom} />
     </>;
 }

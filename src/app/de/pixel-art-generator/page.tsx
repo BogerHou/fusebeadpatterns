@@ -31,7 +31,7 @@ const applicationSchema = {
 export default function GermanPixelArtPage() {
     return <>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(applicationSchema).replace(/</g, '\\u003c') }} />
-        <SiteHeader locale="de" />
+        <SiteHeader locale="de" pathname="/de/pixel-art-generator" />
         <main id="main-content" tabIndex={-1} className="page-shell flex-1">
             <Breadcrumbs label="Brotkrümelnavigation" items={[
                 { label: 'Startseite', href: '/de' },
@@ -77,6 +77,6 @@ export default function GermanPixelArtPage() {
                 </p>
             </section>
         </main>
-        <SiteFooter locale="de" />
+        <SiteFooter locale="de" pathname="/de/pixel-art-generator" />
     </>;
 }

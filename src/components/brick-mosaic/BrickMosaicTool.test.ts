@@ -11,6 +11,7 @@ import * as copy from '../../lib/brick-mosaic/copy';
 import * as exportsModule from '../../lib/brick-mosaic/export';
 import * as pixelCore from '../../lib/pixel-grid/core';
 import * as localeRoutes from '../../lib/i18n/routes';
+import * as localeNavEvent from '../../lib/i18n/locale-navigation-event';
 import { brickPaths } from '../../lib/brick-mosaic/routes';
 import * as analytics from '../../lib/analytics';
 
@@ -106,6 +107,7 @@ function harness(faults = { access: false, read: false, remove: false }) {
             createToolGenerationTracker: (tool: analytics.MeasuredTool) => { const tracker = analytics.createToolGenerationTracker(tool), record = tracker.record; tracker.record = () => { measured.generated++; return record(); }; return tracker; } },
         react: hooks, 'react/jsx-runtime': { jsx, jsxs: jsx },
         '../../lib/i18n/routes': localeRoutes,
+        '../../lib/i18n/locale-navigation-event': localeNavEvent,
         '../../lib/brick-mosaic/catalog': catalog, '../../lib/brick-mosaic/copy': copy,
         '../../lib/brick-mosaic/core': core, '../../lib/brick-mosaic/project': project,
         '../../lib/brick-mosaic/transfer': transfer, '../../lib/brick-mosaic/export': exportsModule,

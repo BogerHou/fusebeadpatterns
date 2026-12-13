@@ -61,7 +61,7 @@ export default function LocalizedPatternDetail({ pattern, locale }: { pattern: P
     const tracking = { 'data-pattern-event': 'pattern_download', 'data-pattern-id': pattern.id, 'data-pattern-palette': 'perler', 'data-pattern-entry': 'pattern_detail' };
     const structuredData = { '@context': 'https://schema.org', '@type': 'WebPage', name: title, description: getLocalizedPatternIntro(pattern, locale), url: `${siteUrl}${href}`, inLanguage: locale, dateModified: pattern.updatedAt, primaryImageOfPage: { '@type': 'ImageObject', contentUrl: `${siteUrl}${pattern.assets.preview}`, caption: title, width: 580, height: 580 } };
     return <>
-        <SiteHeader locale={locale} active="patterns" />
+        <SiteHeader locale={locale} active="patterns" pathname={`/${locale}/patterns/${pattern.slug}`} />
         <main id="main-content" tabIndex={-1} className="page-shell flex-1 pb-16 sm:pb-24">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replaceAll('<', '\\u003c') }} />
             <Breadcrumbs label={{ de: 'Brotkrümelnavigation', fr: 'Fil d’Ariane', ja: 'パンくずリスト' }[locale]} items={[{ label: copy.home, href: `/${locale}` }, { label: copy.library, href: `/${locale}/patterns` }, ...(collection ? [collection] : []), { label: name, href }]} />
@@ -122,6 +122,6 @@ export default function LocalizedPatternDetail({ pattern, locale }: { pattern: P
             {topics.length > 0 && <nav aria-label={sectionUi[locale].related} className="mt-8 flex flex-wrap gap-x-6 text-sm">{topics.map(topic => <Link key={topic.slug} href={getPatternSectionHref(topic.slug, locale)} className="text-link">{sectionLabels[locale][topic.slug as PatternSectionSlug]}</Link>)}</nav>}
             <section className="mt-12 border-t border-line pt-8"><h2 className="section-heading mb-7">{copy.related}</h2><PatternGrid patterns={related.map(item => toLocalizedPatternCard(item, locale))} headingLevel={3} /></section>
         </main>
-        <SiteFooter locale={locale} active="patterns" />
+        <SiteFooter locale={locale} active="patterns" pathname={`/${locale}/patterns/${pattern.slug}`} />
     </>;
 }

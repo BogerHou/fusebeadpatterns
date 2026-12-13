@@ -7,7 +7,7 @@ import { localeRoutes } from '@/lib/i18n/routes';
 import brandAssets from '@/lib/brand-assets.json';
 import LanguageSwitcher from './LanguageSwitcher';
 import ToolMenu from './ToolMenu';
-import { getLanguageSwitcherCopy } from '@/lib/layout/language-switcher';
+import { getLanguageSwitcherCopy, getLanguageSwitcherTargets } from '@/lib/layout/language-switcher';
 import { getToolMenuProps } from '@/lib/layout/tool-menu';
 import styles from './LanguageSwitcher.module.css';
 
@@ -16,6 +16,7 @@ type SiteHeaderSection = 'generator' | 'patterns' | 'editor' | 'guides' | 'about
 type SiteHeaderProps = {
     active?: SiteHeaderSection;
     locale?: SiteLocale;
+    pathname?: string;
 };
 
 type HeaderLink = {
@@ -26,9 +27,10 @@ type HeaderLink = {
     hrefLang?: SiteLocale;
 };
 
-export default function SiteHeader({ active, locale = 'en' }: SiteHeaderProps) {
+export default function SiteHeader({ active, locale = 'en', pathname }: SiteHeaderProps) {
     const copy = siteNavigation[locale];
     const routes = localeRoutes[locale];
+    const targets = getLanguageSwitcherTargets(pathname ?? routes.home);
     const extensionLabel = {
         en: 'Chrome Extension', de: 'Chrome-Erweiterung',
         fr: 'Extension Chrome', ja: 'Chrome 拡張機能',
@@ -65,7 +67,7 @@ export default function SiteHeader({ active, locale = 'en' }: SiteHeaderProps) {
                         </Fragment>
                     ))}
                 </nav>
-                <LanguageSwitcher locale={locale} className={styles.headerSwitcher} copy={getLanguageSwitcherCopy(locale)} />
+                <LanguageSwitcher locale={locale} className={styles.headerSwitcher} copy={getLanguageSwitcherCopy(locale)} targets={targets} />
             </div>
         </header>
     );

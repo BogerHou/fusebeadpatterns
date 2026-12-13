@@ -33,7 +33,7 @@ export const metadata = {
 export default function PrivacyPolicyPage() {
     return (
         <div className="min-h-screen flex flex-col">
-            <SiteHeader />
+            <SiteHeader pathname="/privacy-policy" />
 
             <main id="main-content" tabIndex={-1} className="page-shell reading-page flex-1 pb-16 sm:pb-24">
                 <div className="w-full">
@@ -88,7 +88,7 @@ export default function PrivacyPolicyPage() {
                 </div>
             </main>
 
-            <SiteFooter active="privacy" />
+            <SiteFooter active="privacy" pathname="/privacy-policy" />
         </div>
     );
 }

@@ -38,7 +38,7 @@ export default function HamaMakerPage({ locale }: { locale: SiteLocale }) {
     ];
 
     return <>
-        <SiteHeader locale={locale} />
+        <SiteHeader locale={locale} pathname={hamaMakerPaths[locale]} />
         <main id="main-content" tabIndex={-1} className="page-shell flex-1">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replaceAll('<', '\\u003c') }} />
             <Breadcrumbs label={{ en: 'Breadcrumb', de: 'Brotkrümelnavigation', fr: 'Fil d’Ariane', ja: 'パンくずリスト' }[locale]} items={[
@@ -48,7 +48,7 @@ export default function HamaMakerPage({ locale }: { locale: SiteLocale }) {
             <h1 className="page-heading">{copy.heading}</h1>
             <p className="mt-4 max-w-[70ch] text-base leading-7 text-muted">{copy.introduction}</p>
             <section id="generator" aria-label={copy.workspace} className="mt-8 scroll-mt-6">
-                <Editor locale={locale} initialPaletteId="hama" messages={getEditorMessagesDict(locale)} privacyCopy={getPrivacyPreferencesCopy(locale)} entryCopy={getEditorEntryCopyBundle(locale)} />
+                <Editor locale={locale} initialPaletteId="hama" messages={getEditorMessagesDict(locale)} privacyCopy={getPrivacyPreferencesCopy(locale)} entryCopy={getEditorEntryCopyBundle(locale, hamaMakerPaths[locale])} />
             </section>
             <HamaMakerExample locale={locale} />
             <section aria-labelledby="hama-maker-steps" className="mt-10 max-w-[75ch] border-t border-line pt-8">
@@ -78,6 +78,6 @@ export default function HamaMakerPage({ locale }: { locale: SiteLocale }) {
                 </div>
             </section>
         </main>
-        <SiteFooter locale={locale} />
+        <SiteFooter locale={locale} pathname={hamaMakerPaths[locale]} />
     </>;
 }

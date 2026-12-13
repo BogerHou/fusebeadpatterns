@@ -81,14 +81,14 @@ export default function HomePage({ locale, structuredData, faqs: englishFaqs = [
                 '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: locale,
                 mainEntity: faqs.map(faq => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })),
             }).replace(/</g, '\\u003c') }} />}
-            <SiteHeader active="generator" locale={locale} />
+            <SiteHeader active="generator" locale={locale} pathname={localeRoutes[locale].home} />
             <main id="main-content" tabIndex={-1} className="home-main">
                 <HomeHero locale={locale} illustration={<PatternStudy locale={locale} copy={homePatternCopy[locale]} />} />
 
                 <FeaturedPatterns locale={locale} />
 
                 <HomeGeneratorSection locale={locale}>
-                    <Editor locale={locale} messages={getEditorMessagesDict(locale)} privacyCopy={getPrivacyPreferencesCopy(locale)} entryCopy={getEditorEntryCopyBundle(locale)} />
+                    <Editor locale={locale} messages={getEditorMessagesDict(locale)} privacyCopy={getPrivacyPreferencesCopy(locale)} entryCopy={getEditorEntryCopyBundle(locale, localeRoutes[locale].home)} />
                 </HomeGeneratorSection>
 
                 <p className="-mt-10 mb-14 text-sm leading-6 text-muted min-[761px]:-mt-16 min-[761px]:mb-[88px]">
@@ -151,7 +151,7 @@ export default function HomePage({ locale, structuredData, faqs: englishFaqs = [
                     </div>
                 </section>
             </main>
-            <SiteFooter locale={locale} active="generator" description={locale === 'en' ? 'Turn photos into printable perler bead patterns, then adjust the size, clean up beads, and export the result from your browser.' : undefined} />
+            <SiteFooter locale={locale} active="generator" pathname={localeRoutes[locale].home} description={locale === 'en' ? 'Turn photos into printable perler bead patterns, then adjust the size, clean up beads, and export the result from your browser.' : undefined} />
         </div>
     );
 }

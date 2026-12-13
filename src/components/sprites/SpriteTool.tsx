@@ -8,7 +8,7 @@ import { floodFill, readPixel, setPixel, type PixelGrid } from '../../lib/pixel-
 import type { SpriteCopy } from '../../lib/sprites/copy';
 import { spritePaths } from '../../lib/sprites/routes';
 import type { SiteLocale } from '../../lib/i18n/locales';
-import { LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from '../../lib/i18n/routes';
+import { LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from '../../lib/i18n/locale-navigation-event';
 import { downloadBlob } from '../../lib/core/printer/download';
 import styles from './SpriteTool.module.css';
 

@@ -28,7 +28,7 @@ export default function PatternsPage() {
     };
     return (
         <>
-            <SiteHeader active="patterns" />
+            <SiteHeader active="patterns" pathname="/patterns" />
             <main id="main-content" tabIndex={-1} className="page-shell pattern-index flex-1">
                 <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replaceAll('<', '\\u003c') }} />
                 <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Patterns', href: '/patterns' }]} />
@@ -37,7 +37,7 @@ export default function PatternsPage() {
                 <LocalizedPatternCatalog locale="en" />
                 <PatternLibraryHelp locale="en" />
             </main>
-            <SiteFooter active="patterns" />
+            <SiteFooter active="patterns" pathname="/patterns" />
         </>
     );
 }

@@ -30,7 +30,7 @@ export default function JapanesePixelConverterPage() {
                 applicationCategory: 'DesignApplication', operatingSystem: 'Web',
                 offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
             }).replace(/</g, '\\u003c') }} />
-            <SiteHeader locale="ja" />
+            <SiteHeader locale="ja" pathname="/ja/pixel-art-converter" />
             <main id="main-content" tabIndex={-1} className="page-shell flex-1 pb-16">
                 <Breadcrumbs label="パンくずリスト" items={[
                     { label: '日本語ホーム', href: '/ja' },
@@ -55,7 +55,7 @@ export default function JapanesePixelConverterPage() {
                     <p className="mt-5">別の画像からビーズ図案を作るときは、<Link href="/ja" prefetch={false} className="text-link">アイロンビーズ図案作成ツール</Link>を使ってください。このツールのグリッド付きPNGは、プレートに重ねる原寸図案ではありません。</p>
                 </section>
             </main>
-            <SiteFooter locale="ja" />
+            <SiteFooter locale="ja" pathname="/ja/pixel-art-converter" />
         </>
     );
 }

@@ -9,7 +9,7 @@ import { acknowledgeQrLocaleSnapshot, discardQrLocaleSnapshot, isQrLocaleNavigat
 import type { QrColor, QrPalette, QrProjectResult, QrState } from '@/lib/qr-beads/types';
 import { downloadBlob } from '@/lib/core/printer/download';
 import { createToolGenerationTracker, trackToolEvent } from '@/lib/tool-analytics';
-import { LOCALE_NAVIGATION_EVENT, localeRoutes, type LocaleNavigationDetail } from '@/lib/i18n/routes';
+import { LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from '@/lib/i18n/locale-navigation-event';
 import type { SiteLocale } from '@/lib/i18n/locales';
 import styles from './QrWorkspace.module.css';
 
@@ -247,7 +247,7 @@ export default function QrWorkspace({ locale, palettes, copy }: { locale: SiteLo
             {busy && <div className={styles.busy}><p role="status">{busy === 'check' ? copy.checking : copy.working}</p><button type="button" onClick={cancel}>{copy.cancel}</button></div>}
             {notice && <p role="status" className={styles.hint}>{notice}</p>}
             <p className={styles.hint}>{saved ? copy.savedState : copy.unsavedState}</p>
-            <p className={styles.hint}>{copy.editorHelp} <a href={localeRoutes[locale].editor} className="text-link">{copy.editorLink}</a></p>
+            <p className={styles.hint}>{copy.editorHelp} <a href={locale === 'en' ? '/editor' : `/${locale}/editor`} className="text-link">{copy.editorLink}</a></p>
         </div>
     </section>;
 }

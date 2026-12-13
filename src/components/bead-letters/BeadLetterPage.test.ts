@@ -15,6 +15,7 @@ import * as navigationModule from '../../lib/bead-letters/locale-navigation';
 import * as brandColorsModule from '../../lib/bead-letters/brand-colors';
 import * as downloadModule from '../../lib/core/printer/download';
 import * as siteRoutes from '../../lib/i18n/routes';
+import * as localeNavEvent from '../../lib/i18n/locale-navigation-event';
 import type { LetterPalette } from '../../lib/bead-letters/types';
 import type { SiteLocale } from '../../lib/i18n/locales';
 import type { Metadata } from 'next';
@@ -39,6 +40,7 @@ const modules: Record<string, unknown> = {
     '@/lib/bead-letters/brand-colors': brandColorsModule,
     '@/lib/core/printer/download': downloadModule,
     '@/lib/i18n/routes': siteRoutes,
+    '@/lib/i18n/locale-navigation-event': localeNavEvent,
     './LetterWorkspace.module.css': { __esModule: true, default: {} },
     'next/link': {
         __esModule: true,

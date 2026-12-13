@@ -22,7 +22,7 @@ export default function ColorChartPage({ locale }: { locale: SiteLocale }) {
     }[locale];
 
     return <>
-        <SiteHeader locale={locale} />
+        <SiteHeader locale={locale} pathname={perlerColorChartPaths[locale]} />
         <main id="main-content" tabIndex={-1} className="page-shell flex-1">
             <Breadcrumbs label={labels.breadcrumb} items={[
                 { label: labels.home, href: localeRoutes[locale].home },
@@ -51,6 +51,6 @@ export default function ColorChartPage({ locale }: { locale: SiteLocale }) {
                 </details>
             </section>
         </main>
-        <SiteFooter locale={locale} active="color-chart" />
+        <SiteFooter locale={locale} active="color-chart" pathname={perlerColorChartPaths[locale]} />
     </>;
 }

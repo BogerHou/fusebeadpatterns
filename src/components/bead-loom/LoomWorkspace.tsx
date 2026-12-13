@@ -5,7 +5,7 @@ import { Undo2, Redo2 } from 'lucide-react';
 import { LIMITS, validateChart, chartsEqual, getCounts, getRowInstructions, rowNumberAt, paintLine, replaceColor, serializeProject, parseProject, convertImage, type LoomChart } from '@/lib/bead-loom/core';
 import { inspectImage, type RgbaSource } from '@/lib/pixel-grid/core';
 import { createLoomChartWithDefaults, createLoomMessages, formatLoomError, type LoomLocale, type LoomLocaleBundle } from '@/lib/bead-loom/messages-runtime';
-import { LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from '@/lib/i18n/routes';
+import { LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from '@/lib/i18n/locale-navigation-event';
 import { LOOM_LOCALE_STORAGE_KEY, consumeLoomLocaleSnapshot, consumeLargeLoomLocaleSnapshot, hasLargeLoomLocaleSnapshot, isLoomLocaleNavigation, saveLoomLocaleSnapshot, saveLargeLoomLocaleSnapshot, type LoomLocaleSnapshot, type LoomZoom } from '@/lib/bead-loom/locale-navigation';
 import { loomSymbolInk } from '@/lib/bead-loom/contrast';
 import { trackBeadLoomExport } from '@/lib/tool-analytics';

@@ -95,7 +95,7 @@ export default async function GuidePage({ params }: GuideRouteProps) {
     return (
         <>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema).replace(/</g, '\\u003c') }} />
-            <GuideHeader />
+            <GuideHeader pathname={`/guides/${guide.slug}`} />
             <main id="main-content" tabIndex={-1} className="page-shell reading-page flex flex-1 flex-col pb-16 sm:pb-24">
                 <Breadcrumbs
                     items={[
@@ -152,7 +152,7 @@ export default async function GuidePage({ params }: GuideRouteProps) {
                     with board sizes, color lists, and downloadable charts.
                 </p>
             </main>
-            <SiteFooter active="guides" />
+            <SiteFooter active="guides" pathname={`/guides/${guide.slug}`} />
         </>
     );
 }

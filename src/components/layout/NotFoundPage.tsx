@@ -6,11 +6,11 @@ import SiteHeader from './SiteHeader';
 import SiteFooter from './SiteFooter';
 
 /** Shared visible content for the English boundary and localized global recovery. */
-export default function NotFoundPage({ locale }: { locale: SiteLocale }) {
+export default function NotFoundPage({ locale, pathname }: { locale: SiteLocale; pathname?: string }) {
     const copy = notFoundCopy[locale];
     const routes = localeRoutes[locale];
     return <>
-        <SiteHeader locale={locale} />
+        <SiteHeader locale={locale} pathname={pathname} />
         <main id="main-content" data-not-found-recovery tabIndex={-1} className="page-shell flex-1 py-20 sm:py-28">
             <p className="eyebrow mb-5">{copy.eyebrow}</p>
             <h1 className="page-heading">{copy.title}</h1>
@@ -20,6 +20,6 @@ export default function NotFoundPage({ locale }: { locale: SiteLocale }) {
                 <Link href={routes.home} className="button-secondary">{copy.home}</Link>
             </div>
         </main>
-        <SiteFooter locale={locale} adsense={false} />
+        <SiteFooter locale={locale} adsense={false} pathname={pathname} />
     </>;
 }

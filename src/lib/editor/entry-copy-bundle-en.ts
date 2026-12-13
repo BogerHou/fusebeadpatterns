@@ -4,7 +4,12 @@ import type { CraftProgressEntryCopy } from './craft-progress-entry-copy';
 import type { ProjectOpenCopy } from './project-open-copy';
 import type { SourceBackgroundEntryCopy } from './source-background-entry-copy';
 import type { SourceCropEntryCopy } from './source-crop-entry-copy';
-import { LANGUAGE_SWITCHER_COPY_EN, type LanguageSwitcherCopy } from '../layout/language-switcher-copy-en';
+import {
+    DEFAULT_LANGUAGE_SWITCH_TARGETS,
+    LANGUAGE_SWITCHER_COPY_EN,
+    type LanguageSwitcherCopy,
+    type LanguageSwitchTarget,
+} from '../layout/language-switcher-copy-en';
 
 export type LargePatternTemplates = {
     warning: string;
@@ -21,6 +26,7 @@ export type EditorEntryCopyBundle = {
     pixelBeadReturnLabel: string;
     largePatternTemplates: LargePatternTemplates;
     languageSwitcher: LanguageSwitcherCopy;
+    languageSwitchTargets: readonly LanguageSwitchTarget[];
 };
 
 export const EDITOR_ENTRY_COPY_EN: EditorEntryCopyBundle = {
@@ -86,4 +92,5 @@ export const EDITOR_ENTRY_COPY_EN: EditorEntryCopyBundle = {
         confirm: 'This setup creates {count} bead positions and may make the browser slow or temporarily unresponsive.\n\nContinue? For faster results, reduce boards or turn off dithering.',
     },
     languageSwitcher: LANGUAGE_SWITCHER_COPY_EN,
+    languageSwitchTargets: DEFAULT_LANGUAGE_SWITCH_TARGETS,
 };

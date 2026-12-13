@@ -43,7 +43,7 @@ const applicationSchema = {
 export default function BeadLoomPage() {
     return <>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(applicationSchema).replace(/</g, '\\u003c') }} />
-        <SiteHeader />
+        <SiteHeader pathname="/bead-loom-pattern-maker" />
         <main id="main-content" tabIndex={-1} className="page-shell flex-1">
             <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Bead Loom Pattern Maker', href: '/bead-loom-pattern-maker' }]} />
             <h1 className="page-heading">Bead Loom Pattern Maker</h1>
@@ -62,6 +62,6 @@ export default function BeadLoomPage() {
                 <p className="mt-5">Images and projects are processed in your browser. “Save project” keeps only the chart, palette and reading settings. “Save full workspace” also keeps the original image, undo/redo history and unapplied settings. Download the file you need before leaving; your work is not saved automatically.</p>
             </section>
         </main>
-        <SiteFooter active="bead-loom" description="Create a bead loom chart with your own palette, check the row instructions, and save a printable chart and editable project from your browser." />
+        <SiteFooter active="bead-loom" pathname="/bead-loom-pattern-maker" description="Create a bead loom chart with your own palette, check the row instructions, and save a printable chart and editable project from your browser." />
     </>;
 }

@@ -63,7 +63,7 @@ export default function FrenchChristmasPatternsPage() {
     return (
         <>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />
-            <SiteHeader locale="fr" active="patterns" />
+            <SiteHeader locale="fr" active="patterns" pathname="/fr/modeles-perles-a-repasser-noel" />
             <main id="main-content" tabIndex={-1} className="page-shell pattern-index flex-1">
                 <nav aria-label="Fil d’Ariane" className="mb-6 text-xs font-medium text-muted">
                     <ol className="flex flex-wrap items-center gap-x-2">
@@ -199,7 +199,7 @@ export default function FrenchChristmasPatternsPage() {
                     </div>
                 </section>
             </main>
-            <SiteFooter locale="fr" active="patterns" />
+            <SiteFooter locale="fr" active="patterns" pathname="/fr/modeles-perles-a-repasser-noel" />
         </>
     );
 }

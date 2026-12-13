@@ -49,7 +49,7 @@ export default function LocalizedSitePage({ locale, slug }: { locale: Translated
     const ui = sitePageUi[locale];
     const active = slug === 'about' ? 'about' : slug === 'privacy-policy' ? 'privacy' : 'terms';
     return <div className="min-h-screen flex flex-col">
-        <SiteHeader locale={locale} active={slug === 'about' ? 'about' : undefined} />
+        <SiteHeader locale={locale} active={slug === 'about' ? 'about' : undefined} pathname={sitePageHref(slug, locale)} />
         <main id="main-content" tabIndex={-1} className="page-shell reading-page flex-1 pb-16 sm:pb-24">
             <Breadcrumbs label={ui.breadcrumb} items={[
                 { label: ui.home, href: localeRoutes[locale].home },
@@ -76,6 +76,6 @@ export default function LocalizedSitePage({ locale, slug }: { locale: Translated
                 </div>
             </article>
         </main>
-        <SiteFooter locale={locale} active={active} />
+        <SiteFooter locale={locale} active={active} pathname={sitePageHref(slug, locale)} />
     </div>;
 }

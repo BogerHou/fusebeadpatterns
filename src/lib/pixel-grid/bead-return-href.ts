@@ -1,4 +1,3 @@
-import { localeRoutes } from '../i18n/routes';
 import { getBoardOption, getPaletteOption } from '../editor/config';
 import { EDITOR_PROJECT_FILE_TYPE, parseEditorProject, type EditorDraft } from '../editor/draft';
 
@@ -8,7 +7,7 @@ export const PIXEL_BEAD_STORAGE_KEY = 'pixel-bead-journey-v1';
 export const PIXEL_BEAD_MAX_AGE = 24 * 60 * 60 * 1000;
 
 export const PIXEL_PATHS = ['/pixel-art-grid', '/de/pixel-art-generator', '/fr/image-en-pixel-art', '/ja/pixel-art-converter'];
-export const EDITOR_PATHS = (['en', 'de', 'fr', 'ja'] as const).map(locale => localeRoutes[locale].editor);
+export const EDITOR_PATHS = ['/editor', '/de/editor', '/fr/editor', '/ja/editor'];
 
 export type PixelBeadStorageArea = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 export type PixelBeadPointer = {

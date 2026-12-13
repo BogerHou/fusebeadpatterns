@@ -53,7 +53,7 @@ export default function GermanHamaPatternsPage() {
     return (
         <>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />
-            <SiteHeader locale="de" active="patterns" />
+            <SiteHeader locale="de" active="patterns" pathname="/de/hama-perlen-vorlagen" />
             <main id="main-content" tabIndex={-1} className="page-shell pattern-index flex-1">
                 <nav aria-label="Brotkrümelnavigation" className="mb-6 text-xs font-medium text-muted">
                     <ol className="flex flex-wrap items-center gap-x-2">
@@ -102,7 +102,7 @@ export default function GermanHamaPatternsPage() {
                     </p>
                 </section>
             </main>
-            <SiteFooter locale="de" active="patterns" />
+            <SiteFooter locale="de" active="patterns" pathname="/de/hama-perlen-vorlagen" />
         </>
     );
 }

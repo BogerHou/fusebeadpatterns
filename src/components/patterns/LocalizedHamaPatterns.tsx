@@ -50,7 +50,7 @@ export default function LocalizedHamaPatterns({ locale }: { locale: HamaDownload
     const copy = localizedHamaCopy[locale], patterns = localizedHamaPatterns(locale), url = `${siteUrl}${copy.path}`;
     const structuredData = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: copy.heading, description: copy.description, inLanguage: locale, url, mainEntity: { '@type': 'ItemList', numberOfItems: patterns.length, itemListElement: patterns.map((pattern, index) => ({ '@type': 'ListItem', position: index + 1, name: pattern.name, url: `${url}#${pattern.id}` })) } };
     return <>
-        <SiteHeader locale={locale} active="patterns" />
+        <SiteHeader locale={locale} active="patterns" pathname={copy.path} />
         <main id="main-content" tabIndex={-1} className="page-shell pattern-index flex-1">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replaceAll('<', '\\u003c') }} />
             <Breadcrumbs label={copy.breadcrumb} items={[{ label: copy.home, href: `/${locale}` }, { label: copy.library, href: `/${locale}/patterns` }, { label: copy.category, href: copy.path }]} />
@@ -74,6 +74,6 @@ export default function LocalizedHamaPatterns({ locale }: { locale: HamaDownload
                 <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2">{localizedHamaGuideLinks(locale).map(link => <Link key={link.href} href={link.href} className="text-link">{link.label}</Link>)}</div>
             </section>
         </main>
-        <SiteFooter locale={locale} active="patterns" />
+        <SiteFooter locale={locale} active="patterns" pathname={copy.path} />
     </>;
 }

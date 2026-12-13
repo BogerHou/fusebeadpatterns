@@ -30,6 +30,7 @@ import * as editorConfig from '../editor/config';
 import * as paletteDefaults from '../editor/palette-defaults';
 import type { PixelLocaleStore } from './locale-storage';
 import * as localeRoutes from '../i18n/routes';
+import * as localeNavEvent from '../i18n/locale-navigation-event';
 import { PixelGridError, PIXEL_GRID_ERROR_MESSAGES, type PixelGridErrorCode } from './errors';
 
 const { PIXEL_GRID_MESSAGES: copy, GERMAN_PIXEL_GRID_ERRORS, FRENCH_PIXEL_GRID_ERRORS, JAPANESE_PIXEL_GRID_ERRORS, pixelGridErrorMessage, PixelGridUiError } = messages;
@@ -279,6 +280,7 @@ function workspace(overrides: Record<string, unknown> = {}, globals: Record<stri
         // the workspace-owned boundary callbacks, not its modal rendering.
         if (id === 'next/dynamic') return { __esModule: true, default: (loader: () => unknown) => loader.toString().includes('PixelSourceCropDialog') ? 'pixel-crop-dialog' : 'pixel-bead-dialog' };
         if (id === '@/lib/i18n/routes') return localeRoutes;
+        if (id === '@/lib/i18n/locale-navigation-event') return localeNavEvent;
         if (id === '@/lib/analytics' || id === '@/lib/tool-analytics') return { trackPixelGridExport: () => false };
         if (id.endsWith('.module.css')) return { __esModule: true, default: new Proxy({}, { get: (_target, name) => String(name) }) };
         return require(id);

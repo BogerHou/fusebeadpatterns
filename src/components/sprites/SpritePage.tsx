@@ -29,7 +29,7 @@ export default function SpritePage({ locale }: { locale: SiteLocale }) {
     };
     return <>
         <script id="webapp-schema" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(applicationSchema).replace(/</g, '\\u003c') }} />
-        <SiteHeader locale={locale} />
+        <SiteHeader locale={locale} pathname={spritePaths[locale]} />
         <main id="main-content" tabIndex={-1} className="page-shell flex-1">
             <Breadcrumbs label={labels[locale].breadcrumb} items={[
                 { label: copy.home, href: localeRoutes[locale].home },
@@ -53,6 +53,6 @@ export default function SpritePage({ locale }: { locale: SiteLocale }) {
             <p className="mt-6"><a className="text-link" href={localeRoutes[locale].pixelGrid} hrefLang={locale}>{labels[locale].pixel} →</a></p>
             <p className="mt-6 text-xs text-muted">{labels[locale].licenses}: <a className="underline" href="/licenses/omggif-mit.txt">omggif (MIT)</a></p>
         </main>
-        <SiteFooter locale={locale} active="sprites" />
+        <SiteFooter locale={locale} active="sprites" pathname={spritePaths[locale]} />
     </>;
 }

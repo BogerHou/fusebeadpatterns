@@ -181,7 +181,7 @@ export default async function PatternRoute({ params }: Props) {
     } : null;
     return (
         <>
-            <SiteHeader active="patterns" />
+            <SiteHeader active="patterns" pathname={`/patterns/${slug}`} />
             <main id="main-content" tabIndex={-1} className="page-shell flex-1 pb-16 sm:pb-24">
                 {collectionStructuredData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionStructuredData).replace(/</g, '\\u003c') }} />}
                 {topic ? <PatternTopicPage topic={topic} /> : pattern ? <PatternDetail pattern={pattern} /> : <>
@@ -198,7 +198,7 @@ export default async function PatternRoute({ params }: Props) {
                     <p className="mt-8 leading-8 text-[#43564d]"><Link href="/patterns" className="text-link">Browse all patterns</Link> to explore more themes.</p>
                 </>}
             </main>
-            <SiteFooter active="patterns" />
+            <SiteFooter active="patterns" pathname={`/patterns/${slug}`} />
         </>
     );
 }

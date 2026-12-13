@@ -66,7 +66,7 @@ import LanguageSwitcher from '@/components/layout/LanguageSwitcher';
 import PrivacyPreferencesButton from '@/components/analytics/PrivacyPreferencesButton';
 import { PRIVACY_PREFERENCES_COPY_EN, type PrivacyPreferencesCopy } from '@/lib/analytics-consent-copy-en';
 import type { SiteLocale } from '@/lib/i18n/locales';
-import { localeRoutes, LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from '@/lib/i18n/routes';
+import { LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from '@/lib/i18n/locale-navigation-event';
 import { createEditorTranslator, formatEditorErrorMessage, formatEditorNumber, type EditorMessagesDict } from '@/lib/editor/translator';
 import { consumeEditorLocaleDraft, consumeLargeEditorLocaleDraft, hasLargeEditorLocaleDraft, EDITOR_LOCALE_RESTORE_KEY, getEditorLocaleRestoreHref, saveEditorLocaleDraft, saveLargeEditorLocaleDraft, type EditorLocaleRecovery } from '@/lib/editor/locale-navigation';
 import { isEditorLanguageArrival, parseEditorLocaleContext, type EditorLocaleContext } from '@/lib/editor/locale-context';
@@ -479,8 +479,8 @@ function PixelBeadRequest(props: ComponentProps<typeof PixelBeadEntry>) {
 export default function Editor({ mode = 'home', locale = 'en', initialPaletteId, homeHost, messages, privacyCopy = PRIVACY_PREFERENCES_COPY_EN, entryCopy = EDITOR_ENTRY_COPY_EN }: EditorProps) {
     const hasHomeHost = Boolean(homeHost);
     const t = useMemo(() => createEditorTranslator(messages), [messages]);
-    const localHome = localeRoutes[locale].home;
-    const localEditor = localeRoutes[locale].editor;
+    const localHome = locale === 'en' ? '/' : `/${locale}`;
+    const localEditor = locale === 'en' ? '/editor' : `/${locale}/editor`;
     const number = (value: number) => formatEditorNumber(value, locale);
     const confirmImageGeneration = React.useEffectEvent((beadCount: number) => confirmLargePatternAction(beadCount, locale, entryCopy.largePatternTemplates));
     const router = useRouter();
@@ -4105,7 +4105,7 @@ export default function Editor({ mode = 'home', locale = 'en', initialPaletteId,
                             <h1 className="truncate font-sans text-lg font-semibold leading-none sm:text-xl">
                                 {t("Editor")}
                             </h1>
-                            <LanguageSwitcher locale={locale} copy={entryCopy.languageSwitcher} className="editor-language-switcher" />
+                            <LanguageSwitcher locale={locale} copy={entryCopy.languageSwitcher} targets={entryCopy.languageSwitchTargets} className="editor-language-switcher" />
                             <PrivacyPreferencesButton copy={privacyCopy} compact />
                             {pixelReturnHref ? <a href={pixelReturnHref}
                                 className="max-w-32 truncate rounded-md px-2 py-1 text-xs font-semibold text-brutal-black underline underline-offset-2 hover:bg-brand-yellow"

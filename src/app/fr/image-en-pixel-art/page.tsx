@@ -45,7 +45,7 @@ export default function ImageEnPixelArtPage() {
     return (
         <>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(applicationSchema).replace(/</g, '\\u003c') }} />
-            <SiteHeader locale="fr" />
+            <SiteHeader locale="fr" pathname="/fr/image-en-pixel-art" />
             <main id="main-content" tabIndex={-1} className="page-shell flex-1">
                 <Breadcrumbs label="Fil d’Ariane" items={[
                     { label: 'Accueil', href: '/fr' },
@@ -93,7 +93,7 @@ export default function ImageEnPixelArtPage() {
                     </p>
                 </section>
             </main>
-            <SiteFooter locale="fr" />
+            <SiteFooter locale="fr" pathname="/fr/image-en-pixel-art" />
         </>
     );
 }

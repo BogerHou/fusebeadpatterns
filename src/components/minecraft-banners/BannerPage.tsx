@@ -56,7 +56,7 @@ export default function BannerPage({ locale, mode }: { locale: SiteLocale; mode:
     };
     return <>
         <script id="webapp-schema" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(applicationSchema).replace(/</g, '\\u003c') }} />
-        <SiteHeader locale={locale} />
+        <SiteHeader locale={locale} pathname={mode === 'designer' ? bannerPaths.designer[locale] : bannerPaths.letters[locale]} />
         <main id="main-content" tabIndex={-1} className="page-shell flex-1">
             <Breadcrumbs label={copy.breadcrumb} items={[{ label: copy.home, href: localeRoutes[locale].home }, { label: page.heading, href: bannerPaths[mode][locale] }]} />
             <h1 className="page-heading">{page.heading}</h1>
@@ -79,6 +79,6 @@ export default function BannerPage({ locale, mode }: { locale: SiteLocale; mode:
                 <a href={related.patternsHref} className="text-link">{related.patternsLabel}</a>
             </p>
         </main>
-        <SiteFooter locale={locale} active={mode === 'designer' ? 'banner-maker' : 'banner-letters'} />
+        <SiteFooter locale={locale} active={mode === 'designer' ? 'banner-maker' : 'banner-letters'} pathname={mode === 'designer' ? bannerPaths.designer[locale] : bannerPaths.letters[locale]} />
     </>;
 }

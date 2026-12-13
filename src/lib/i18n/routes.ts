@@ -113,5 +113,20 @@ export function getLocaleDestination(
     return { href: `${destination}${query}${fragment}`, isFallback: false };
 }
 
-export const LOCALE_NAVIGATION_EVENT = 'fusebead:locale-navigation';
-export type LocaleNavigationDetail = { href: string; locale: SiteLocale };
+export { LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from './locale-navigation-event';
+
+export function getLocalizedFragmentMapping(
+    pathname: string,
+    locale: SiteLocale,
+): { from: string; to: string } | undefined {
+    if (!pathname.startsWith('/') || pathname.startsWith('//') || pathname.includes('\\')) return undefined;
+    const currentPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
+    const group = localizedRouteGroups.find(routes => Object.values(routes).includes(currentPath));
+    const destination = group?.[locale] ?? (getLocaleFromPath(currentPath) === locale ? currentPath : undefined);
+    if (!destination || destination === currentPath || !group?.en) return undefined;
+    const sections = printingSectionFragments[group.en];
+    if (!sections) return undefined;
+    const from = sections[getLocaleFromPath(currentPath)];
+    const to = sections[locale];
+    return from === to ? undefined : { from, to };
+}

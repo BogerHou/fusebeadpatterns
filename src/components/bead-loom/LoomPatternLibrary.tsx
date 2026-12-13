@@ -27,7 +27,7 @@ export default function LoomPatternLibrary({ locale }: { locale: SiteLocale }) {
     };
     return <>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema).replace(/</g, '\\u003c') }} />
-        <SiteHeader locale={locale} />
+        <SiteHeader locale={locale} pathname={localeRoutes[locale].beadLoomPatterns} />
         <main id="main-content" tabIndex={-1} className="page-shell flex-1">
             <Breadcrumbs label={copy.breadcrumb} items={[{ label: copy.home, href: routes.home }, { label: copy.heading, href: routes.beadLoomPatterns }]} />
             <h1 className="page-heading">{copy.heading}</h1>
@@ -70,6 +70,6 @@ export default function LoomPatternLibrary({ locale }: { locale: SiteLocale }) {
                 </div>
             </section>
         </main>
-        <SiteFooter locale={locale} description={copy.footer} />
+        <SiteFooter locale={locale} description={copy.footer} pathname={localeRoutes[locale].beadLoomPatterns} />
     </>;
 }

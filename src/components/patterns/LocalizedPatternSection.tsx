@@ -18,14 +18,14 @@ export { localizedSectionMetadata } from '@/lib/patterns/localized-sections';
 
 export default function LocalizedPatternSection({ section, locale }: { section: Section; locale: PatternLocale }) {
     if (section.slug === 'adult') return <>
-        <SiteHeader locale={locale} active="patterns" />
+        <SiteHeader locale={locale} active="patterns" pathname={section.href} />
         <main id="main-content" tabIndex={-1} className="page-shell flex-1 pb-16 sm:pb-24"><AdultPatternContent locale={locale} /></main>
-        <SiteFooter locale={locale} active="patterns" />
+        <SiteFooter locale={locale} active="patterns" pathname={section.href} />
     </>;
     if (section.slug === 'small') return <>
-        <SiteHeader locale={locale} active="patterns" />
+        <SiteHeader locale={locale} active="patterns" pathname={section.href} />
         <main id="main-content" tabIndex={-1} className="page-shell flex-1 pb-16 sm:pb-24"><SmallPatternContent locale={locale} /></main>
-        <SiteFooter locale={locale} active="patterns" />
+        <SiteFooter locale={locale} active="patterns" pathname={section.href} />
     </>;
     const ui = sectionUi[locale];
     const copy = localizedPatternUi[locale];
@@ -35,7 +35,7 @@ export default function LocalizedPatternSection({ section, locale }: { section: 
         mainEntity: { '@type': 'ItemList', numberOfItems: section.patterns.length, itemListElement: section.patterns.map((pattern, index) => ({ '@type': 'ListItem', position: index + 1, name: toLocalizedPatternCard(pattern, locale).title, url: `${siteUrl}/${locale}/patterns/${pattern.slug}` })) },
     };
     return <>
-        <SiteHeader locale={locale} active="patterns" />
+        <SiteHeader locale={locale} active="patterns" pathname={section.href} />
         <main id="main-content" tabIndex={-1} className="page-shell flex-1 pb-16 sm:pb-24">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replaceAll('<', '\\u003c') }} />
             <Breadcrumbs label={{ de: 'Brotkrümelnavigation', fr: 'Fil d’Ariane', ja: 'パンくずリスト' }[locale]} items={[{ label: copy.home, href: `/${locale}` }, { label: ui.library, href: `/${locale}/patterns` }, { label: section.label, href: section.href }]} />
@@ -58,6 +58,6 @@ export default function LocalizedPatternSection({ section, locale }: { section: 
             {section.slug === 'christmas' && locale !== 'fr' && <PatternLibraryHelp locale={locale} id="printing" />}
             <p className="mt-8"><Link href={`/${locale}/patterns`} className="text-link">{ui.all}</Link></p>
         </main>
-        <SiteFooter locale={locale} active="patterns" />
+        <SiteFooter locale={locale} active="patterns" pathname={section.href} />
     </>;
 }

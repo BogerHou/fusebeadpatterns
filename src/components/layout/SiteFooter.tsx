@@ -14,7 +14,7 @@ import LanguageSwitcher from './LanguageSwitcher';
 import styles from './LanguageSwitcher.module.css';
 import PrivacyPreferencesButton from '@/components/analytics/PrivacyPreferencesButton';
 import { getPrivacyPreferencesCopy } from '@/lib/analytics-consent-copy';
-import { getLanguageSwitcherCopy } from '@/lib/layout/language-switcher';
+import { getLanguageSwitcherCopy, getLanguageSwitcherTargets } from '@/lib/layout/language-switcher';
 import AdSenseScript from '@/components/analytics/AdSenseScript';
 
 type SiteFooterSection =
@@ -44,6 +44,7 @@ type SiteFooterProps = {
     description?: string;
     locale?: SiteLocale;
     adsense?: boolean;
+    pathname?: string;
 };
 
 type FooterLink = {
@@ -128,9 +129,11 @@ export default function SiteFooter({
     description,
     locale = 'en',
     adsense = true,
+    pathname,
 }: SiteFooterProps) {
     const copy = siteNavigation[locale];
     const routes = localeRoutes[locale];
+    const targets = getLanguageSwitcherTargets(pathname ?? routes.home);
     const englishLabel = (label: string) => `${label} (${copy.english})`;
     const groups: Array<{ title: string; links: FooterLink[] }> = locale === 'en' ? footerGroups : [
         {
@@ -203,7 +206,7 @@ export default function SiteFooter({
             <div className={`footer-note ${styles.footerNote}`}>
                 <span>&copy; {COPYRIGHT_YEAR} Fuse Bead Patterns. {copy.copyright}</span>
                 <PrivacyPreferencesButton copy={getPrivacyPreferencesCopy(locale)} />
-                <LanguageSwitcher locale={locale} className={styles.footerSwitcher} copy={getLanguageSwitcherCopy(locale)} />
+                <LanguageSwitcher locale={locale} className={styles.footerSwitcher} copy={getLanguageSwitcherCopy(locale)} targets={targets} />
             </div>
         </footer>
     );

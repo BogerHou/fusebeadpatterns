@@ -1,13 +1,17 @@
 'use client';
 
-import { useContext, useEffect, useRef, useSyncExternalStore, type MouseEvent } from 'react';
-import { usePathname } from 'next/navigation';
-import { SITE_LOCALES, localeNames, type SiteLocale } from '../../lib/i18n/locales';
-import { getLocaleDestination, LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from '../../lib/i18n/routes';
-import { LANGUAGE_SWITCHER_COPY_EN, type LanguageSwitcherCopy } from '../../lib/layout/language-switcher-copy-en';
+import { useEffect, useRef, useSyncExternalStore, type MouseEvent } from 'react';
+import { localeNames, type SiteLocale } from '../../lib/i18n/locales';
+import { LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from '../../lib/i18n/locale-navigation-event';
+import {
+    DEFAULT_LANGUAGE_SWITCH_TARGETS,
+    LANGUAGE_SWITCHER_COPY_EN,
+    resolveLanguageSwitchHref,
+    type LanguageSwitcherCopy,
+    type LanguageSwitchTarget,
+} from '../../lib/layout/language-switcher-copy-en';
 import { PATTERN_FILTER_CHANGE_EVENT } from '../../lib/patterns/browser-state';
 import styles from './LanguageSwitcher.module.css';
-import { LanguagePathnameContext } from './LanguagePathnameContext';
 
 function subscribeToLocation(callback: () => void) {
     window.addEventListener('popstate', callback);
@@ -23,9 +27,17 @@ function subscribeToLocation(callback: () => void) {
 const readLocationSuffix = () => window.location.search + window.location.hash;
 const serverLocationSuffix = () => '';
 
-export default function LanguageSwitcher({ locale = 'en', className = '', copy = LANGUAGE_SWITCHER_COPY_EN }: { locale?: SiteLocale; className?: string; copy?: LanguageSwitcherCopy }) {
-    const routerPathname = usePathname();
-    const pathname = useContext(LanguagePathnameContext) ?? routerPathname ?? '/';
+export default function LanguageSwitcher({
+    locale = 'en',
+    className = '',
+    copy = LANGUAGE_SWITCHER_COPY_EN,
+    targets = DEFAULT_LANGUAGE_SWITCH_TARGETS,
+}: {
+    locale?: SiteLocale;
+    className?: string;
+    copy?: LanguageSwitcherCopy;
+    targets?: readonly LanguageSwitchTarget[];
+}) {
     const suffix = useSyncExternalStore(subscribeToLocation, readLocationSuffix, serverLocationSuffix);
     const hashIndex = suffix.indexOf('#');
     const search = hashIndex < 0 ? suffix : suffix.slice(0, hashIndex);
@@ -51,13 +63,13 @@ export default function LanguageSwitcher({ locale = 'en', className = '', copy =
         };
     }, []);
 
-    const navigate = (event: MouseEvent<HTMLAnchorElement>, targetLocale: SiteLocale) => {
+    const navigate = (event: MouseEvent<HTMLAnchorElement>, target: LanguageSwitchTarget) => {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        const { href } = getLocaleDestination(window.location.pathname, targetLocale, window.location);
+        const href = resolveLanguageSwitchHref(target, window.location);
         const navigation = new CustomEvent<LocaleNavigationDetail>(LOCALE_NAVIGATION_EVENT, {
             cancelable: true,
-            detail: { href, locale: targetLocale },
+            detail: { href, locale: target.locale },
         });
         if (!window.dispatchEvent(navigation)) return;
         window.location.assign(href);
@@ -72,17 +84,21 @@ export default function LanguageSwitcher({ locale = 'en', className = '', copy =
                 <svg width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="m1 1 4 4 4-4" stroke="currentColor" strokeWidth="1.5" /></svg>
             </summary>
             <ul className={styles.menu} aria-label={copy.language}>
-                {SITE_LOCALES.map(targetLocale => {
-                    const target = getLocaleDestination(pathname, targetLocale, { search, hash });
-                    return (
-                        <li key={targetLocale}>
-                            <a href={target.href} hrefLang={targetLocale} data-locale-navigation className={styles.option} aria-current={targetLocale === locale ? 'true' : undefined} onClick={event => navigate(event, targetLocale)}>
-                                <span lang={targetLocale}>{localeNames[targetLocale]}</span>
-                                {target.isFallback ? <span className={styles.fallback}>{target.fallback === 'patterns' ? copy.collectionFallback : copy.fallback}</span> : null}
-                            </a>
-                        </li>
-                    );
-                })}
+                {targets.map(target => (
+                    <li key={target.locale}>
+                        <a
+                            href={resolveLanguageSwitchHref(target, { search, hash })}
+                            hrefLang={target.locale}
+                            data-locale-navigation
+                            className={styles.option}
+                            aria-current={target.locale === locale ? 'true' : undefined}
+                            onClick={event => navigate(event, target)}
+                        >
+                            <span lang={target.locale}>{localeNames[target.locale]}</span>
+                            {target.isFallback ? <span className={styles.fallback}>{target.fallback === 'patterns' ? copy.collectionFallback : copy.fallback}</span> : null}
+                        </a>
+                    </li>
+                ))}
             </ul>
         </details>
     );

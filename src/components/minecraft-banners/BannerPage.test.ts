@@ -15,6 +15,7 @@ import * as navigation from '../../lib/minecraft-banners/locale';
 import * as routes from '../../lib/minecraft-banners/routes';
 import { bannerCopy } from '../../lib/minecraft-banners/copy';
 import * as siteRoutes from '../../lib/i18n/routes';
+import * as localeNavEvent from '../../lib/i18n/locale-navigation-event';
 import type { SiteLocale } from '../../lib/i18n/locales';
 
 type TestNode = { type: unknown; props: Record<string, unknown> };
@@ -79,7 +80,7 @@ function harness(mode: routes.BannerMode = 'designer', locale: SiteLocale = 'en'
     const imports: Record<string, unknown> = {
         '../../lib/analytics': analytics,
         '../../lib/tool-analytics': analytics,
-        react: hooks, '../../lib/i18n/routes': siteRoutes, '../../lib/minecraft-banners/core': core, '../../lib/minecraft-banners/data': data,
+        react: hooks, '../../lib/i18n/routes': siteRoutes, '../../lib/i18n/locale-navigation-event': localeNavEvent, '../../lib/minecraft-banners/core': core, '../../lib/minecraft-banners/data': data,
         '../../lib/minecraft-banners/geometry': geometry, '../../lib/minecraft-banners/letters': letters, '../../lib/minecraft-banners/project': project,
         '../../lib/minecraft-banners/locale': navigation, '../../lib/minecraft-banners/routes': routes, '../../lib/minecraft-banners/copy': { bannerCopy },
         '../../lib/minecraft-banners/export': exporter, '../../lib/core/printer/download': { downloadBlob: (blob: Blob, filename: string) => downloads.push({ blob, filename }) },

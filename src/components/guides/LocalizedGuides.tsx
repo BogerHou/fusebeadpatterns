@@ -61,7 +61,7 @@ export function localizedGuideMetadata(locale: GuideLocale, slug?: string): Meta
 export function LocalizedGuideIndex({ locale }: { locale: GuideLocale }) {
     const copy = guideUi[locale];
     return <>
-        <SiteHeader locale={locale} active="guides" />
+        <SiteHeader locale={locale} active="guides" pathname={guideIndexHref(locale)} />
         <main id="main-content" tabIndex={-1} className="page-shell flex flex-1 flex-col pb-16 sm:pb-24">
             <Breadcrumbs label={{ de: 'Brotkrümelnavigation', fr: 'Fil d’Ariane', ja: 'パンくずリスト' }[locale]} items={[{ label: copy.home, href: localeRoutes[locale].home }, { label: siteNavigation[locale].guides, href: guideIndexHref(locale) }]} />
             <div className="mb-10 pt-4 sm:mb-14 sm:pt-8">
@@ -78,7 +78,7 @@ export function LocalizedGuideIndex({ locale }: { locale: GuideLocale }) {
                 </Link>)}
             </div>
         </main>
-        <SiteFooter locale={locale} active="guides" />
+        <SiteFooter locale={locale} active="guides" pathname={guideIndexHref(locale)} />
     </>;
 }
 
@@ -99,7 +99,7 @@ export function LocalizedGuidePage({ locale, slug }: { locale: GuideLocale; slug
     };
     return <>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema).replace(/</g, '\\u003c') }} />
-        <SiteHeader locale={locale} active="guides" />
+        <SiteHeader locale={locale} active="guides" pathname={path} />
         <main id="main-content" tabIndex={-1} className="page-shell reading-page flex flex-1 flex-col pb-16 sm:pb-24">
             <Breadcrumbs label={{ de: 'Brotkrümelnavigation', fr: 'Fil d’Ariane', ja: 'パンくずリスト' }[locale]} items={[
                 { label: copy.home, href: localeRoutes[locale].home },
@@ -123,6 +123,6 @@ export function LocalizedGuidePage({ locale, slug }: { locale: GuideLocale; slug
                 <Link href={localeRoutes[locale].patterns} className="text-link">{siteNavigation[locale].browse}</Link>
             </p>
         </main>
-        <SiteFooter locale={locale} active="guides" />
+        <SiteFooter locale={locale} active="guides" pathname={path} />
     </>;
 }

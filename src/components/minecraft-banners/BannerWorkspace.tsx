@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import type { SiteLocale } from '../../lib/i18n/locales';
-import { LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from '../../lib/i18n/routes';
+import { LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from '../../lib/i18n/locale-navigation-event';
 import { appendLayer, collectMaterials, makeLoomSteps, moveLayer, removeLayer, renderBanner, replaceLayer, type BannerDesign, type RgbaImage } from '../../lib/minecraft-banners/core';
 import { DYE_COLORS, DYE_IDS, type DyeId } from '../../lib/minecraft-banners/data';
 import { PATTERN_IDS, type PatternId } from '../../lib/minecraft-banners/geometry';

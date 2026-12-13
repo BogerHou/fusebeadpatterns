@@ -63,7 +63,7 @@ export default function BlockShapePage({ locale }: { locale: SiteLocale }) {
 
     return <>
         <script id="webapp-schema" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(applicationSchema).replace(/</g, '\\u003c') }} />
-        <SiteHeader locale={locale} />
+        <SiteHeader locale={locale} pathname={blockShapePaths[locale]} />
         <main id="main-content" tabIndex={-1} className="page-shell flex-1">
             <Breadcrumbs label={breadcrumbLabels[locale]} items={[
                 { label: copy.home, href: localeRoutes[locale].home },
@@ -71,7 +71,7 @@ export default function BlockShapePage({ locale }: { locale: SiteLocale }) {
             ]} />
             <h1 className="page-heading">{copy.heading}</h1>
             <p className="mt-4 max-w-[70ch] text-base leading-7 text-muted">{copy.intro}</p>
-            <BlockShapeWorkspace locale={locale} copy={copy} />
+            <BlockShapeWorkspace locale={locale} copy={copy} pixelGridHref={localeRoutes[locale].pixelGrid!} />
             <section aria-labelledby="block-shapes-how" className="mt-10 max-w-[75ch] border-t border-line pt-8">
                 <h2 id="block-shapes-how" className="section-heading">{copy.howTitle}</h2>
                 <ol className="mt-4 list-decimal space-y-3 pl-5 leading-7 text-muted">
@@ -91,6 +91,6 @@ export default function BlockShapePage({ locale }: { locale: SiteLocale }) {
                 <a href={cluster.patterns.href} className="text-link">{cluster.patterns.label}</a>
             </p>
         </main>
-        <SiteFooter locale={locale} active="block-shapes" />
+        <SiteFooter locale={locale} active="block-shapes" pathname={blockShapePaths[locale]} />
     </>;
 }

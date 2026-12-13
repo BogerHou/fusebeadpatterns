@@ -9,7 +9,7 @@ import { acknowledgeLetterLocaleSnapshot, discardLetterLocaleSnapshot, isLetterL
 import type { LetterColor, LetterPalette, LetterState } from '@/lib/bead-letters/types';
 import { downloadBlob } from '@/lib/core/printer/download';
 import { createToolGenerationTracker, trackToolEvent } from '@/lib/tool-analytics';
-import { LOCALE_NAVIGATION_EVENT, localeRoutes, type LocaleNavigationDetail } from '@/lib/i18n/routes';
+import { LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from '@/lib/i18n/locale-navigation-event';
 import type { SiteLocale } from '@/lib/i18n/locales';
 import styles from './LetterWorkspace.module.css';
 
@@ -249,7 +249,7 @@ export default function LetterWorkspace({ locale, palettes, copy }: { locale: Si
             </div>
             {busy && <p role="status">{copy.exporting}</p>}
             {notice && <p role="status" className={styles.hint}>{notice}</p>}
-            <p className={styles.hint}>{copy.editorHelp} <a href={localeRoutes[locale].editor} className="text-link">{copy.editorLink}</a></p>
+            <p className={styles.hint}>{copy.editorHelp} <a href={locale === 'en' ? '/editor' : `/${locale}/editor`} className="text-link">{copy.editorLink}</a></p>
         </div>
     </section>;
 }

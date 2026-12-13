@@ -33,7 +33,7 @@ export const metadata = {
 export default function TermsOfServicePage() {
     return (
         <div className="min-h-screen flex flex-col">
-            <SiteHeader />
+            <SiteHeader pathname="/terms-of-service" />
 
             <main id="main-content" tabIndex={-1} className="page-shell reading-page flex-1 pb-16 sm:pb-24">
                 <div className="w-full">
@@ -79,7 +79,7 @@ export default function TermsOfServicePage() {
                 </div>
             </main>
 
-            <SiteFooter active="terms" />
+            <SiteFooter active="terms" pathname="/terms-of-service" />
         </div>
     );
 }

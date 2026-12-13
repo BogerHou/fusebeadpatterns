@@ -10,6 +10,7 @@ import * as dataModule from '../../lib/bead-letters/data';
 import * as qrRoutes from '../../lib/qr-beads/routes';
 import * as metadataModule from '../../lib/qr-beads/metadata';
 import * as siteRoutes from '../../lib/i18n/routes';
+import * as localeNavEvent from '../../lib/i18n/locale-navigation-event';
 import { SITE_LOCALES, type SiteLocale } from '../../lib/i18n/locales';
 import type { Metadata } from 'next';
 
@@ -20,6 +21,7 @@ const modules: Record<string, unknown> = {
     '@/lib/qr-beads/routes': qrRoutes,
     '@/lib/qr-beads/metadata': metadataModule,
     '@/lib/i18n/routes': siteRoutes,
+    '@/lib/i18n/locale-navigation-event': localeNavEvent,
     'next/link': { __esModule: true,
         default: ({ prefetch, children, ...props }: AnchorHTMLAttributes<HTMLAnchorElement> & { prefetch?: boolean }) =>
             createElement('a', { ...props, 'data-prefetch': String(prefetch) }, children) },

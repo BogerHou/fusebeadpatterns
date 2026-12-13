@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation';
 import { notFoundCopy, readNotFoundPathname, serverNotFoundPathname, subscribeToNotFoundLocation } from '@/lib/i18n/not-found';
 import { getLocaleFromPath } from '@/lib/i18n/routes';
 import { maintainNotFoundTitle } from '@/lib/i18n/not-found-title';
-import { LanguagePathnameContext } from './LanguagePathnameContext';
 import NotFoundPage from './NotFoundPage';
 
 export default function NotFoundDocument({ className }: { className: string }) {
@@ -17,7 +16,7 @@ export default function NotFoundDocument({ className }: { className: string }) {
 
     useEffect(() => maintainNotFoundTitle(`${notFoundCopy[locale].title} | Fuse Bead Patterns`), [locale]);
 
-    return <LanguagePathnameContext value={recoveryPathname}><html lang={locale} className={className}>
-        <body className="min-h-full flex flex-col font-sans"><NotFoundPage locale={locale} /></body>
-    </html></LanguagePathnameContext>;
+    return <html lang={locale} className={className}>
+        <body className="min-h-full flex flex-col font-sans"><NotFoundPage locale={locale} pathname={recoveryPathname} /></body>
+    </html>;
 }

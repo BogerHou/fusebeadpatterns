@@ -25,7 +25,7 @@ export default function Page() {
         inLanguage: 'fr',
     };
     return <>
-        <SiteHeader locale="fr" active="patterns" />
+        <SiteHeader locale="fr" active="patterns" pathname="/fr/patterns" />
         <main id="main-content" tabIndex={-1} className="page-shell pattern-index flex-1">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replaceAll('<', '\\u003c') }} />
             <Breadcrumbs label="Fil d’Ariane" items={[{ label: 'Accueil', href: '/fr' }, { label: 'Modèles', href: '/fr/patterns' }]} />
@@ -35,6 +35,6 @@ export default function Page() {
             <PatternLibraryHelp locale="fr" />
             <p className="mt-10 max-w-3xl border-t border-line pt-6 text-sm leading-7 text-muted">Vous souhaitez des fichiers déjà préparés pour deux marques ? Retrouvez <Link href="/fr/modeles-perles-a-repasser" className="text-link">six modèles originaux à télécharger en Perler et Hama</Link>, ou les <Link href="/fr/modeles-perles-a-repasser-noel" className="text-link">modèles de Noël</Link>.</p>
         </main>
-        <SiteFooter locale="fr" active="patterns" />
+        <SiteFooter locale="fr" active="patterns" pathname="/fr/patterns" />
     </>;
 }

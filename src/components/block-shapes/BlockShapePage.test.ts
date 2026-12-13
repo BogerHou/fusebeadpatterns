@@ -9,6 +9,7 @@ import * as copyModule from '../../lib/block-shapes/copy';
 import * as shapeRoutes from '../../lib/block-shapes/routes';
 import * as metadataModule from '../../lib/block-shapes/metadata';
 import * as siteRoutes from '../../lib/i18n/routes';
+import * as localeNavEvent from '../../lib/i18n/locale-navigation-event';
 import { SITE_LOCALES, type SiteLocale } from '../../lib/i18n/locales';
 import type { Metadata } from 'next';
 
@@ -22,6 +23,7 @@ const modules: Record<string, unknown> = {
     '@/lib/block-shapes/routes': shapeRoutes,
     '@/lib/block-shapes/metadata': metadataModule,
     '@/lib/i18n/routes': siteRoutes,
+    '@/lib/i18n/locale-navigation-event': localeNavEvent,
     'next/link': {
         __esModule: true,
         default: ({ prefetch, children, ...props }: AnchorHTMLAttributes<HTMLAnchorElement> & { prefetch?: boolean }) =>

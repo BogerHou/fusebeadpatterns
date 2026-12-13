@@ -37,7 +37,7 @@ export default function QrBeadPage({ locale }: { locale: SiteLocale }) {
     };
     return <>
         <script id="webapp-schema" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(applicationSchema).replace(/</g, '\\u003c') }} />
-        <SiteHeader locale={locale} />
+        <SiteHeader locale={locale} pathname={qrBeadPaths[locale]} />
         <main id="main-content" tabIndex={-1} className="page-shell flex-1">
             <Breadcrumbs label={breadcrumbLabels[locale]} items={[
                 { label: copy.home, href: localeRoutes[locale].home },
@@ -64,6 +64,6 @@ export default function QrBeadPage({ locale }: { locale: SiteLocale }) {
             </p>
             <p className="mt-6 text-xs text-muted">{licenseLabels[locale]}: <a className="underline" href="/licenses/qr-code-generator-mit.txt">Nayuki (MIT)</a>, <a className="underline" href="/licenses/jsqr-apache-2.0.txt">jsQR (Apache-2.0)</a></p>
         </main>
-        <SiteFooter locale={locale} active="qr-beads" />
+        <SiteFooter locale={locale} active="qr-beads" pathname={qrBeadPaths[locale]} />
     </>;
 }

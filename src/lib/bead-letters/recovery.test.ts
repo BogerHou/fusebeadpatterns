@@ -11,6 +11,7 @@ import * as brandColors from './brand-colors';
 import { getLetterPalettes } from './data';
 import { beadLetterPaths } from './routes';
 import * as siteRoutes from '../i18n/routes';
+import * as localeNavEvent from '../i18n/locale-navigation-event';
 import * as analytics from '../analytics';
 import type { LetterPalette, LetterState } from './types';
 import type { SiteLocale } from '../i18n/locales';
@@ -125,6 +126,7 @@ function harness(raw?: string, locale: SiteLocale = 'ja') {
         },
         '@/lib/core/printer/download': { downloadBlob: (blob: Blob, filename: string) => { downloads.push({ blob, filename }); } },
         '@/lib/i18n/routes': siteRoutes,
+        '@/lib/i18n/locale-navigation-event': localeNavEvent,
         './LetterWorkspace.module.css': { __esModule: true, default: new Proxy({}, { get: (_target, key) => String(key) }) },
     };
     const exports: Record<string, unknown> = {};

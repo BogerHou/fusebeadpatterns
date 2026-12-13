@@ -111,7 +111,7 @@ export default function JapanesePatternLibrary() {
     };
     return (
         <div lang="ja" className="flex min-h-screen flex-col">
-            <SiteHeader locale="ja" active="patterns" />
+            <SiteHeader locale="ja" active="patterns" pathname="/ja/patterns" />
 
             <main id="main-content" tabIndex={-1} className="page-shell pattern-index flex-1">
                 <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replaceAll('<', '\\u003c') }} />
@@ -173,7 +173,7 @@ export default function JapanesePatternLibrary() {
                 </section>
             </main>
 
-            <SiteFooter locale="ja" active="patterns" />
+            <SiteFooter locale="ja" active="patterns" pathname="/ja/patterns" />
         </div>
     );
 }

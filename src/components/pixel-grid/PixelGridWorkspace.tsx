@@ -18,7 +18,7 @@ import { MAX_PIXEL_WORKSPACE_PROJECT_BYTES, PIXEL_WORKSPACE_PROJECT_FORMAT, pars
 import { PixelGridError } from '@/lib/pixel-grid/errors';
 import { PixelGridUiError, createPixelCropEntryCopy, createPixelGridMessages, formatPixelGridError, type PixelGridLocale, type PixelGridLocaleBundle } from '@/lib/pixel-grid/messages-runtime';
 import { getPixelGridPrintPreferences, getServerPixelGridPrintPreferences, setPixelGridPrintPreferences, subscribePixelGridPrintPreferences } from '@/lib/pixel-grid/print-preferences';
-import { LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from '@/lib/i18n/routes';
+import { LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from '@/lib/i18n/locale-navigation-event';
 import { consumePixelLocaleSnapshot, consumeLargePixelLocaleSnapshot, hasLargePixelLocaleSnapshot, hasPixelLocaleWork, isPixelLocaleNavigation, savePixelLocaleSnapshot, saveLargePixelLocaleSnapshot, type PixelLocaleSnapshot, type PixelTool } from '@/lib/pixel-grid/locale-navigation';
 import styles from './PixelGridWorkspace.module.css';
 

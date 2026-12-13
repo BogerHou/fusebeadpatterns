@@ -1,10 +1,11 @@
 import type { SiteLocale } from '../i18n/locales';
+import { localeRoutes } from '../i18n/routes';
 import { PIXEL_BEAD_RETURN_LABELS } from '../pixel-grid/bead-return-labels';
+import { getLanguageSwitcherCopy, getLanguageSwitcherTargets } from '../layout/language-switcher';
 import { getBeadColorLimitCopy } from './bead-color-limit-copy';
 import { getBoardMaterialsEntryCopy } from './board-materials-entry-copy';
 import { getCraftProgressEntryCopy } from './craft-progress-entry-copy';
 import { EDITOR_ENTRY_COPY_EN, type EditorEntryCopyBundle, type LargePatternTemplates } from './entry-copy-bundle-en';
-import { getLanguageSwitcherCopy } from '../layout/language-switcher';
 import { getProjectOpenCopy } from './project-open-copy';
 import { getSourceBackgroundEntryCopy } from './source-background-entry-copy';
 import { getSourceCropEntryCopy } from './source-crop-entry-copy';
@@ -28,8 +29,13 @@ const LARGE_PATTERN_TEMPLATES: Record<SiteLocale, LargePatternTemplates> = {
 };
 
 /** Extract a single-locale entry copy bundle on the server so Editor avoids bundling 4-locale tables. */
-export function getEditorEntryCopyBundle(locale: SiteLocale = 'en'): EditorEntryCopyBundle {
-    if (locale === 'en') return EDITOR_ENTRY_COPY_EN;
+export function getEditorEntryCopyBundle(locale: SiteLocale = 'en', pathname?: string): EditorEntryCopyBundle {
+    const resolvedPath = pathname ?? localeRoutes[locale].editor;
+    if (locale === 'en' && resolvedPath === '/') return EDITOR_ENTRY_COPY_EN;
+    const languageSwitchTargets = getLanguageSwitcherTargets(resolvedPath);
+    if (locale === 'en') {
+        return { ...EDITOR_ENTRY_COPY_EN, languageSwitchTargets };
+    }
     return {
         beadColorLimit: getBeadColorLimitCopy(locale),
         projectOpen: getProjectOpenCopy(locale),
@@ -40,5 +46,6 @@ export function getEditorEntryCopyBundle(locale: SiteLocale = 'en'): EditorEntry
         pixelBeadReturnLabel: PIXEL_BEAD_RETURN_LABELS[locale],
         largePatternTemplates: LARGE_PATTERN_TEMPLATES[locale],
         languageSwitcher: getLanguageSwitcherCopy(locale),
+        languageSwitchTargets,
     };
 }

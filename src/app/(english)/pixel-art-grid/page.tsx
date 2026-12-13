@@ -45,7 +45,7 @@ export default function PixelArtGridPage() {
     return (
         <>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(applicationSchema).replace(/</g, '\\u003c') }} />
-            <SiteHeader />
+            <SiteHeader pathname="/pixel-art-grid" />
             <main id="main-content" tabIndex={-1} className="page-shell flex-1">
                 <Breadcrumbs items={[
                     { label: 'Home', href: '/' },
@@ -91,7 +91,7 @@ export default function PixelArtGridPage() {
                     </p>
                 </section>
             </main>
-            <SiteFooter active="pixel-grid" />
+            <SiteFooter active="pixel-grid" pathname="/pixel-art-grid" />
         </>
     );
 }

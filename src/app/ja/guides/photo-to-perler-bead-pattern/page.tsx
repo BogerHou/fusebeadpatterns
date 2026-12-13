@@ -67,7 +67,7 @@ export default function JapanesePhotoPatternGuide() {
     return (
         <div className="flex min-h-screen flex-col">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema).replace(/</g, '\\u003c') }} />
-            <SiteHeader locale="ja" active="guides" />
+            <SiteHeader locale="ja" active="guides" pathname="/ja/guides/photo-to-perler-bead-pattern" />
 
             <main id="main-content" tabIndex={-1} className="page-shell flex-1">
                 <Breadcrumbs
@@ -373,7 +373,7 @@ export default function JapanesePhotoPatternGuide() {
                 </article>
             </main>
 
-            <SiteFooter locale="ja" active="guides" />
+            <SiteFooter locale="ja" active="guides" pathname="/ja/guides/photo-to-perler-bead-pattern" />
         </div>
     );
 }

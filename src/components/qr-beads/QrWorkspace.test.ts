@@ -11,6 +11,7 @@ import * as brandColors from '../../lib/qr-beads/brand-colors';
 import { getLetterPalettes } from '../../lib/bead-letters/data';
 import { qrBeadPaths } from '../../lib/qr-beads/routes';
 import * as siteRoutes from '../../lib/i18n/routes';
+import * as localeNavEvent from '../../lib/i18n/locale-navigation-event';
 import * as analytics from '../../lib/analytics';
 import type { QrPalette, QrState } from '../../lib/qr-beads/types';
 import type { SiteLocale } from '../../lib/i18n/locales';
@@ -131,6 +132,7 @@ function harness(raw?: string, locale: SiteLocale = 'ja') {
         },
         '@/lib/core/printer/download': { downloadBlob: (blob: Blob, filename: string) => { if (faults.download) throw new Error('Download not started'); downloads.push({ blob, filename }); } },
         '@/lib/i18n/routes': siteRoutes,
+        '@/lib/i18n/locale-navigation-event': localeNavEvent,
         './QrWorkspace.module.css': { __esModule: true, default: new Proxy({}, { get: (_target, key) => String(key) }) },
     };
     const exports: Record<string, unknown> = {};

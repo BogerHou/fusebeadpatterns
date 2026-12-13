@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import type { SiteLocale } from '@/lib/i18n/locales';
-import { LOCALE_NAVIGATION_EVENT, localeRoutes, type LocaleNavigationDetail } from '@/lib/i18n/routes';
+import { LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from '@/lib/i18n/locale-navigation-event';
 import type { BlockShapeCopy } from '@/lib/block-shapes/copy';
 import { generateShape, layerRows, stackBreakdown, type ShapeKind } from '@/lib/block-shapes/core';
 import { BLOCK_SHAPE_PROJECT_MAX_BYTES, defaultShapeState, draftMatchesSpec, parseShapeProject, shapeDraft, specFromDraft, validateShapeState, type BlockShapeState, type ShapeDraft } from '@/lib/block-shapes/project';
@@ -15,7 +15,7 @@ import styles from './BlockShapeWorkspace.module.css';
 const format = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
 const kinds: ShapeKind[] = ['ellipse', 'sphere', 'dome', 'cylinder', 'cone'];
 
-export default function BlockShapeWorkspace({ locale, copy }: { locale: SiteLocale; copy: BlockShapeCopy }) {
+export default function BlockShapeWorkspace({ locale, copy, pixelGridHref = '/pixel-art-grid' }: { locale: SiteLocale; copy: BlockShapeCopy; pixelGridHref?: string }) {
     const [state, setState] = useState<BlockShapeState>(defaultShapeState);
     const [draft, setDraft] = useState<ShapeDraft>(() => shapeDraft(defaultShapeState().spec));
     const [saved, setSaved] = useState(true), [busy, setBusy] = useState(false);
@@ -218,7 +218,7 @@ export default function BlockShapeWorkspace({ locale, copy }: { locale: SiteLoca
                 </div>
                 <p className={styles.hint}>{format(copy.pdfPageCount, { count: pdfPages })}</p>
                 {busy && <div className={styles.actions}><p role="status">{copy.exporting}</p><button type="button" onClick={cancelExport}>{copy.cancelExport}</button></div>}
-                <p className={styles.hint}>{copy.pixelProjectHelp} {copy.editorHelp} <a href={localeRoutes[locale].pixelGrid}>{copy.editorLink} →</a></p>
+                <p className={styles.hint}>{copy.pixelProjectHelp} {copy.editorHelp} <a href={pixelGridHref}>{copy.editorLink} →</a></p>
                 {state.rowCounts && <details className={styles.rows} open><summary>{copy.rowSegments}</summary><div className={styles.tableWrap}><table><thead><tr><th>{copy.row}</th><th>{copy.columnStart}</th><th>{copy.columnEnd}</th><th>{copy.runLength}</th></tr></thead><tbody>{rows.flatMap(row => row.runs.length ? row.runs.map((run, index) => <tr key={`${row.row}-${index}`}><td>{row.row}</td><td>{run.start}</td><td>{run.end}</td><td>{run.count}</td></tr>) : [<tr key={row.row}><td>{row.row}</td><td>—</td><td>—</td><td>0</td></tr>])}</tbody></table></div></details>}
             </>}
         </div>

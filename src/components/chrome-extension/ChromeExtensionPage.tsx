@@ -56,7 +56,7 @@ export default function ChromeExtensionPage({ locale }: { locale: SiteLocale }) 
     return (
         <div className="min-h-screen flex flex-col">
             <script id="webapp-schema" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(applicationSchema).replace(/</g, '\\u003c') }} />
-            <SiteHeader locale={locale} active="chrome-extension" />
+            <SiteHeader locale={locale} active="chrome-extension" pathname={localeRoutes[locale].extension} />
             <main id="main-content" tabIndex={-1} className={`page-shell flex-1 ${styles.main}`}>
                 <Breadcrumbs label={navigation.breadcrumb} items={[
                     { label: navigation.home, href: routes.home },
@@ -115,7 +115,7 @@ export default function ChromeExtensionPage({ locale }: { locale: SiteLocale }) 
                     <p className={styles.independent}>{copy.independent}</p>
                 </section>
             </main>
-            <SiteFooter locale={locale} active="chrome-extension" />
+            <SiteFooter locale={locale} active="chrome-extension" pathname={localeRoutes[locale].extension} />
         </div>
     );
 }

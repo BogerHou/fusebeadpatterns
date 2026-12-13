@@ -11,6 +11,7 @@ import * as messagesRuntime from './messages-runtime';
 import * as transfer from './locale-navigation';
 import * as pixelCore from '../pixel-grid/core';
 import * as routes from '../i18n/routes';
+import * as localeNavEvent from '../i18n/locale-navigation-event';
 import * as contrast from './contrast';
 import * as patterns from './patterns';
 import * as workspaceProject from './workspace-project';
@@ -150,6 +151,7 @@ function workspace(overrides: Record<string, unknown> = {}, globals: Record<stri
             ...snapshot,history:{past:[...snapshot.history.past],future:[...snapshot.history.future]},cursor:[...snapshot.cursor],source:snapshot.source?{...snapshot.source}:null,
         })};
         if (id === '@/lib/i18n/routes') return routes;
+        if (id === '@/lib/i18n/locale-navigation-event') return localeNavEvent;
         if (id === '@/lib/analytics' || id === '@/lib/tool-analytics') return { trackBeadLoomExport: () => false };
         if (id.endsWith('.module.css')) return { __esModule: true, default: new Proxy({}, { get: (_target, name) => String(name) }) };
         return require(id);

@@ -4,7 +4,8 @@ import { PatternHistory, type PatternHistorySnapshot } from './pattern-history';
 import type { EditorShortcutTool } from './shortcuts';
 import type { BoardSelection } from './board-materials';
 import type { Palette } from '../core/model/palette/palette.model';
-import { localeRoutes } from '../i18n/routes';
+import { SITE_LOCALES } from '../i18n/locales';
+import { hamaMakerPaths } from '../hama-maker/routes';
 
 /** A disabled-storage ordinary visit is distinct from arriving at a language equivalent. */
 export function isEditorLanguageArrival(fromHref: string, toHref: string): boolean {
@@ -13,10 +14,10 @@ export function isEditorLanguageArrival(fromHref: string, toHref: string): boole
         const from = new URL(fromHref), to = new URL(toHref);
         if (from.origin !== to.origin) return false;
         const path = (url: URL) => url.pathname.replace(/\/$/, '') || '/';
-        const route = (url: URL) => Object.entries(localeRoutes).flatMap(([locale, routes]) => [
-            { locale, kind: 'home', pathname: routes.home },
-            { locale, kind: 'editor', pathname: routes.editor },
-            { locale, kind: 'hama-maker', pathname: routes.hamaMaker },
+        const route = (url: URL) => SITE_LOCALES.flatMap(locale => [
+            { locale, kind: 'home', pathname: locale === 'en' ? '/' : `/${locale}` },
+            { locale, kind: 'editor', pathname: locale === 'en' ? '/editor' : `/${locale}/editor` },
+            { locale, kind: 'hama-maker', pathname: hamaMakerPaths[locale] },
         ]).find(item => item.pathname === path(url));
         const source = route(from), target = route(to);
         return Boolean(source && target && source.kind === target.kind && source.locale !== target.locale);

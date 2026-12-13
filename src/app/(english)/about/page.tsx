@@ -34,7 +34,7 @@ export const metadata = {
 export default function AboutPage() {
     return (
         <div className="min-h-screen flex flex-col">
-            <SiteHeader active="about" />
+            <SiteHeader active="about" pathname="/about" />
 
             <main id="main-content" tabIndex={-1} className="page-shell reading-page flex-1 pb-16 sm:pb-24">
                 <div className="w-full">
@@ -107,7 +107,7 @@ export default function AboutPage() {
                 </div>
             </main>
 
-            <SiteFooter active="about" />
+            <SiteFooter active="about" pathname="/about" />
         </div>
     );
 }
