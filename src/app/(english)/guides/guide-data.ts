@@ -43,6 +43,7 @@ export type GuidePage = {
     slug: string;
     updatedAt?: string;
     title: string;
+    metadataTitle?: string;
     description: string;
     eyebrow: string;
     intro: string;
@@ -359,10 +360,11 @@ export const guidePages: GuidePage[] = [
     },
     {
         slug: 'perler-vs-hama-vs-artkal',
-        updatedAt: '2026-10-08',
+        updatedAt: '2026-12-13',
         title: 'Perler vs Hama vs Artkal: Sizes, Colors and Mixing',
+        metadataTitle: 'Perler vs Hama vs Artkal: Size, Melting & Mixing Guide',
         description:
-            'Compare Perler, Hama and Artkal bead sizes, mini and midi ranges, color choices and mixing advice. Choose beads that match your board and pattern.',
+            'Compare Perler, Hama Midi, and Artkal bead sizes, color ranges, pegboard fit, and mixing advice so you pick compatible fuse beads before starting a project.',
         eyebrow: 'Choosing Beads',
         intro:
             'Start with the bead size and pegboard you own, then check the colors your pattern needs. Perler, Hama and Artkal each have distinct ranges, so the series on the bag matters as much as the brand. This guide compares manufacturer specifications and advice; it is not a hands-on melting test.',
@@ -483,10 +485,11 @@ export const guidePages: GuidePage[] = [
     },
     {
         slug: 'mini-perler-beads',
-        updatedAt: '2026-10-08',
+        updatedAt: '2026-12-13',
         title: 'Mini Perler Beads Guide for Detailed Patterns',
+        metadataTitle: 'Mini Perler Beads Guide (2.6mm vs 5mm & Free Chart)',
         description:
-            'Learn when mini Perler beads make sense, how they compare with midi beads, and how to plan detailed fuse bead patterns.',
+            'Compare 2.6mm Mini vs 5mm Midi Perler beads, check pegboard fit, plan detailed patterns, and download a free Perler Mini ghost chart with color counts.',
         eyebrow: 'Mini Beads',
         intro:
             'Mini beads are useful when you want more detail in a smaller physical project. They do not change how the image is converted, but they do change the real-world scale of the finished pattern.',
@@ -621,10 +624,11 @@ export const guidePages: GuidePage[] = [
     },
     {
         slug: 'how-to-iron-perler-beads',
-        updatedAt: '2026-10-08',
+        updatedAt: '2026-12-13',
         title: 'How to Iron Perler Beads',
+        metadataTitle: 'How to Iron Perler Beads: Heat, Time & Fixing Mistakes',
         description:
-            'Learn how to iron Perler beads with the standard fusing method, judge when beads are joined, and troubleshoot loose beads, sticking paper, and excess heat.',
+            'Step-by-step Perler bead ironing guide: dry medium heat, ironing paper, cooling before lifting, and how to fix loose beads, sticking paper, or warped boards.',
         eyebrow: 'Finishing Your Pattern',
         intro:
             'Have an adult fuse the design with ironing paper and a dry iron on a medium setting. Keep the iron moving, let the first side cool, then remove the design from its pegboard and fuse the reverse. The aim is connected beads with open centers.',

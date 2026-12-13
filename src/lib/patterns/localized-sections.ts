@@ -73,10 +73,13 @@ export function getLocalizedPatternSection(slug: string, locale: PatternLocale):
     const fewest = getFewestColorsPattern(selected);
     return {
         slug, href: getPatternSectionHref(slug, locale), label, title: ui.title(label),
+        ...(slug === 'pokemon' && locale === 'de' ? { metadataTitle: `${label} Bügelperlen-Vorlagen (${selected.length} kostenlose PDF & Raster)` } : {}),
         ...(slug === 'minecraft' ? { metadataDescription: indexedMinecraftDescriptions[locale] } : {}),
-        description: locale === 'de' ? `${selected.length} kostenlose ${label}-Bügelperlen-Vorlagen. Raster, Farben und Druckdateien ansehen oder im deutschen Editor bearbeiten.`
-            : locale === 'fr' ? `${selected.length} modèles ${label} gratuits en perles à repasser. Grilles, couleurs et fichiers à imprimer, avec un éditeur en français.`
-            : `${label}の無料アイロンビーズ図案${selected.length}点。マス目付き画像、色別の必要数、印刷用ファイルを確認し、日本語エディターで配色や形を編集できます。`,
+        description: slug === 'pokemon' && locale === 'de'
+            ? `${selected.length} kostenlose Pokémon-Bügelperlen-Vorlagen mit Pikachu, Evoli & mehr. Inkl. Raster, Farbliste, PDF-Download und deutschem Editor für Perler & Hama.`
+            : locale === 'de' ? `${selected.length} kostenlose ${label}-Bügelperlen-Vorlagen. Raster, Farben und Druckdateien ansehen oder im deutschen Editor bearbeiten.`
+                : locale === 'fr' ? `${selected.length} modèles ${label} gratuits en perles à repasser. Grilles, couleurs et fichiers à imprimer, avec un éditeur en français.`
+                    : `${label}の無料アイロンビーズ図案${selected.length}点。マス目付き画像、色別の必要数、印刷用ファイルを確認し、日本語エディターで配色や形を編集できます。`,
         intro, heading: ui.choose, patterns: selected, fewest,
         notes: [ui.sizes, ui.brand],
         relatedLinks: [{ href: guideHref('perler-to-hama-artkal', locale), label: guideLabels[locale]['/guides/perler-to-hama-artkal'], language: locale }],

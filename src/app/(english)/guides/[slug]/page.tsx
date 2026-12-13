@@ -5,6 +5,7 @@ import Breadcrumbs from '@/components/layout/Breadcrumbs';
 import SiteFooter from '@/components/layout/SiteFooter';
 import { getGuideBySlug, guidePages, type GuideSection } from '../guide-data';
 import GuideHeader from '../GuideHeader';
+import GuideFaqSection from '@/components/guides/GuideFaqSection';
 import GuideSections from '@/components/guides/GuideSections';
 import PegboardCalculator from '@/components/guides/PegboardCalculator';
 import { getPegboardCalculatorCopy } from '@/lib/guides/pegboard-calculator-copy';
@@ -46,16 +47,17 @@ export async function generateMetadata({
     }
 
     const firstImage = getFirstGuideImage(guide.sections);
+    const metaTitle = guide.metadataTitle ?? guide.title;
 
     return {
-        title: `${guide.title} | Fuse Bead Patterns`,
+        title: `${metaTitle} | Fuse Bead Patterns`,
         description: guide.description,
         alternates: {
             canonical: `/guides/${guide.slug}`,
             ...(isTranslatedGuideSlug(slug) ? { languages: guideLanguageAlternates(slug) } : {}),
         },
         openGraph: {
-            title: `${guide.title} | Fuse Bead Patterns`,
+            title: `${metaTitle} | Fuse Bead Patterns`,
             description: guide.description,
             url: `https://fusebeadpatterns.art/guides/${guide.slug}`,
             siteName: 'Fuse Bead Patterns',
@@ -67,7 +69,7 @@ export async function generateMetadata({
         },
         twitter: {
             card: 'summary_large_image',
-            title: `${guide.title} | Fuse Bead Patterns`,
+            title: `${metaTitle} | Fuse Bead Patterns`,
             description: guide.description,
             images: [firstImage ? firstImage.src : '/opengraph-image.png'],
         },
@@ -89,7 +91,7 @@ export default async function GuidePage({ params }: GuideRouteProps) {
         headline: guide.title,
         description: guide.description,
         url: articleUrl,
-        dateModified: '2026-04-01',
+        dateModified: guide.updatedAt ?? '2026-04-01',
         inLanguage: 'en',
         author: { '@type': 'Organization', name: 'Fuse Bead Patterns' },
         publisher: getArticlePublisher(),
@@ -125,6 +127,8 @@ export default async function GuidePage({ params }: GuideRouteProps) {
                     {slug === 'perler-bead-pegboards' && <PegboardCalculator copy={getPegboardCalculatorCopy('en')} />}
 
                     <GuideSections sections={guide.sections} id={slug === 'photo-to-perler-bead-pattern' ? 'conversion-examples' : undefined} />
+
+                    <GuideFaqSection slug={guide.slug} locale="en" />
 
                     <div className="mt-12 border-t border-[#d9ded5] pt-8 sm:mt-16 sm:pt-10">
                         <h2 className="section-heading">

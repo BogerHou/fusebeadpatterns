@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import Breadcrumbs from '../layout/Breadcrumbs';
 import SiteHeader from '../layout/SiteHeader';
 import SiteFooter from '../layout/SiteFooter';
+import GuideFaqSection from './GuideFaqSection';
 import GuideSections from './GuideSections';
 import PegboardCalculator from './PegboardCalculator';
 import { getPegboardCalculatorCopy } from '@/lib/guides/pegboard-calculator-copy';
@@ -95,7 +96,7 @@ export function LocalizedGuidePage({ locale, slug }: { locale: GuideLocale; slug
         headline: guide.title,
         description: guide.description,
         url: articleUrl,
-        dateModified: '2026-04-01',
+        dateModified: guide.updatedAt ?? '2026-04-01',
         inLanguage: locale,
         author: { '@type': 'Organization', name: 'Fuse Bead Patterns' },
         publisher: getArticlePublisher(),
@@ -116,6 +117,7 @@ export function LocalizedGuidePage({ locale, slug }: { locale: GuideLocale; slug
                 <p className="mt-6 max-w-[65ch] text-lg leading-8 text-[#59685d] sm:text-xl sm:leading-9">{guide.intro}</p>
                 {slug === 'perler-bead-pegboards' && <PegboardCalculator locale={locale} copy={getPegboardCalculatorCopy(locale)} />}
                 <GuideSections sections={guide.sections} locale={locale} id={slug === 'photo-to-perler-bead-pattern' ? 'conversion-examples' : undefined} />
+                <GuideFaqSection slug={slug} locale={locale} />
                 <div className="mt-12 border-t border-[#d9ded5] pt-8 sm:mt-16 sm:pt-10">
                     <h2 className="section-heading">{copy.next}</h2>
                     <div className="mt-5 flex flex-wrap gap-3">

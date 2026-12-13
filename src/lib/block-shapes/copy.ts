@@ -487,8 +487,8 @@ export const blockShapeCopy: Record<SiteLocale, BlockShapeCopy> = {
         "pdfPageCount": "Pages PDF : {count}"
     },
     "ja": {
-        "title": "マイクラの円生成ツール | Fuse Bead Patterns",
-        "description": "マイクラの円・楕円や立体を方眼で設計。層ごとのブロック数と行の並べ方を確認し、PNG・PDF・編集用プロジェクトを保存できます。",
+        "title": "マイクラ円ツール（無料）— 円・球体・ドーム設計 | Fuse Bead Patterns",
+        "description": "ブラウザで無料使えるマイクラ円・楕円・球体・ドーム生成ツール。サイズと壁の厚さを指定し、層ごとのブロック数・行カウント確認やPNG・PDF保存ができます。",
         "heading": "マイクラの円生成ツール",
         "intro": "方眼で円や楕円を設計し、球体・ドーム・円柱・円すいを層ごとに確認できます。大きさ、中を埋めるか空洞にするか、壁の厚さを選び、方眼と行ごとの区間、ブロック数を見ながら手作業で建築するためのツールです。",
         "home": "ホーム",

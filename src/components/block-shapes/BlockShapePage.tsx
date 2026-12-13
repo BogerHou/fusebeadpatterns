@@ -2,6 +2,7 @@ import Breadcrumbs from '@/components/layout/Breadcrumbs';
 import SiteFooter from '@/components/layout/SiteFooter';
 import SiteHeader from '@/components/layout/SiteHeader';
 import { blockShapeCopy } from '@/lib/block-shapes/copy';
+import { blockShapeFaqHeading, blockShapeFaqs } from '@/lib/block-shapes/faqs';
 import { blockShapePaths } from '@/lib/block-shapes/routes';
 import type { SiteLocale } from '@/lib/i18n/locales';
 import { localeRoutes } from '@/lib/i18n/routes';
@@ -60,6 +61,17 @@ export default function BlockShapePage({ locale }: { locale: SiteLocale }) {
         operatingSystem: 'All',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     };
+    const faqs = blockShapeFaqs[locale];
+    const faqSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        inLanguage: locale,
+        mainEntity: faqs.map(faq => ({
+            '@type': 'Question',
+            name: faq.question,
+            acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+        })),
+    };
 
     return <>
         <script id="webapp-schema" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(applicationSchema).replace(/</g, '\\u003c') }} />
@@ -83,6 +95,19 @@ export default function BlockShapePage({ locale }: { locale: SiteLocale }) {
                 <ul className="mt-4 list-disc space-y-3 pl-5 leading-7 text-muted">
                     {copy.notes.map(note => <li key={note}>{note}</li>)}
                 </ul>
+            </section>
+            <section aria-labelledby="block-shapes-faq" className="mt-8 max-w-[75ch] border-t border-line pt-8">
+                <script id="faq-schema" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema).replace(/</g, '\\u003c') }} />
+                <h2 id="block-shapes-faq" className="section-heading">{blockShapeFaqHeading[locale]}</h2>
+                <div className="mt-4 divide-y divide-line border-y border-line">
+                    {faqs.map(faq => <details key={faq.question} className="group py-3.5">
+                        <summary className="cursor-pointer list-none font-semibold leading-7 text-ink flex items-center justify-between gap-4">
+                            <span>{faq.question}</span>
+                            <span aria-hidden="true" className="text-xl leading-none font-normal text-muted">+</span>
+                        </summary>
+                        <p className="mt-2.5 leading-7 text-muted">{faq.answer}</p>
+                    </details>)}
+                </div>
             </section>
             <p className="mt-8 flex max-w-[75ch] flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-6 text-sm leading-7 text-muted">
                 <span>{cluster.label}</span>

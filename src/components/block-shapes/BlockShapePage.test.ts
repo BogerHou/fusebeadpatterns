@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import ts from 'typescript';
 import { beforeEach, describe, expect, it } from 'vitest';
 import * as copyModule from '../../lib/block-shapes/copy';
+import * as faqsModule from '../../lib/block-shapes/faqs';
 import * as shapeRoutes from '../../lib/block-shapes/routes';
 import * as metadataModule from '../../lib/block-shapes/metadata';
 import * as siteRoutes from '../../lib/i18n/routes';
@@ -20,6 +21,7 @@ const workspaceLocales: SiteLocale[] = [];
 // chrome and workspace stubs inspect props, not browser behavior or downloads.
 const modules: Record<string, unknown> = {
     '@/lib/block-shapes/copy': copyModule,
+    '@/lib/block-shapes/faqs': faqsModule,
     '@/lib/block-shapes/routes': shapeRoutes,
     '@/lib/block-shapes/metadata': metadataModule,
     '@/lib/i18n/routes': siteRoutes,
@@ -120,6 +122,16 @@ describe('block shape server pages and equivalent language routes', () => {
                     { '@type': 'ListItem', position: 1, name: copy.home, item: siteUrl + item.home },
                     { '@type': 'ListItem', position: 2, name: item.heading, item: siteUrl + item.path },
                 ],
+            },
+            {
+                '@context': 'https://schema.org',
+                '@type': 'FAQPage',
+                inLanguage: item.locale,
+                mainEntity: faqsModule.blockShapeFaqs[item.locale].map(faq => ({
+                    '@type': 'Question',
+                    name: faq.question,
+                    acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+                })),
             },
         ]);
         expect(html).toContain('href="' + item.home + '"');

@@ -3,9 +3,10 @@ import { tutorialEditorLink } from './tutorial-projects';
 
 export const beadifierAlternativeGuide: GuidePage = {
     slug: 'beadifier-alternative',
-    updatedAt: '2026-10-11',
+    updatedAt: '2026-12-13',
     title: 'A Free Beadifier Alternative for Editing Bead Patterns',
-    description: 'Compare Beadifier and Fuse Bead Patterns for image conversion, bead-by-bead editing, available colors, printable charts and saved editable projects.',
+    metadataTitle: 'Free Beadifier Alternative — Edit Beads & Export PDF',
+    description: 'Free browser Beadifier alternative with no signup. Convert photos, edit single beads, pick colors you own, save projects, and export printable PDF charts.',
     eyebrow: 'Choosing a Pattern Tool',
     intro: 'Looking for a Beadifier alternative because a converted image needs a few corrections? Fuse Bead Patterns lets you repaint individual beads, erase, fill, undo changes and save an editable project locally. You can use it free without an account.',
     sections: [

@@ -2,9 +2,10 @@ import type { GuidePage } from '../../app/(english)/guides/guide-data';
 
 export const beginnerGuide: GuidePage = {
     slug: 'perler-beads-for-beginners',
-    updatedAt: '2026-10-16',
+    updatedAt: '2026-12-13',
     title: 'What Are Perler Beads? A Beginner’s Guide',
-    description: 'Start with Perler beads: choose matching supplies, read a bead chart and make a small design. Includes a free bat pattern and links to ironing instructions.',
+    metadataTitle: 'Perler Beads for Beginners: Supplies, Charts & Free Bat',
+    description: 'New to Perler beads? Learn what supplies match, how to read a symbol grid chart, and make a free 3-color bat pattern (252 beads) on one standard pegboard.',
     eyebrow: 'Your first bead project',
     intro: 'Perler beads are small plastic craft beads arranged on a pegboard and fused with heat. Start with a ready-made chart and only the colors it needs. This guide explains compatible supplies, reading the grid and placing a first three-color bat design, without needing to convert a photo or learn the editor.',
     sections: [

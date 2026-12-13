@@ -31,7 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         })),
         ...Object.values(blockShapePaths).map(path => ({
             url: `https://fusebeadpatterns.art${path}`,
-            lastModified: new Date('2026-10-16T00:00:00.000Z'),
+            lastModified: new Date('2026-12-13T00:00:00.000Z'),
             changeFrequency: 'monthly' as const,
         })),
         ...Object.values(beadLetterPaths).map(path => ({

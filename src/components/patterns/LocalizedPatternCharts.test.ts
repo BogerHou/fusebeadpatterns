@@ -309,7 +309,7 @@ describe('native pattern chart journeys', () => {
             'https://fusebeadpatterns.art/ja/guides/beadifier-alternative',
             'https://fusebeadpatterns.art/guides/beadifier-alternative',
         ]);
-        for (const record of comparisonGuides) expect(record.lastModified.toISOString()).toBe('2026-10-11T00:00:00.000Z');
+        for (const record of comparisonGuides) expect(record.lastModified.toISOString()).toBe('2026-12-13T00:00:00.000Z');
         const large = records.filter(record => record.url.endsWith('/patterns/sunset-mountain-lake'));
         expect(large.map(record => record.url)).toEqual([
             'https://fusebeadpatterns.art/de/patterns/sunset-mountain-lake',
@@ -332,7 +332,17 @@ describe('native pattern chart journeys', () => {
             'https://fusebeadpatterns.art/ja/guides/perler-beads-for-beginners',
             'https://fusebeadpatterns.art/guides/perler-beads-for-beginners',
         ]);
-        for (const record of beginnerGuides) expect(record.lastModified.toISOString()).toBe('2026-10-16T00:00:00.000Z');
+        for (const record of beginnerGuides) expect(record.lastModified.toISOString()).toBe('2026-12-13T00:00:00.000Z');
+        for (const upgradedSlug of ['mini-perler-beads', 'perler-vs-hama-vs-artkal', 'how-to-iron-perler-beads'] as const) {
+            const upgradedRecords = records.filter(record => record.url.endsWith(`/guides/${upgradedSlug}`));
+            expect(upgradedRecords.map(record => record.url)).toEqual([
+                `https://fusebeadpatterns.art/de/guides/${upgradedSlug}`,
+                `https://fusebeadpatterns.art/fr/guides/${upgradedSlug}`,
+                `https://fusebeadpatterns.art/ja/guides/${upgradedSlug}`,
+                `https://fusebeadpatterns.art/guides/${upgradedSlug}`,
+            ]);
+            for (const record of upgradedRecords) expect(record.lastModified.toISOString()).toBe('2026-12-13T00:00:00.000Z');
+        }
         const letterUrls = Object.values(beadLetterRoutes.beadLetterPaths).map(path => `https://fusebeadpatterns.art${path}`);
         const letters = records.filter(record => letterUrls.includes(record.url));
         expect(letters.map(record => record.url)).toEqual(letterUrls);
@@ -341,7 +351,7 @@ describe('native pattern chart journeys', () => {
         const blockShapes = records.filter(record => blockShapeUrls.includes(record.url));
         expect(blockShapes.map(record => record.url)).toEqual(blockShapeUrls);
         for (const record of blockShapes) {
-            expect(record.lastModified.toISOString()).toBe('2026-10-16T00:00:00.000Z');
+            expect(record.lastModified.toISOString()).toBe('2026-12-13T00:00:00.000Z');
             expect('changeFrequency' in record).toBe(true);
             if ('changeFrequency' in record) expect(record.changeFrequency).toBe('monthly');
         }
@@ -369,8 +379,8 @@ describe('native pattern chart journeys', () => {
         const extensionPages = records.filter(record => extensionUrls.includes(record.url));
         expect(extensionPages.map(record => record.url)).toEqual(extensionUrls);
         for (const record of extensionPages) expect(record.lastModified.toISOString()).toBe('2026-10-20T00:00:00.000Z');
-        const previous = records.filter(record => !extensionUrls.includes(record.url) && !brickUrls.includes(record.url) && !bannerUrls.includes(record.url) && !spriteUrls.includes(record.url) && !adultAdditions.includes(record.url) && !qrBeadUrls.includes(record.url) && !blockShapeUrls.includes(record.url) && !letterUrls.includes(record.url) && !colorChartUrls.includes(record.url) && !record.url.endsWith('/patterns/cross') && !record.url.endsWith('/guides/beadifier-alternative') && !record.url.endsWith('/guides/perler-beads-for-beginners') && !['rave', 'alien-head', 'rainbow-smiley', 'crescent-moon-mushroom', 'sunset-mountain-lake', 'strawberry'].some(slug => record.url.endsWith('/patterns/' + slug)));
-        expect(createHash('sha256').update(JSON.stringify(previous)).digest('hex')).toBe('d2196c1719d938187b7d1421efcc86f30c8fab18883564015db0de219850ee77');
+        const previous = records.filter(record => !extensionUrls.includes(record.url) && !brickUrls.includes(record.url) && !bannerUrls.includes(record.url) && !spriteUrls.includes(record.url) && !adultAdditions.includes(record.url) && !qrBeadUrls.includes(record.url) && !blockShapeUrls.includes(record.url) && !letterUrls.includes(record.url) && !colorChartUrls.includes(record.url) && !record.url.endsWith('/patterns/cross') && !record.url.endsWith('/guides/beadifier-alternative') && !record.url.endsWith('/guides/perler-beads-for-beginners') && !['/guides/mini-perler-beads', '/guides/perler-vs-hama-vs-artkal', '/guides/how-to-iron-perler-beads'].some(slug => record.url.endsWith(slug)) && !['rave', 'alien-head', 'rainbow-smiley', 'crescent-moon-mushroom', 'sunset-mountain-lake', 'strawberry'].some(slug => record.url.endsWith('/patterns/' + slug)));
+        expect(createHash('sha256').update(JSON.stringify(previous)).digest('hex')).toBe('a4aeee4714c1c741c64bdf91c668eb419447fe295ab471ed7042940aa775545b');
     });
 
     it.each([
