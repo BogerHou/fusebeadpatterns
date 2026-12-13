@@ -4,6 +4,7 @@ import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
 import Breadcrumbs from '@/components/layout/Breadcrumbs';
 import PixelGridWorkspace from '@/components/pixel-grid/PixelGridWorkspace';
+import { getPixelGridLocaleBundle } from '@/lib/pixel-grid/messages';
 import PixelConversionExamples from '@/components/pixel-grid/PixelConversionExamples';
 import PixelPracticeProvider from '@/components/pixel-grid/PixelPracticeProvider';
 import { pixelLanguageAlternates } from '@/lib/i18n/metadata';
@@ -44,7 +45,7 @@ export default function GermanPixelArtPage() {
                 </p>
             </div>
             <PixelPracticeProvider>
-                <PixelGridWorkspace locale="de" experience="converter" />
+                <PixelGridWorkspace locale="de" experience="converter" bundle={getPixelGridLocaleBundle('de')} />
                 <PixelConversionExamples locale="de" />
             </PixelPracticeProvider>
             <section aria-labelledby="conversion-help" className="mt-10 max-w-[75ch] border-t border-line pt-8 text-base leading-7 text-muted">

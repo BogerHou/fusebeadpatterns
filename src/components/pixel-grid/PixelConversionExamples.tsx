@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import { PIXEL_GRID_MESSAGES, type PixelGridLocale } from '@/lib/pixel-grid/messages';
+import { PIXEL_PRACTICE_COPY } from '@/lib/pixel-grid/practice-copy';
 import { PixelPracticeButton } from './PixelPracticeProvider';
 import styles from './PixelConversionExamples.module.css';
 
@@ -167,7 +168,7 @@ export default function PixelConversionExamples({ locale = 'en' }: { locale?: Pi
                             <figcaption>
                                 <strong>{variant.side} × {variant.side}</strong>
                                 <span>{palette}</span>
-                                <PixelPracticeButton id={`${source.id}-${variant.suffix}`} locale={locale} label={`${title}, ${caption}`} />
+                                <PixelPracticeButton id={`${source.id}-${variant.suffix}`} startLabel={PIXEL_PRACTICE_COPY[locale].start} label={`${title}, ${caption}`} />
                                 <div className={styles.downloads}>
                                     <a href={`${asset}.png`} download aria-label={`${text.downloadPng}: ${title}, ${caption}`}>{text.downloadPng}</a>
                                     <a href={`${asset}.pixel-grid.json`} download aria-label={`${text.downloadProject}: ${title}, ${caption}`}>{text.downloadProject}</a>

@@ -2,8 +2,6 @@
 
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPixelPracticeBridge, type PixelPracticeId } from '@/lib/pixel-grid/practice';
-import { PIXEL_PRACTICE_COPY } from '@/lib/pixel-grid/practice-copy';
-import type { PixelGridLocale } from '@/lib/pixel-grid/messages';
 import styles from './PixelConversionExamples.module.css';
 
 const PracticeContext = createContext<ReturnType<typeof createPixelPracticeBridge> | null>(null);
@@ -29,8 +27,8 @@ export function usePixelPracticeRegistration(start: (id: PixelPracticeId) => voi
     useEffect(() => { registration.current?.setEnabled(enabled); }, [bridge, enabled]);
 }
 
-export function PixelPracticeButton({ id, locale, label }: { id: PixelPracticeId; locale: PixelGridLocale; label: string }) {
+export function PixelPracticeButton({ id, startLabel, label }: { id: PixelPracticeId; startLabel: string; label: string }) {
     const bridge = useContext(PracticeContext);
     const enabled = useSyncExternalStore(bridge?.subscribe ?? subscribeNone, bridge?.available ?? unavailable, unavailable);
-    return <button className={styles.practice} type="button" disabled={!enabled} aria-label={`${PIXEL_PRACTICE_COPY[locale].start}: ${label}`} onClick={() => bridge?.start(id)}>{PIXEL_PRACTICE_COPY[locale].start}</button>;
+    return <button className={styles.practice} type="button" disabled={!enabled} aria-label={`${startLabel}: ${label}`} onClick={() => bridge?.start(id)}>{startLabel}</button>;
 }

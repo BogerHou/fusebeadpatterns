@@ -5,6 +5,7 @@ import SiteFooter from '@/components/layout/SiteFooter';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PixelGridWorkspace from '@/components/pixel-grid/PixelGridWorkspace';
+import { getPixelGridLocaleBundle } from '@/lib/pixel-grid/messages';
 import PixelConversionExamples from '@/components/pixel-grid/PixelConversionExamples';
 import PixelPracticeProvider from '@/components/pixel-grid/PixelPracticeProvider';
 
@@ -40,7 +41,7 @@ export default function JapanesePixelConverterPage() {
                     <p className="mt-4 max-w-3xl leading-8 text-muted">画像を選び、ドットの細かさと色数を調整します。気になるマスを直して、PNGを保存できます。無料・登録不要。画像の処理はこのブラウザー内で行います。</p>
                 </div>
                 <PixelPracticeProvider>
-                    <PixelGridWorkspace locale="ja" experience="converter" />
+                    <PixelGridWorkspace locale="ja" experience="converter" bundle={getPixelGridLocaleBundle('ja')} />
                     <PixelConversionExamples locale="ja" />
                 </PixelPracticeProvider>
                 <section aria-labelledby="conversion-help" className="mt-10 max-w-3xl border-t border-line pt-8 leading-8 text-muted">

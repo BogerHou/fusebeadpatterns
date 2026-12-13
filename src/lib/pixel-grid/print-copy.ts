@@ -1,5 +1,7 @@
 import type { PixelGridLocale } from './messages';
 
+export type PixelGridPrintCopy = typeof en;
+
 const en = {
     title: 'Print a pixel grid',
     content: 'What to print', artwork: 'Current artwork', blank: 'Blank grid',

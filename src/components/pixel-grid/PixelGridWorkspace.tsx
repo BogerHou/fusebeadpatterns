@@ -1,12 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from 'react';
 import { Undo2, Redo2 } from 'lucide-react';
 import dynamic from 'next/dynamic';
-import { getPixelBeadWorkspaceCopy } from '@/lib/pixel-grid/bead-entry-copy';
-import { PIXEL_CROP_ENTRY_COPY } from '@/lib/pixel-grid/crop-entry-copy';
 import { decodePixelPracticeImage, openPixelPractice, type PixelPracticeId } from '@/lib/pixel-grid/practice';
-import { PIXEL_PRACTICE_COPY } from '@/lib/pixel-grid/practice-copy';
 import { usePixelPracticeRegistration } from './PixelPracticeProvider';
 import { cropPixelSource, validatePixelSourceCrop, type PixelSourceCrop } from '@/lib/pixel-grid/source-crop';
 import { savePixelBeadTransfer, readPixelBeadReturn, finishPixelBeadReturn, isPixelBeadReturn, clearPixelBeadReturnQuery } from '@/lib/pixel-grid/bead-transfer';
@@ -19,10 +16,9 @@ import {
 import { reducePixelGridColors, countVisibleColors, encodeScaledPng, type ColorLimit } from '@/lib/pixel-grid/conversion';
 import { MAX_PIXEL_WORKSPACE_PROJECT_BYTES, PIXEL_WORKSPACE_PROJECT_FORMAT, parsePixelWorkspaceProject, serializePixelWorkspaceProject } from '@/lib/pixel-grid/workspace-project';
 import { PixelGridError } from '@/lib/pixel-grid/errors';
-import { PIXEL_GRID_MESSAGES, PixelGridUiError, pixelGridErrorMessage, type PixelGridLocale } from '@/lib/pixel-grid/messages';
-import { PIXEL_GRID_PRINT_COPY } from '@/lib/pixel-grid/print-copy';
+import { PixelGridUiError, createPixelCropEntryCopy, createPixelGridMessages, formatPixelGridError, type PixelGridLocale, type PixelGridLocaleBundle } from '@/lib/pixel-grid/messages-runtime';
 import { getPixelGridPrintPreferences, getServerPixelGridPrintPreferences, setPixelGridPrintPreferences, subscribePixelGridPrintPreferences } from '@/lib/pixel-grid/print-preferences';
-import { localeRoutes, LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from '@/lib/i18n/routes';
+import { LOCALE_NAVIGATION_EVENT, type LocaleNavigationDetail } from '@/lib/i18n/routes';
 import { consumePixelLocaleSnapshot, consumeLargePixelLocaleSnapshot, hasLargePixelLocaleSnapshot, hasPixelLocaleWork, isPixelLocaleNavigation, savePixelLocaleSnapshot, saveLargePixelLocaleSnapshot, type PixelLocaleSnapshot, type PixelTool } from '@/lib/pixel-grid/locale-navigation';
 import styles from './PixelGridWorkspace.module.css';
 
@@ -86,15 +82,16 @@ function drawGrid(target: HTMLCanvasElement, grid: PixelGrid, scale: number, lin
 export interface PixelGridWorkspaceProps {
     locale?: PixelGridLocale;
     experience?: 'grid' | 'converter';
+    bundle: PixelGridLocaleBundle;
 }
 
-export default function PixelGridWorkspace({ locale = 'en', experience = 'grid' }: PixelGridWorkspaceProps = {}) {
-    const text = PIXEL_GRID_MESSAGES[locale];
-    const printText = PIXEL_GRID_PRINT_COPY[locale];
+export default function PixelGridWorkspace({ locale = 'en', experience = 'grid', bundle }: PixelGridWorkspaceProps) {
+    const text = useMemo(() => createPixelGridMessages(bundle), [bundle]);
+    const printText = bundle.print;
     const printPreferences = useSyncExternalStore(subscribePixelGridPrintPreferences, getPixelGridPrintPreferences, getServerPixelGridPrintPreferences);
-    const beadText = getPixelBeadWorkspaceCopy(locale);
-    const cropText = PIXEL_CROP_ENTRY_COPY[locale];
-    const practiceText = PIXEL_PRACTICE_COPY[locale];
+    const beadText = bundle.bead;
+    const cropText = useMemo(() => createPixelCropEntryCopy(bundle.cropEntry), [bundle.cropEntry]);
+    const practiceText = bundle.practice;
     const practiceController = useRef<AbortController | null>(null);
     const practiceFocusFrame = useRef<number | null>(null);
     const workspaceRef = useRef<HTMLDivElement>(null);
@@ -205,8 +202,8 @@ export default function PixelGridWorkspace({ locale = 'en', experience = 'grid' 
     const action = useCallback((callback: () => void) => {
         if (busyRef.current || cropDialogRef.current || localeRecoveryPendingRef.current || !localeReadyRef.current) return;
         finishStroke();
-        try { callback(); } catch (error) { setStatus({ text: pixelGridErrorMessage(error, locale), error: true }); }
-    }, [finishStroke, locale]);
+        try { callback(); } catch (error) { setStatus({ text: formatPixelGridError(error, bundle), error: true }); }
+    }, [finishStroke, bundle]);
 
     const undo = useCallback((redo = false) => action(() => {
         const next = redo ? historyRef.current.redo(gridRef.current) : historyRef.current.undo(gridRef.current);
@@ -221,11 +218,11 @@ export default function PixelGridWorkspace({ locale = 'en', experience = 'grid' 
             // Report browser drawing failures without throwing out the workspace.
             // Cancel the queued report if a newer render or unmount supersedes it.
             const timer = window.setTimeout(() => {
-                if (mountedRef.current) setStatus({ text: pixelGridErrorMessage(error, locale), error: true });
+                if (mountedRef.current) setStatus({ text: formatPixelGridError(error, bundle), error: true });
             }, 0);
             return () => window.clearTimeout(timer);
         }
-    }, [grid, scale, showGrid, focused, tool, cursor, locale]);
+    }, [grid, scale, showGrid, focused, tool, cursor, bundle]);
 
     useEffect(() => {
         const viewport = viewportRef.current;
@@ -625,7 +622,7 @@ export default function PixelGridWorkspace({ locale = 'en', experience = 'grid' 
         const id = ++taskId.current;
         const current = () => mountedRef.current && taskId.current === id;
         try { await callback(current); }
-        catch (error) { if (current()) setStatus({ text: pixelGridErrorMessage(error, locale), error: true }); }
+        catch (error) { if (current()) setStatus({ text: formatPixelGridError(error, bundle), error: true }); }
         finally { if (current()) { busyRef.current = false; setBusy(false); syncHistory(); } }
     }
 
@@ -659,7 +656,7 @@ export default function PixelGridWorkspace({ locale = 'en', experience = 'grid' 
                 if (!current()) return;
                 const { draft } = await convertPixelGridToBeads({ grid: snapshot.grid, paletteId, palette }, { signal: controller.signal });
                 if (!current()) return;
-                const transfer = await savePixelBeadTransfer(snapshot, draft, window.location.href, localeRoutes[locale].editor, window.sessionStorage, { signal: controller.signal });
+                const transfer = await savePixelBeadTransfer(snapshot, draft, window.location.href, bundle.editorHref, window.sessionStorage, { signal: controller.signal });
                 if (!current()) { await finishPixelBeadReturn(transfer.returnHref, window.sessionStorage).catch(() => {}); return; }
                 // Back returns to the recoverable pixel workspace, in this same tab.
                 window.history.replaceState(null, '', transfer.returnHref);

@@ -1,6 +1,6 @@
 import { LIMITS, createGrid, inspectImage, resizeImage, type RgbaSource } from './core';
 import { reducePixelGridColors, type ColorLimit } from './conversion';
-import { PixelGridUiError } from './messages';
+import { PixelGridUiError } from './messages-runtime';
 import type { PixelLocaleSnapshot } from './locale-navigation';
 
 const sources = {

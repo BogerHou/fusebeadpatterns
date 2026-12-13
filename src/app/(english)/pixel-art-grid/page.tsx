@@ -5,6 +5,7 @@ import Breadcrumbs from '@/components/layout/Breadcrumbs';
 import SiteFooter from '@/components/layout/SiteFooter';
 import SiteHeader from '@/components/layout/SiteHeader';
 import PixelGridWorkspace from '@/components/pixel-grid/PixelGridWorkspace';
+import { getPixelGridLocaleBundle } from '@/lib/pixel-grid/messages';
 import PixelConversionExamples from '@/components/pixel-grid/PixelConversionExamples';
 import PixelPracticeProvider from '@/components/pixel-grid/PixelPracticeProvider';
 
@@ -58,7 +59,7 @@ export default function PixelArtGridPage() {
                     </p>
                 </div>
                 <PixelPracticeProvider>
-                    <PixelGridWorkspace />
+                    <PixelGridWorkspace bundle={getPixelGridLocaleBundle('en')} />
                     <PixelConversionExamples />
                 </PixelPracticeProvider>
                 <section aria-labelledby="pixel-grid-help" className="mt-10 max-w-[75ch] border-t border-[#d9ded5] pt-8 text-base leading-7 text-[#59685d]">

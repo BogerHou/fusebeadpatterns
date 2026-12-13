@@ -4,12 +4,26 @@ import {
     FRENCH_PIXEL_GRID_ERRORS,
     GERMAN_PIXEL_GRID_ERRORS,
     JAPANESE_PIXEL_GRID_ERRORS,
+    PIXEL_GRID_UNKNOWN_ERRORS,
 } from './error-messages';
+import { getPixelBeadWorkspaceCopy } from './bead-entry-copy';
+import { PIXEL_CROP_ENTRY_COPY } from './crop-entry-copy';
+import {
+    PixelGridUiError,
+    type PixelCropEntryBundle,
+    type PixelGridLocale,
+    type PixelGridLocaleBundle,
+    type PixelGridMessageTemplates,
+    type PixelGridStaticStrings,
+} from './messages-runtime';
+import { PIXEL_PRACTICE_COPY } from './practice-copy';
+import { PIXEL_GRID_PRINT_COPY } from './print-copy';
+import { localeRoutes } from '../i18n/routes';
 import type { ResizeMode } from './core';
 
-export { FRENCH_PIXEL_GRID_ERRORS, GERMAN_PIXEL_GRID_ERRORS, JAPANESE_PIXEL_GRID_ERRORS, formatPixelGridCoreError };
+export { FRENCH_PIXEL_GRID_ERRORS, GERMAN_PIXEL_GRID_ERRORS, JAPANESE_PIXEL_GRID_ERRORS, PixelGridUiError, formatPixelGridCoreError };
 
-export type PixelGridLocale = 'en' | 'de' | 'fr' | 'ja';
+export type { PixelGridLocale };
 const enNumber = (value: number) => value.toLocaleString('en-US');
 const deNumber = (value: number) => value.toLocaleString('de-DE');
 const frNumber = (value: number) => value.toLocaleString('fr-FR');
@@ -360,9 +374,6 @@ const ja: typeof en = {
 };
 
 export const PIXEL_GRID_MESSAGES = { en, de, fr, ja };
-export class PixelGridUiError extends Error {
-    constructor(readonly code: keyof typeof en.uiErrors) { super(en.uiErrors[code]); this.name = 'PixelGridUiError'; }
-}
 
 export function pixelGridErrorMessage(error: unknown, locale: PixelGridLocale): string {
     const messages = PIXEL_GRID_MESSAGES[locale];
@@ -370,4 +381,144 @@ export function pixelGridErrorMessage(error: unknown, locale: PixelGridLocale): 
     if (error instanceof PixelGridError) return formatPixelGridCoreError(error, locale);
     if (locale !== 'en') return messages.unknownError;
     return error instanceof Error && !(error instanceof TypeError) ? error.message : messages.unknownError;
+}
+
+const LOCALE_TEMPLATES: Record<PixelGridLocale, PixelGridMessageTemplates> = {
+    en: {
+        localeTag: 'en-US',
+        workspaceOpened: ['Opened ', ': image, pixels, history and settings restored.'],
+        newSize: ['New ', ' × ', ''],
+        lastImage: { parts: ['Last image: ', ' (', ' × ', '). Reapply replaces your edits; Undo restores them.'], formatDims: false },
+        pixels: { parts: [' × ', ' pixels', ''], formatDims: false },
+        visiblePixels: ['', ' nontransparent pixels'],
+        filled: ['Filled ', ' connected pixels. Undo restores them.'],
+        picked: ['Picked ', ', alpha ', ' / 255. Your drawing is unchanged.'],
+        canvasAria: ['Editable pixel canvas, ', ' columns and ', ' rows. Cursor at column ', ', row ', '.'],
+        cursor: ['Cursor: column ', ', row ', ' · ', ' screen pixels per cell'],
+        created: ['Created a blank ', ' × ', ' canvas. Undo restores the previous drawing.'],
+        resized: { sourceTrue: 'Reapplied the last image', sourceFalse: 'Resized the drawing', beforeW: ' to ', betweenWH: ' × ', beforeMode: '; ', afterMode: '. Undo restores your edits.' },
+        imported: { parts: ['Imported ', ' (', ' × ', ') → ', ' × ', '; ', '.'], formatSourceDims: false },
+        opened: ['Opened ', ': ', ' × ', '. Undo restores the previous drawing.'],
+        exportedGrid: { parts: ['Downloaded a ', ' × ', ' grid PNG. Your original pixels are unchanged.'], formatDims: false },
+        exportedOriginal: ['Downloaded the original ', ' × ', ' PNG with no grid. Save a project to keep an editable copy.'],
+        colors: ['Up to ', ' colors'],
+        converterLastImage: ['Original image: ', ' (', ' × ', '). Reconvert replaces edits; Undo restores them.'],
+        reduced: ['Color limit applied to the drawing: ', ' visible RGB colors. Undo restores the previous drawing.'],
+        converted: ['Original image converted to ', ' × ', ', with ', ' visible RGB colors. Previous edits were replaced; Undo restores them.'],
+        visibleColors: ['', ' visible RGB colors'],
+        exportDimensions: [' × ', ' pixels (', '×', ')'],
+        exportedScaled: ['PNG download started: ', ' × ', ' pixels, without a grid. Save a project to keep an editable copy.'],
+    },
+    de: {
+        localeTag: 'de-DE',
+        workspaceOpened: ['', ' geöffnet: Bild, Pixel, Verlauf und Einstellungen wiederhergestellt.'],
+        newSize: ['Neu: ', ' × ', ''],
+        lastImage: { parts: ['Letztes Bild: ', ' (', ' × ', '). Erneutes Anwenden ersetzt deine Änderungen; Rückgängig stellt sie wieder her.'], formatDims: true },
+        pixels: { parts: [' × ', ' Pixel', ''], formatDims: true },
+        visiblePixels: ['', ' nicht transparente Pixel'],
+        filled: ['', ' zusammenhängende Pixel gefüllt. Rückgängig stellt sie wieder her.'],
+        picked: ['', ' mit Deckkraft ', ' / 255 aufgenommen. Die Zeichnung bleibt unverändert.'],
+        canvasAria: ['Bearbeitbare Pixel-Zeichenfläche mit ', ' Spalten und ', ' Zeilen. Cursor in Spalte ', ', Zeile ', '.'],
+        cursor: ['Cursor: Spalte ', ', Zeile ', ' · ', ' Bildschirmpixel pro Zelle'],
+        created: ['Leere Zeichenfläche mit ', ' × ', ' Pixeln erstellt. Rückgängig stellt die vorherige Zeichnung wieder her.'],
+        resized: { sourceTrue: 'Letztes Bild erneut angewendet', sourceFalse: 'Zeichnung skaliert', beforeW: ': ', betweenWH: ' × ', beforeMode: '; ', afterMode: '. Rückgängig stellt deine Änderungen wieder her.' },
+        imported: { parts: ['', ' importiert (', ' × ', ') → ', ' × ', '; ', '.'], formatSourceDims: true },
+        opened: ['', ' geöffnet: ', ' × ', '. Rückgängig stellt die vorherige Zeichnung wieder her.'],
+        exportedGrid: { parts: ['Raster-PNG mit ', ' × ', ' Pixeln heruntergeladen. Deine ursprünglichen Pixel bleiben unverändert.'], formatDims: true },
+        exportedOriginal: ['Original-PNG mit ', ' × ', ' Pixeln ohne Raster heruntergeladen. Speichere ein Projekt, um eine bearbeitbare Kopie zu behalten.'],
+        colors: ['Bis zu ', ' Farben'],
+        converterLastImage: ['Originalbild: ', ' (', ' × ', '). Erneutes Umwandeln ersetzt Änderungen; Rückgängig stellt sie wieder her.'],
+        reduced: ['Farbgrenze angewendet: ', ' sichtbare RGB-Farben. Rückgängig stellt die vorherige Zeichnung wieder her.'],
+        converted: ['Originalbild in ', ' × ', ' Pixel mit ', ' sichtbaren RGB-Farben umgewandelt. Vorherige Änderungen wurden ersetzt; Rückgängig stellt sie wieder her.'],
+        visibleColors: ['', ' sichtbare RGB-Farben'],
+        exportDimensions: [' × ', ' Pixel (', '×', ')'],
+        exportedScaled: ['PNG-Download gestartet: ', ' × ', ' Pixel ohne Raster. Speichere ein Projekt, um eine bearbeitbare Kopie zu behalten.'],
+    },
+    fr: {
+        localeTag: 'fr-FR',
+        workspaceOpened: ['', ' ouvert : image, pixels, historique et réglages restaurés.'],
+        newSize: ['Nouvelle toile ', ' × ', ''],
+        lastImage: { parts: ['Dernière image : ', ' (', ' × ', '). Réappliquer remplace vos retouches ; Annuler les restaure.'], formatDims: true },
+        pixels: { parts: [' × ', ' pixels', ''], formatDims: true },
+        visiblePixels: ['', ' pixels non transparents'],
+        filled: ['', ' pixels contigus remplis. Annuler les restaure.'],
+        picked: ['Couleur ', ' prélevée, alpha ', ' / 255. Le dessin reste inchangé.'],
+        canvasAria: ['Toile de pixels modifiable, ', ' colonnes et ', ' lignes. Curseur à la colonne ', ', ligne ', '.'],
+        cursor: ['Curseur : colonne ', ', ligne ', ' · ', ' pixels à l’écran par case'],
+        created: ['Toile vide de ', ' × ', ' créée. Annuler restaure le dessin précédent.'],
+        resized: { sourceTrue: 'Dernière image réappliquée', sourceFalse: 'Dessin redimensionné', beforeW: ' en ', betweenWH: ' × ', beforeMode: ' ; ', afterMode: '. Annuler restaure vos retouches.' },
+        imported: { parts: ['Image ', ' importée (', ' × ', ') → ', ' × ', ' ; ', '.'], formatSourceDims: true },
+        opened: ['Projet ', ' ouvert : ', ' × ', '. Annuler restaure le dessin précédent.'],
+        exportedGrid: { parts: ['Téléchargement lancé : PNG avec grille de ', ' × ', '. Les pixels d’origine restent inchangés.'], formatDims: true },
+        exportedOriginal: ['Téléchargement lancé : PNG original de ', ' × ', ', sans grille. Enregistrez le projet pour conserver une copie modifiable.'],
+        colors: ['Jusqu’à ', ' couleurs'],
+        converterLastImage: ['Image d’origine : ', ' (', ' × ', '). Reconvertir remplace les retouches ; Annuler les restaure.'],
+        reduced: ['Limite appliquée au dessin : ', ' couleurs RVB visibles. Annuler restaure le dessin précédent.'],
+        converted: ['Image d’origine convertie en ', ' × ', ', avec ', ' couleurs RVB visibles. Les retouches ont été remplacées ; Annuler les restaure.'],
+        visibleColors: ['', ' couleurs RVB visibles'],
+        exportDimensions: [' × ', ' pixels (', '×', ')'],
+        exportedScaled: ['Téléchargement du PNG lancé : ', ' × ', ' pixels, sans grille. Enregistrez le projet pour conserver une copie modifiable.'],
+    },
+    ja: {
+        localeTag: 'ja-JP',
+        workspaceOpened: ['', 'を開きました。画像、ピクセル、履歴、設定を復元しました。'],
+        newSize: ['', ' × ', 'で新規作成'],
+        lastImage: { parts: ['読み込んだ画像：', '（', ' × ', '）。再適用すると修正内容を置き換えます。「元に戻す」で復元できます。'], formatDims: true },
+        pixels: { parts: [' × ', 'ピクセル', ''], formatDims: true },
+        visiblePixels: ['透明以外のピクセル：', ''],
+        filled: ['隣接する', 'ピクセルを塗りつぶしました。「元に戻す」で復元できます。'],
+        picked: ['', '、アルファ値', ' / 255を取得しました。画像は変更されていません。'],
+        canvasAria: ['編集できるドット絵。横', 'マス、縦', 'マス。カーソルは', '列目、', '行目です。'],
+        cursor: ['カーソル：', '列目、', '行目・1マスを画面上の', 'ピクセルで表示'],
+        created: ['', ' × ', 'の空のキャンバスを作成しました。「元に戻す」で前の画像を復元できます。'],
+        resized: { sourceTrue: '読み込んだ画像を再適用', sourceFalse: '描いた画像をリサイズ', beforeW: 'して', betweenWH: ' × ', beforeMode: 'にしました。', afterMode: '。「元に戻す」で修正内容を復元できます。' },
+        imported: { parts: ['', '（', ' × ', '）を読み込み、', ' × ', 'にしました。', '。'], formatSourceDims: true },
+        opened: ['', 'を', ' × ', 'で開きました。「元に戻す」で前の画像を復元できます。'],
+        exportedGrid: { parts: ['', ' × ', 'のグリッド付きPNGのダウンロードを開始しました。元のピクセルは変わりません。'], formatDims: true },
+        exportedOriginal: ['', ' × ', 'の原寸PNGのダウンロードを開始しました。グリッドはありません。続きから編集するにはプロジェクトも保存してください。'],
+        colors: ['最大', '色'],
+        converterLastImage: ['元画像：', '（', ' × ', '）。再変換すると修正内容を置き換えます。「元に戻す」で復元できます。'],
+        reduced: ['現在の画像を減色しました。透明以外のRGB色は', '色です。「元に戻す」で前の画像を復元できます。'],
+        converted: ['元画像を', ' × ', '、透明以外のRGB色', '色に変換しました。修正内容は置き換えられました。「元に戻す」で復元できます。'],
+        visibleColors: ['透明以外のRGB色：', '色'],
+        exportDimensions: [' × ', 'ピクセル（', '倍', '）'],
+        exportedScaled: ['', ' × ', 'のグリッドなしPNGのダウンロードを開始しました。続きから編集するにはプロジェクトも保存してください。'],
+    },
+};
+
+const CROP_SUMMARY_PARTS: Record<PixelGridLocale, PixelCropEntryBundle['summaryParts']> = {
+    en: ['Selected area: left ', ', top ', ', ', ' × ', ' source pixels.'],
+    de: ['Auswahl: links ', ', oben ', ', ', ' × ', ' Originalpixel.'],
+    fr: ['Zone : gauche ', ', haut ', ', ', ' × ', ' pixels d’origine.'],
+    ja: ['選択範囲：左', '、上', '、元画像の', ' × ', 'ピクセル。'],
+};
+
+/** Extract a self-contained single-locale payload on the server for PixelGridWorkspace. */
+export function getPixelGridLocaleBundle(locale: PixelGridLocale): PixelGridLocaleBundle {
+    const source = PIXEL_GRID_MESSAGES[locale];
+    const strings = Object.fromEntries(
+        Object.entries(source).filter(([, value]) => typeof value !== 'function'),
+    ) as unknown as PixelGridStaticStrings;
+    const cropSource = PIXEL_CROP_ENTRY_COPY[locale];
+    const base: PixelGridLocaleBundle = {
+        locale,
+        strings,
+        templates: LOCALE_TEMPLATES[locale],
+        print: PIXEL_GRID_PRINT_COPY[locale],
+        bead: getPixelBeadWorkspaceCopy(locale),
+        cropEntry: {
+            open: cropSource.open,
+            wholeSummary: cropSource.wholeSummary,
+            applied: cropSource.applied,
+            summaryParts: CROP_SUMMARY_PARTS[locale],
+        },
+        practice: PIXEL_PRACTICE_COPY[locale],
+        editorHref: localeRoutes[locale].editor,
+    };
+    if (locale === 'en') return base;
+    return {
+        ...base,
+        pixelCoreErrors: locale === 'de' ? GERMAN_PIXEL_GRID_ERRORS : locale === 'fr' ? FRENCH_PIXEL_GRID_ERRORS : JAPANESE_PIXEL_GRID_ERRORS,
+        pixelCoreUnknown: PIXEL_GRID_UNKNOWN_ERRORS[locale],
+    };
 }

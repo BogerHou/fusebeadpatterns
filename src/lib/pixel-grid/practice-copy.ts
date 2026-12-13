@@ -1,5 +1,7 @@
 import type { PixelGridLocale } from './messages';
 
+export type PixelPracticeCopy = typeof PIXEL_PRACTICE_COPY.en;
+
 export const PIXEL_PRACTICE_COPY = {
     en: {
         start: 'Try this example',

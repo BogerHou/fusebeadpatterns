@@ -5,11 +5,12 @@ import { createRequire } from 'node:module';
 import { Script } from 'node:vm';
 import { inflateSync } from 'node:zlib';
 import ts from 'typescript';
-import { createElement, type ComponentType } from 'react';
+import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import * as core from './core';
 import * as conversion from './conversion';
 import * as messages from './messages';
+import * as messagesRuntime from './messages-runtime';
 import * as printCopy from './print-copy';
 import * as printPreferences from './print-preferences';
 import type { createPixelGridPdf } from './pdf';
@@ -164,6 +165,75 @@ describe('pixel grid localization', () => {
         expect(copy.ja.leave).toContain('保存せずに移動');
         expect(copy.ja.converterProjectHelp).toContain('作業ファイルには元画像のピクセル、編集・印刷設定、履歴も含まれます');
     });
+
+    it.each(['en', 'de', 'fr', 'ja'] as const)('keeps 100 percent parity between PixelGridLocaleBundle runtime and PIXEL_GRID_MESSAGES in %s', locale => {
+        const runtimeSource = readFileSync(new URL('./messages-runtime.ts', import.meta.url), 'utf8');
+        const practiceSource = readFileSync(new URL('./practice.ts', import.meta.url), 'utf8');
+        const workspaceSource = readFileSync(new URL('../../components/pixel-grid/PixelGridWorkspace.tsx', import.meta.url), 'utf8');
+        const providerSource = readFileSync(new URL('../../components/pixel-grid/PixelPracticeProvider.tsx', import.meta.url), 'utf8');
+        const stripTypeImports = (code: string) => code.replace(/^\s*import\s+type\b[^;]+;/gm, '');
+        expect(stripTypeImports(runtimeSource)).not.toMatch(/['"]\.\/(messages|error-messages|print-copy|practice-copy|bead-entry-copy|crop-entry-copy)['"]/);
+        expect(stripTypeImports(practiceSource)).not.toMatch(/['"]\.\/messages['"]/);
+        expect(stripTypeImports(workspaceSource)).not.toMatch(/@\/lib\/pixel-grid\/(messages|error-messages|print-copy|practice-copy|bead-entry-copy|crop-entry-copy)['"]/);
+        expect(stripTypeImports(providerSource)).not.toMatch(/@\/lib\/pixel-grid\/(messages|practice-copy)['"]/);
+
+        const bundle = messages.getPixelGridLocaleBundle(locale);
+        const runtime = messagesRuntime.createPixelGridMessages(bundle);
+        const expected = copy[locale];
+        expect(bundle.print).toEqual(printCopy.PIXEL_GRID_PRINT_COPY[locale]);
+        expect(bundle.bead).toEqual(beadEntryCopy.getPixelBeadWorkspaceCopy(locale));
+        expect(bundle.practice).toEqual(practiceCopy.PIXEL_PRACTICE_COPY[locale]);
+        expect(bundle.editorHref).toBe(localeRoutes.localeRoutes[locale].editor);
+        const runtimeCrop = messagesRuntime.createPixelCropEntryCopy(bundle.cropEntry);
+        const expectedCrop = cropEntryCopy.PIXEL_CROP_ENTRY_COPY[locale];
+        expect(runtimeCrop.open).toBe(expectedCrop.open);
+        expect(runtimeCrop.wholeSummary).toBe(expectedCrop.wholeSummary);
+        expect(runtimeCrop.applied).toBe(expectedCrop.applied);
+        expect(runtimeCrop.summary(10, 20, 300, 400)).toBe(expectedCrop.summary(10, 20, 300, 400));
+
+        for (const [key, value] of Object.entries(expected)) {
+            if (typeof value !== 'function') expect(runtime[key as keyof typeof runtime]).toEqual(value);
+        }
+        expect(runtime.workspaceOpened('demo.png')).toBe(expected.workspaceOpened('demo.png'));
+        for (const n of [0, 1, 8, 16, 64, 1024, 16384]) {
+            expect(runtime.number(n)).toBe(expected.number(n));
+            expect(runtime.visiblePixels(n)).toBe(expected.visiblePixels(n));
+            expect(runtime.filled(n)).toBe(expected.filled(n));
+            expect(runtime.picked('#ff00aa', n % 256)).toBe(expected.picked('#ff00aa', n % 256));
+            expect(runtime.detailButton(n)).toBe(expected.detailButton(n));
+            expect(runtime.colors(n)).toBe(expected.colors(n));
+            expect(runtime.reduced(n)).toBe(expected.reduced(n));
+            expect(runtime.visibleColors(n)).toBe(expected.visibleColors(n));
+        }
+        for (const [w, h] of [[1, 1], [32, 64], [1024, 2048]] as const) {
+            expect(runtime.newSize(w, h)).toBe(expected.newSize(w, h));
+            expect(runtime.lastImage('photo.png', w, h)).toBe(expected.lastImage('photo.png', w, h));
+            expect(runtime.pixels(w, h)).toBe(expected.pixels(w, h));
+            expect(runtime.canvasAria(w, h, 3, 4)).toBe(expected.canvasAria(w, h, 3, 4));
+            expect(runtime.cursor(3, 4, 16)).toBe(expected.cursor(3, 4, 16));
+            expect(runtime.created(w, h)).toBe(expected.created(w, h));
+            expect(runtime.opened('art.json', w, h)).toBe(expected.opened('art.json', w, h));
+            expect(runtime.exportedGrid(w, h)).toBe(expected.exportedGrid(w, h));
+            expect(runtime.exportedOriginal(w, h)).toBe(expected.exportedOriginal(w, h));
+            expect(runtime.converterLastImage('src.png', w, h)).toBe(expected.converterLastImage('src.png', w, h));
+            expect(runtime.converted(w, h, 1024)).toBe(expected.converted(w, h, 1024));
+            expect(runtime.exportDimensions(w, h, 8)).toBe(expected.exportDimensions(w, h, 8));
+            expect(runtime.exportedScaled(w, h)).toBe(expected.exportedScaled(w, h));
+            for (const mode of ['fit', 'crop', 'stretch'] as const) {
+                for (const fromSource of [false, true]) expect(runtime.resized(fromSource, w, h, mode)).toBe(expected.resized(fromSource, w, h, mode));
+                expect(runtime.imported('cat.jpg', 1254, 1254, w, h, mode)).toBe(expected.imported('cat.jpg', 1254, 1254, w, h, mode));
+            }
+        }
+        const errSamples: unknown[] = [
+            ...(Object.keys(copy.en.uiErrors) as messagesRuntime.PixelGridUiErrorCode[]).map(code => new messagesRuntime.PixelGridUiError(code)),
+            ...(Object.keys(PIXEL_GRID_ERROR_MESSAGES) as PixelGridErrorCode[]).map(code => new PixelGridError(code)),
+            new Error('Specific English message'),
+            new TypeError('Decoder detail'),
+            'secret',
+            null,
+        ];
+        for (const err of errSamples) expect(messagesRuntime.formatPixelGridError(err, bundle)).toBe(pixelGridErrorMessage(err, locale));
+    });
 });
 
 // Render the real component with React's server renderer. Resolve its application
@@ -193,6 +263,7 @@ function workspace(overrides: Record<string, unknown> = {}, globals: Record<stri
         if (id === '@/lib/pixel-grid/practice-copy') return practiceCopy;
         if (id === './PixelPracticeProvider') return { usePixelPracticeRegistration() {} };
         if (id === '@/lib/pixel-grid/messages') return messages;
+        if (id === '@/lib/pixel-grid/messages-runtime') return messagesRuntime;
         if (id === '@/lib/pixel-grid/print-copy') return printCopy;
         if (id === '@/lib/pixel-grid/print-preferences') return printPreferences;
         if (id === '@/lib/pixel-grid/locale-navigation') return localeNavigation;
@@ -210,7 +281,9 @@ function workspace(overrides: Record<string, unknown> = {}, globals: Record<stri
         if (id.endsWith('.module.css')) return { __esModule: true, default: new Proxy({}, { get: (_target, name) => String(name) }) };
         return require(id);
     } });
-    return exports.default as ComponentType<{ locale?: messages.PixelGridLocale; experience?: 'grid' | 'converter' }>;
+    const inner = exports.default as (props?: { locale?: messages.PixelGridLocale; experience?: 'grid' | 'converter'; bundle: messagesRuntime.PixelGridLocaleBundle }) => ReturnType<typeof createElement>;
+    return (props: { locale?: messages.PixelGridLocale; experience?: 'grid' | 'converter'; bundle?: messagesRuntime.PixelGridLocaleBundle } = {}) =>
+        inner({ ...props, bundle: props.bundle ?? messages.getPixelGridLocaleBundle(props.locale ?? 'en') });
 }
 
 describe('pixel grid initial user experience', () => {
@@ -374,6 +447,7 @@ function interactiveWorkspace(props: { locale?: messages.PixelGridLocale; experi
         },
         useRef: (initial: unknown) => { const index = slot++; if (first) slots[index] = { current: initial }; return slots[index]; },
         useCallback: (callback: unknown) => callback,
+        useMemo: (callback: () => unknown) => callback(),
         useEffectEvent: (callback: (...args: unknown[]) => unknown) => {
             const index = slot++; slots[index] = callback;
             return (...args: unknown[]) => (slots[index] as typeof callback)(...args);
